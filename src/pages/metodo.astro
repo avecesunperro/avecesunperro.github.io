@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos, ofertas } from '../lib/datos.js';
+import { fecha } from '../lib/html.js';
+import { HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../lib/calculos.js';
+import { PERFILES, SITIO, RELACIONES_COMERCIALES } from '../config.js';
+import cambios from '../../data/cambios.json';
+
+const todos = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+---
+<Base titulo="Método y fuentes: cómo calculamos el precio real del pienso | A veces un perro"
+      descripcion="Fórmulas, fuentes y fecha de cada dato del comparador de piensos, y aviso de afiliación.">
+  <h1>Método y fuentes</h1>
+  <p class="entradilla">Todo lo que ves en la web se calcula con estas fórmulas a partir de un único archivo de datos. Nada se escribe a mano. Si algo no cuadra, <a href="/correcciones">pide una corrección</a>.</p>
+
+  <h2>De dónde salen los datos</h2>
+  <p>De la ficha de cada fabricante o de la tienda donde se vende, copiados tal cual, con el enlace y la fecha en que se comprobaron (tabla al final). Guardamos una captura fechada de cada ficha y precio. Si un dato no aparece, se indica «No declarado».</p>
+
+  <h2>Fórmulas</h2>
+  <div class="pasos">{`Hidratos (CHO) = 100 − proteína − grasa − humedad − cenizas − fibra
+   (si la humedad no está declarada se usa un ${HUMEDAD_ASUMIDA} % y se indica en la ficha)
+
+kcal por 100 g = proteína × 3,5 + grasa × 8,5 + CHO × 3,5
+
+% de la energía de cada nutriente = (gramos × factor) ÷ kcal por 100 g × 100
+
+€ por 1000 kcal = (precio ÷ kilos) ÷ (kcal por 100 g × 10) × 1000
+   (con ofertas por varios sacos o gastos de envío: precio total del pedido ÷ kilos totales)
+
+Kilos para igualar a otro pienso = kcal del saco de referencia ÷ (kcal por 100 g × 10)
+
+Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
+        MER = RER × 1,4–1,8 (mantenimiento), × 2 (moderado), × 3–5 (intenso)
+        castrado → extremo bajo del rango; intacto → extremo alto
+        si la condición corporal es mayor de 5/9 se usa el peso ideal
+        gramos al día = MER ÷ (kcal por 100 g ÷ 100)`}</div>
+
+  <h2>Energía calculada y energía declarada</h2>
+  <p>Las kcal de la web se calculan con el protocolo anterior y <strong>no son la energía que declara cada marca</strong>. Cada fabricante puede usar fórmulas distintas; para comparar entre piensos usamos siempre la misma. Si la energía declarada se aparta más de un 10 % de la calculada, la ficha lo avisa.</p>
+
+  <h2>Perfiles de trabajo</h2>
+  <ul>
+    {Object.values(PERFILES).map(v => <li><strong>{v.nombre}</strong>: {v.regla}. {v.texto}</li>)}
+  </ul>
+  <p>Referencia de reparto de energía marcada en las barras: proteína {REFERENCIA_KCAL.proteina} %, grasa {REFERENCIA_KCAL.grasa} %, hidratos {REFERENCIA_KCAL.cho} %.</p>
+  <p>«Perfil parecido»: mismo tipo de pienso y como mucho 4 puntos de diferencia en el % de energía de la grasa y de la proteína. Solo comparamos piensos con la misma finalidad (deportivo con deportivo, mantenimiento con mantenimiento).</p>
+
+  <h2>Ofertas y envíos que se tienen en cuenta</h2>
+  <ul>
+    {Object.entries(ofertas).filter(([k]) => !k.startsWith('_')).map(([marca, o]) => <li><strong>{marca}</strong>: {o.texto}.</li>)}
+  </ul>
+  <p>En el resto de piensos el envío no está incluido.</p>
+
+  <h2>Afiliación y relaciones comerciales</h2>
+  <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, {SITIO.marca} recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
+  <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
+
+  <h2>Limitaciones</h2>
+  <p>Trabajamos con lo que declara la etiqueta, que tiene márgenes de tolerancia legales. No analizamos piensos en laboratorio ni valoramos digestibilidad, palatabilidad o control de calidad. La información es orientativa y no sustituye la consulta veterinaria.</p>
+
+  <h2>Fuentes de cada pienso</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Pienso</th><th>Fuente</th><th>Tienda del precio</th><th>Comprobado</th></tr></thead>
+    <tbody>{todos.map(p => <tr><td><a href={`/pienso/${p.id}`}>{p.nombre}</a></td><td><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{host(p.url_ficha)}</a></td><td>{p.tienda || 'Precio no encontrado'}</td><td>{fecha(p.fecha_precio)}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2 id="registro">Registro de cambios</h2>
+  <ul>{[...cambios].reverse().map(c => <li><strong>{fecha(c.fecha)}</strong>: {c.cambio}</li>)}</ul>
+</Base>

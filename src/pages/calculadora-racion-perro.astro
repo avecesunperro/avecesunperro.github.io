@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import { filas, ofertas, piensos } from '../lib/datos.js';
+
+const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const datos = JSON.stringify({ filas, ofertas });
+---
+<Base titulo="Calculadora de ración para perros: cuánto pienso darle | A veces un perro"
+      descripcion="Calcula cuántos gramos de pienso necesita tu perro al día según su peso, condición corporal, castración y actividad, y cuánto te cuesta al mes con cada pienso.">
+  <h1>Calculadora de ración</h1>
+  <p class="entradilla">¿Cuánto pienso le doy a mi perro? Calculamos su energía diaria paso a paso, los gramos con el pienso que elijas y lo que cuesta al día, al mes y al año, comparado con otros piensos del mismo tipo.</p>
+
+  <noscript><p class="nota">La calculadora necesita JavaScript activado.</p></noscript>
+
+  <form id="calc" class="tarjeta" onsubmit="return false">
+    <div class="filtros" style="margin:0">
+      <label>Peso actual (kg)<input name="peso" type="number" min="1" max="90" step="0.1" value="25" inputmode="decimal" required /></label>
+      <label>Condición corporal (BCS 1–9)
+        <select name="bcs">
+          {[1,2,3,4,5,6,7,8,9].map(n => <option value={n} selected={n === 5}>{n}{n === 5 ? ' (ideal)' : n < 5 ? ' (delgado)' : ' (sobrepeso)'}</option>)}
+        </select>
+      </label>
+      <label id="campo-ideal" hidden>Peso ideal (kg)<input name="pesoIdeal" type="number" min="1" max="90" step="0.1" inputmode="decimal" /></label>
+      <label>¿Castrado?
+        <select name="castrado"><option value="si">Sí</option><option value="no">No</option></select>
+      </label>
+      <label>Actividad
+        <select name="actividad">
+          <option value="mantenimiento">Mantenimiento (× 1,4–1,8)</option>
+          <option value="moderado">Moderado (× 2)</option>
+          <option value="intenso">Intenso (× 3–5)</option>
+        </select>
+      </label>
+      <label>Factor <output id="factor-texto"></output>
+        <input name="factor" type="range" min="1.4" max="1.8" step="0.1" value="1.4" />
+      </label>
+      <label>Pienso
+        <select name="pienso">
+          {lista.map(p => <option value={p.id} selected={p.id === 'inmotion-power'}>{p.nombre}</option>)}
+        </select>
+      </label>
+    </div>
+    <details style="margin-top:1rem" id="det-mezcla">
+      <summary><strong>Mezclar dos piensos</strong></summary>
+      <div class="filtros">
+        <label>Segundo pienso
+          <select name="pienso2">
+            <option value="">— sin mezcla —</option>
+            {lista.map(p => <option value={p.id}>{p.nombre}</option>)}
+          </select>
+        </label>
+        <label>% del primer pienso (en peso) <output id="pct-texto">70 %</output>
+          <input name="pctA" type="range" min="0" max="100" step="5" value="70" />
+        </label>
+      </div>
+    </details>
+  </form>
+
+  <div id="resultado" aria-live="polite"></div>
+
+  <p class="nota" style="margin-top:1.5rem">Es un punto de partida. Pesa a tu perro cada 2–3 semanas, vigila su condición corporal y sus heces, y ajusta la ración. No sirve para cachorros, hembras gestantes o lactantes ni perros con problemas de salud: consulta a tu veterinario.</p>
+
+  <script type="application/json" id="datos-piensos" set:html={datos}></script>
+  <script>
+    import { calcular, racion, gramosDia, coste, mezcla, ACTIVIDAD, factorPorDefecto, num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
+    import { barra, LEYENDA, esc } from '../lib/html.js';
+
+    const { filas, ofertas } = JSON.parse(document.getElementById('datos-piensos').textContent);
+    const todos = filas.map(f => calcular(f, { ofertas }));
+    const porId = Object.fromEntries(todos.map(p => [p.id, p]));
+    const form = document.getElementById('calc');
+    const salida = document.getElementById('resultado');
+    const el = form.elements;
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('pienso') && porId[params.get('pienso')]) el.pienso.value = params.get('pienso');
+
+    // Ajusta el deslizador del factor al rango de la actividad; castrado al extremo bajo, intacto al alto.
+    function ajustarFactor() {
+      const r = ACTIVIDAD[el.actividad.value];
+      el.factor.min = r.min; el.factor.max = r.max;
+      el.factor.step = r.max - r.min >= 1 ? 0.5 : 0.1;
+      el.factor.disabled = r.min === r.max;
+      el.factor.value = factorPorDefecto(el.actividad.value, el.castrado.value === 'si');
+    }
+    el.actividad.addEventListener('change', ajustarFactor);
+    el.castrado.addEventListener('change', ajustarFactor);
+    ajustarFactor();
+
+    const fila = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+
+    function pintar() {
+      const peso = Number(el.peso.value);
+      const bcs = Number(el.bcs.value);
+      document.getElementById('campo-ideal').hidden = bcs <= 5;
+      document.getElementById('factor-texto').textContent = `× ${num(Number(el.factor.value))}`;
+      document.getElementById('pct-texto').textContent = `${el.pctA.value} %`;
+      if (!(peso >= 1 && peso <= 90)) { salida.innerHTML = '<p class="nota">Introduce un peso entre 1 y 90 kg.</p>'; return; }
+      const pesoIdeal = Number(el.pesoIdeal.value) || null;
+      if (bcs > 5 && !pesoIdeal) { salida.innerHTML = '<p class="nota">Con una condición corporal mayor de 5/9 la ración se calcula con el peso ideal. Indícalo (si no lo sabes, pregúntalo a tu veterinario).</p>'; return; }
+
+      const r = racion({ peso, bcs, pesoIdeal, actividad: el.actividad.value, castrado: el.castrado.value === 'si', factor: Number(el.factor.value) });
+      const p = porId[el.pienso.value];
+      const p2 = porId[el.pienso2.value];
+      const g = gramosDia(r.mer, p.kcal100);
+      const c = coste(r.mer, p);
+
+      let html = `<h2>Resultado</h2>
+        <div class="rejilla">
+          <div class="tarjeta"><div class="pequeno">Ración con ${esc(p.nombre)}</div><div style="font-size:1.8rem;font-weight:700">${num(g, 0)} g al día</div><div class="pequeno">${num(r.mer, 0)} kcal al día</div></div>
+          <div class="tarjeta"><div class="pequeno">Coste</div><div style="font-size:1.8rem;font-weight:700">${c ? eur(c.mes) + ' al mes' : 'Precio no encontrado'}</div><div class="pequeno">${c ? `${eur(c.dia)} al día · ${eur(c.anio, 0)} al año` : ''}</div></div>
+        </div>
+        <h3>Paso a paso</h3>
+        <div class="pasos">${[
+          r.usaIdeal ? `Condición corporal ${bcs}/9 > 5 → se usa el peso ideal: ${num(r.pesoCalculo)} kg` : `Peso: ${num(r.pesoCalculo)} kg`,
+          `Peso metabólico = ${num(r.pesoCalculo)}^0,75 = ${num(r.pesoMetabolico, 2)}`,
+          `RER = 70 × ${num(r.pesoMetabolico, 2)} = ${num(r.rer, 0)} kcal`,
+          `MER = RER × factor = ${num(r.rer, 0)} × ${num(r.factor)} = ${num(r.mer, 0)} kcal al día`,
+          `Gramos = MER ÷ (kcal por 100 g ÷ 100) = ${num(r.mer, 0)} ÷ ${num(p.kcal100 / 100, 3)} = ${num(g, 0)} g al día`,
+          c ? `Coste = ${num(r.mer, 0)} kcal ÷ 1000 × ${eur(p.eur1000)} = ${eur(c.dia)} al día` : 'Coste: precio no encontrado',
+        ].join('\n')}</div>`;
+
+      if (p2) {
+        const pct = Number(el.pctA.value);
+        const m = mezcla(p, p2, pct);
+        const gm = gramosDia(r.mer, m.kcal100);
+        const cm = m.eur1000 == null ? null : r.mer / 1000 * m.eur1000;
+        html += `<h3>Mezcla: ${pct} % ${esc(p.nombre)} + ${100 - pct} % ${esc(p2.nombre)}</h3>
+          ${LEYENDA}${barra(m.pct)}
+          <div class="tabla-envoltura" style="margin-top:.6rem"><table><tbody>
+            ${fila('Energía de la mezcla', `${num(m.kcal100, 0)} kcal / 100 g`)}
+            ${fila('Reparto de la energía', `P ${num(m.pct.proteina)} % · G ${num(m.pct.grasa)} % · CHO ${num(m.pct.cho)} %`)}
+            ${fila('Energía que aporta el primer pienso', `${num(m.energiaDeA, 0)} %`)}
+            ${fila('Gramos al día', `${num(gm, 0)} g (${num(gm * pct / 100, 0)} g + ${num(gm * (100 - pct) / 100, 0)} g)`)}
+            ${fila('€ por 1000 kcal de la mezcla', m.eur1000 == null ? '—' : eur(m.eur1000))}
+            ${fila('Coste', cm == null ? 'Precio no encontrado' : `${eur(cm)} al día · ${eur(cm * 30.4)} al mes · ${eur(cm * 365, 0)} al año`)}
+          </tbody></table></div>`;
+      }
+
+      const alternativas = todos.filter(o => o.tipo === p.tipo && o.eur1000 != null).sort(ordenarPorEur1000);
+      html += `<h3>El mismo perro con otros piensos ${esc(p.tipo === 'deportivo' ? 'deportivos' : 'de mantenimiento')}</h3>
+        <div class="tabla-envoltura"><table>
+          <thead><tr><th>Pienso</th><th class="n">g al día</th><th class="n">€ / 1000 kcal</th><th class="n">€ al mes</th><th class="n">€ al año</th></tr></thead>
+          <tbody>${alternativas.map(o => {
+            const co = coste(r.mer, o);
+            return `<tr${o.id === p.id ? ' class="destacado"' : ''}><td><a href="/pienso/${o.id}">${esc(o.nombre)}</a></td><td class="n">${num(gramosDia(r.mer, o.kcal100), 0)}</td><td class="n">${eur(o.eur1000)}</td><td class="n">${eur(co.mes)}</td><td class="n">${eur(co.anio, 0)}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        <p class="pequeno">Precio de un saco, con envío incluido cuando lo conocemos. Mismo tipo de pienso que el elegido.</p>`;
+
+      salida.innerHTML = html;
+    }
+    form.addEventListener('input', pintar);
+    form.addEventListener('change', pintar);
+    pintar();
+  </script>
+</Base>

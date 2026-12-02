@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO, LIBROS, enlaceAfiliado } from '../config.js';
+---
+<Base titulo={`Libros de ${SITIO.marca}`} descripcion={`Libros de ${SITIO.marca}, educador y preparador canino.`}>
+  <h1>Libros de {SITIO.marca}</h1>
+  <p class="entradilla">{SITIO.marca} es educador y preparador canino.</p>
+  <p class="borrador">Pendiente del autor: texto de presentación y enlaces de Amazon de cada libro (en <code>src/config.js</code>).</p>
+  <div class="rejilla">
+    {LIBROS.map(l => (
+      <div class="tarjeta">
+        <h2 style="margin-top:0;font-size:1.1rem">{l.titulo}</h2>
+        <p>{l.descripcion}</p>
+        {l.url
+          ? <a class="boton" href={enlaceAfiliado(l.url)} rel="sponsored nofollow noopener" target="_blank">Ver en Amazon</a>
+          : <span class="pequeno">Enlace pendiente</span>}
+      </div>
+    ))}
+  </div>
+  <p class="pequeno" style="margin-top:1rem">Enlaces de afiliado: como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
+</Base>

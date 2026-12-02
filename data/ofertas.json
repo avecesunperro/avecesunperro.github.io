@@ -1,0 +1,6 @@
+{
+  "_nota": "Ofertas y envíos por marca, comprobados el 2026-12-02. 'descuentos': euros que se restan al pedido según el número de sacos (se aplica el tramo más alto alcanzado). 'envio_eur': gastos de envío por pedido (0 = gratis; si la marca no aparece aquí, el envío no está incluido en el cálculo).",
+  "KANAIN": { "descuentos": [{ "desde": 2, "eur": 5 }, { "desde": 3, "eur": 8 }, { "desde": 4, "eur": 10 }], "envio_eur": 0, "texto": "5 € menos con 2 sacos, 8 € con 3 y 10 € con 4 o más; envío gratis" },
+  "VITALDOG": { "descuentos": [{ "desde": 2, "eur": 5 }, { "desde": 3, "eur": 8 }, { "desde": 4, "eur": 10 }], "envio_eur": 0, "texto": "5 € menos con 2 sacos, 8 € con 3 y 10 € con 4 o más; envío gratis" },
+  "Galacer": { "descuentos": [], "envio_eur": 25, "texto": "25 € de envío por pedido" }
+}

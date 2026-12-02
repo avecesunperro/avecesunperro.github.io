@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { eur, num } from '../lib/calculos.js';
+import { tablaComparador, LEYENDA } from '../lib/html.js';
+import { PERFILES, DEPORTES } from '../config.js';
+
+const deportivos = piensos().filter(p => p.tipo === 'deportivo');
+const grupos = Object.keys(PERFILES).map(k => ({ k, lista: deportivos.filter(p => p.perfil === k) }));
+---
+<Base titulo="Pienso para perro de trabajo: alta energía al mejor precio | A veces un perro"
+      descripcion="Qué pienso necesita un perro de trabajo según su esfuerzo (resistencia, explosivo o mixto) y cuánto cuesta cada opción por cada 1000 kcal.">
+  <h1>Pienso para perros de trabajo</h1>
+  <p class="entradilla">Un perro de trabajo no necesita «un pienso caro»: necesita la energía adecuada para su esfuerzo y la proteína suficiente. Clasificamos cada pienso deportivo por <strong>de dónde saca la energía</strong> y lo ordenamos por lo que cuesta esa energía.</p>
+
+  <div class="rejilla">
+    {Object.entries(PERFILES).map(([k, v]) => (
+      <a class="tarjeta" href={`#${k}`} style="text-decoration:none;color:inherit">
+        <strong>{v.nombre}</strong>
+        <div class="pequeno">{v.regla}</div>
+        <p style="margin:.4rem 0 0">{v.texto}</p>
+      </a>
+    ))}
+  </div>
+
+  <p style="margin-top:1rem">Referencia de la web para un perro activo: alrededor de un <strong>24 % de la energía de la proteína, 36 % de la grasa y 40 % de los hidratos</strong>, con la proteína como mínimo en ese 24 %. Más detalle en <a href="/aprende/que-combustible-necesita-cada-trabajo">qué combustible necesita cada trabajo</a>.</p>
+  <p>Por deporte: {Object.entries(DEPORTES).map(([k, d], i) => <>{i > 0 && ' · '}<a href={`/pienso-perro-${k}`}>{d.nombre}</a></>)}</p>
+
+  {grupos.map(({ k, lista }) => (
+    <>
+      <h2 id={k}>Perfil {PERFILES[k].nombre.toLowerCase()} ({lista.length})</h2>
+      {lista.length
+        ? <><Fragment set:html={LEYENDA} /><div class="tabla-envoltura"><Fragment set:html={tablaComparador(lista)} /></div></>
+        : <p>Todavía no hay piensos deportivos con este perfil.</p>}
+    </>
+  ))}
+  <p class="pequeno">Solo piensos de tipo deportivo. Las kcal y el reparto se calculan con el protocolo de la web a partir de la etiqueta. <a href="/metodo">Método</a>.</p>
+</Base>

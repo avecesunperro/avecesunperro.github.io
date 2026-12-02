@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { similares, kgParaIgualar, num, eur } from '../lib/calculos.js';
+import { tablaComparador, LEYENDA } from '../lib/html.js';
+
+interface Props { refId: string; }
+const todos = piensos();
+const ref = todos.find(p => p.id === Astro.props.refId);
+const mismaFinalidad = todos.filter(p => p.tipo === ref.tipo);
+const parecidos = similares(ref, todos);
+const idsParecidos = new Set(parecidos.map(p => p.id));
+const costeRef = ref.precio_eur;
+const conPrecio = mismaFinalidad.filter(p => p.id !== ref.id && p.eurKg != null)
+  .map(p => ({ p, kg: kgParaIgualar(ref, p), coste: kgParaIgualar(ref, p) * p.eurKg }))
+  .sort((a, b) => a.coste - b.coste);
+const baratos = conPrecio.filter(x => x.coste < costeRef);
+const primero = baratos[0];
+const primeroParecido = baratos.find(x => idsParecidos.has(x.p.id));
+const nombre = `${ref.marca} ${ref.producto}`;
+---
+<Base titulo={`Alternativas a ${nombre}: la misma energía por menos dinero | A veces un perro`}
+      descripcion={`Un saco de ${nombre} cuesta ${eur(costeRef)}. Comparamos cuánto cuesta la misma energía con otros piensos ${ref.tipo}s y cuáles tienen un reparto de grasa y proteína parecido.`}>
+  <h1>Alternativas a {nombre}</h1>
+  <p class="entradilla">Un saco de {nombre} ({num(ref.formato_kg, 0)} kg, {eur(costeRef)} el {ref.fecha_precio.split('-').reverse().join('/')}) da <strong>{num(ref.kcalSaco, 0)} kcal</strong>. Su energía cuesta <strong>{eur(ref.eur1000)} por cada 1000 kcal</strong>. Esto es lo que cuesta esa misma energía con otros piensos {ref.tipo}s.</p>
+
+  {primero && (
+    <div class="rejilla">
+      <div class="tarjeta">
+        <div class="pequeno">La misma energía al menor coste de la tabla</div>
+        <div style="font-size:1.5rem;font-weight:700">{eur(primero.coste)}</div>
+        <div class="pequeno">{num(primero.kg)} kg de <a href={`/pienso/${primero.p.id}`}>{primero.p.marca} {primero.p.producto}</a>: {eur(costeRef - primero.coste)} menos por cada saco de {nombre}.</div>
+      </div>
+      {primeroParecido && (
+        <div class="tarjeta">
+          <div class="pequeno">Mismo reparto de grasa y proteína (±4 puntos), a menor precio</div>
+          <div style="font-size:1.5rem;font-weight:700">{eur(primeroParecido.coste)}</div>
+          <div class="pequeno">{num(primeroParecido.kg)} kg de <a href={`/pienso/${primeroParecido.p.id}`}>{primeroParecido.p.marca} {primeroParecido.p.producto}</a>: {eur(costeRef - primeroParecido.coste)} menos por saco.</div>
+        </div>
+      )}
+    </div>
+  )}
+
+  <h2>Con reparto de energía parecido</h2>
+  <p>Piensos {ref.tipo}s con como mucho 4 puntos de diferencia en el % de la energía que viene de la grasa y de la proteína.</p>
+  {parecidos.length
+    ? <><Fragment set:html={LEYENDA} /><div class="tabla-envoltura"><Fragment set:html={tablaComparador([ref, ...parecidos], { ref })} /></div></>
+    : <p>No hay piensos en la base de datos con un reparto tan cercano.</p>}
+
+  <h2>Todos los piensos {ref.tipo}s</h2>
+  <Fragment set:html={LEYENDA} />
+  <div class="tabla-envoltura"><Fragment set:html={tablaComparador(mismaFinalidad, { ref })} /></div>
+
+  <p class="pequeno">«Kilos para la misma energía» = kcal del saco de {nombre} ÷ (kcal por 100 g del otro pienso × 10). Coste con el precio de un saco; envío incluido solo cuando lo conocemos. Las kcal son calculadas con el protocolo de la web, no las que declara cada marca. Comparamos datos de etiqueta y precio; no valoramos la calidad de fabricación ni cómo le sienta cada pienso a cada perro.</p>
+  <p><a class="boton" href={`/comparador-piensos?ref=${ref.id}`}>Abrir en el comparador</a> <a class="boton secundario" href={`/pienso/${ref.id}`}>Ficha de {nombre}</a></p>
+</Base>

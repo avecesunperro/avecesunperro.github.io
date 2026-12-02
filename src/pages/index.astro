@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { eur, num } from '../lib/calculos.js';
+import { tablaComparador, LEYENDA } from '../lib/html.js';
+import { SITIO, LIBROS, ALTERNATIVAS } from '../config.js';
+
+const todos = piensos();
+const deportivos = todos.filter(p => p.tipo === 'deportivo' && p.eur1000 != null);
+const top = deportivos.slice(0, 5);
+const caro = [...deportivos].sort((a, b) => b.eur1000 - a.eur1000)[0];
+const barato = deportivos[0];
+const fechaDatos = todos.map(p => p.fecha_precio).sort().at(-1).split('-').reverse().join('/');
+---
+<Base titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
+      descripcion="Cuánto cuesta de verdad el pienso de tu perro activo o de trabajo: comparador por € por cada 1000 kcal y reparto de proteína, grasa e hidratos, con datos de cada fabricante.">
+  <h1>{SITIO.lema}</h1>
+  <p class="entradilla">Comparamos piensos para perros activos y de trabajo por lo que de verdad importa: <strong>cuánto pagas por cada 1000 kcal</strong> y de dónde sale esa energía (proteína, grasa o hidratos). Datos de la ficha de cada fabricante o tienda, con fuente y fecha. Datos, no opiniones.</p>
+  <p><a class="boton" href="/comparador-piensos">Abrir el comparador</a> <a class="boton secundario" href="/calculadora-racion-perro">Calcular la ración de mi perro</a></p>
+
+  <div class="rejilla" style="margin-top:1.5rem">
+    <div class="tarjeta">
+      <div class="pequeno">Piensos comparados</div>
+      <div style="font-size:1.8rem;font-weight:700">{todos.length}</div>
+      <div class="pequeno">Datos comprobados el {fechaDatos}</div>
+    </div>
+    <div class="tarjeta">
+      <div class="pequeno">1000 kcal de pienso deportivo cuestan entre</div>
+      <div style="font-size:1.8rem;font-weight:700">{eur(barato.eur1000)} y {eur(caro.eur1000)}</div>
+      <div class="pequeno">{num(caro.eur1000 / barato.eur1000)} veces más de un extremo al otro</div>
+    </div>
+  </div>
+
+  <h2>Los 5 piensos deportivos con la energía más barata</h2>
+  <Fragment set:html={LEYENDA} />
+  <div class="tabla-envoltura"><Fragment set:html={tablaComparador(top)} /></div>
+  <p><a href="/comparador-piensos">Ver los {todos.length} piensos, filtrar y comparar →</a></p>
+
+  <h2>Empieza por aquí</h2>
+  <div class="rejilla">
+    <a class="tarjeta" href="/precio-real-del-pienso" style="color:inherit;text-decoration:none"><strong>El precio real del pienso</strong><p class="pequeno">Por qué el precio por kilo engaña y cómo calcular el € por 1000 kcal.</p></a>
+    <a class="tarjeta" href="/pienso-perro-de-trabajo" style="color:inherit;text-decoration:none"><strong>Pienso para perros de trabajo</strong><p class="pequeno">Resistencia, explosivo o mixto: qué energía necesita cada esfuerzo.</p></a>
+    <a class="tarjeta" href="/calculadora-racion-perro" style="color:inherit;text-decoration:none"><strong>Calculadora de ración</strong><p class="pequeno">Gramos al día y coste al mes, paso a paso, también mezclando dos piensos.</p></a>
+    <a class="tarjeta" href="/aprende" style="color:inherit;text-decoration:none"><strong>Aprende</strong><p class="pequeno">Nutrición del perro activo explicada para decidir con criterio.</p></a>
+  </div>
+
+  <h2>Alternativas a las marcas más conocidas</h2>
+  <ul>
+    {Object.entries(ALTERNATIVAS).map(([slug, id]) => {
+      const p = todos.find(x => x.id === id);
+      return <li><a href={`/${slug}`}>Alternativas a {p.marca} {p.producto}</a> ({eur(p.eur1000)} por cada 1000 kcal)</li>;
+    })}
+  </ul>
+
+  <h2>Libros de {SITIO.marca}</h2>
+  <p>{SITIO.marca} es educador y preparador canino. <a href="/libros">Ver sus libros</a>.</p>
+</Base>

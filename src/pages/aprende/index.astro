@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PAGINAS } from '../../lib/aprende.js';
+import { CREDITO_CURSO } from '../../config.js';
+---
+<Base titulo="Aprende: nutrición del perro activo y de trabajo | A veces un perro"
+      descripcion="Bases de nutrición del perro activo explicadas para que decidas con criterio: energía, etiquetas, ración, agua, grasas, suplementos y dieta natural.">
+  <h1>Aprende: nutrición del perro activo</h1>
+  <p class="entradilla">Lo básico para decidir con criterio qué come tu perro, sin depender de lo que diga el saco.</p>
+  <p class="borrador">Borrador: textos pendientes de redacción o revisión por el autor. {CREDITO_CURSO}</p>
+  <div class="rejilla">
+    {PAGINAS.map(p => (
+      <a class="tarjeta" href={`/aprende/${p.slug}`} style="color:inherit;text-decoration:none">
+        <strong>{p.titulo}</strong>
+        <p class="pequeno" style="margin:.3rem 0 0">{p.ensena}</p>
+      </a>
+    ))}
+  </div>
+</Base>

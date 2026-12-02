@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { eur, num, kgParaIgualar } from '../lib/calculos.js';
+
+const todos = piensos().filter(p => p.eur1000 != null);
+const a = todos.find(p => p.id === 'inmotion-power');
+const b = todos.find(p => p.id === 'royal-canin-trail-4300');
+// Busca en los datos un caso en que el más barato por kilo sea el más caro por energía (misma finalidad).
+let inverso = null;
+for (const x of todos) for (const y of todos) {
+  if (x.tipo !== y.tipo || x.id === y.id) continue;
+  if (x.eurKg < y.eurKg && x.eur1000 > y.eur1000) {
+    const dif = (x.eur1000 - y.eur1000) / y.eur1000;
+    if (!inverso || dif > inverso.dif) inverso = { x, y, dif };
+  }
+}
+const kg = kgParaIgualar(b, a);
+const galacer = todos.find(p => p.id === 'galacer-alta-energia');
+---
+<Base titulo="Cuánto cuesta de verdad el pienso: el precio por kilo engaña | A veces un perro"
+      descripcion="Por qué el precio por kilo del pienso no sirve para comparar y cómo calcular el precio real: euros por cada 1000 kcal, con ejemplos reales.">
+  <h1>El precio real del pienso</h1>
+  <p class="entradilla">El precio por kilo dice cuánto pesa lo que compras. Pero tu perro no come kilos: come energía. Dos sacos con el mismo precio por kilo pueden alimentar muy distinto, y uno más caro por kilo puede salir más barato al mes.</p>
+
+  <h2>La cuenta, en tres pasos</h2>
+  <div class="pasos">{`1. Hidratos (CHO) = 100 − proteína − grasa − humedad − cenizas − fibra
+2. kcal por 100 g = proteína × 3,5 + grasa × 8,5 + CHO × 3,5
+3. € por 1000 kcal = (precio ÷ kilos) ÷ (kcal por 100 g × 10) × 1000`}</div>
+  <p>Los cinco datos del paso 1 están en todas las etiquetas («componentes analíticos»). Los hidratos casi nunca aparecen: se calculan por diferencia. Si la humedad no está declarada, la web usa un 10 % y lo indica.</p>
+
+  <h2>Ejemplo con dos piensos deportivos</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th></th><th class="n"><a href={`/pienso/${a.id}`}>{a.marca} {a.producto}</a></th><th class="n"><a href={`/pienso/${b.id}`}>{b.marca} {b.producto}</a></th></tr></thead>
+    <tbody>
+      <tr><td>Saco</td><td class="n">{num(a.formato_kg, 0)} kg · {eur(a.precio_eur)}</td><td class="n">{num(b.formato_kg, 0)} kg · {eur(b.precio_eur)}</td></tr>
+      <tr><td>€ por kg</td><td class="n">{eur(a.eurKg)}</td><td class="n">{eur(b.eurKg)}</td></tr>
+      <tr><td>kcal por 100 g (calculadas)</td><td class="n">{num(a.kcal100, 0)}</td><td class="n">{num(b.kcal100, 0)}{b.humedadAsumida && ' *'}</td></tr>
+      <tr><td><strong>€ por 1000 kcal</strong></td><td class="n"><strong>{eur(a.eur1000)}</strong></td><td class="n"><strong>{eur(b.eur1000)}</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>La energía de un saco de {b.marca} {b.producto} ({num(b.kcalSaco, 0)} kcal) se consigue con {num(kg)} kg de {a.marca} {a.producto}, que cuestan {eur(kg * a.eurKg)}: {eur(b.precio_eur - kg * a.eurKg)} menos por saco.</p>
+  {b.humedadAsumida && <p class="pequeno">* Humedad no declarada en la ficha: se asume un 10 %.</p>}
+
+  {inverso && (
+    <>
+      <h2>Cuando el más barato por kilo sale más caro</h2>
+      <p>{inverso.x.marca} {inverso.x.producto} cuesta {eur(inverso.x.eurKg)} el kilo y {inverso.y.marca} {inverso.y.producto}, {eur(inverso.y.eurKg)}. Por kilo gana el primero. Pero por energía, el primero cuesta {eur(inverso.x.eur1000)} cada 1000 kcal y el segundo {eur(inverso.y.eur1000)}: un {num(inverso.dif * 100, 0)} % más caro el que parecía barato.</p>
+    </>
+  )}
+
+  <h2>Ofertas y gastos de envío también cuentan</h2>
+  <p>Un saco de {galacer.marca} {galacer.producto} cuesta {eur(galacer.precio_eur)}, pero el envío es de {eur(galacer.precio.envio)} por pedido. Con un solo saco, el kilo sale a {eur(galacer.eurKg)} en lugar de {eur(galacer.eurKgSaco)}. En el comparador puedes elegir cuántos sacos pides y el precio se recalcula con envíos y descuentos.</p>
+
+  <h2>Lo que este número no dice</h2>
+  <p>El € por 1000 kcal compara el coste de la energía. No mide la digestibilidad, la calidad de cada ingrediente ni cómo le sienta un pienso a tu perro. Por eso lo acompañamos del reparto de la energía y de los datos de la etiqueta, con su fuente.</p>
+  <p><a class="boton" href="/comparador-piensos">Ver todos los piensos ordenados por € / 1000 kcal</a></p>
+</Base>

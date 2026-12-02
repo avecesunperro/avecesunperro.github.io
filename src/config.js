@@ -1,0 +1,49 @@
+// Datos que debe completar el autor antes de publicar. Lo marcado como PENDIENTE se ve en la web.
+export const SITIO = {
+  marca: 'A veces un perro',
+  lema: 'A veces un perro piensa en su pienso',
+  descripcion: 'Comparador de piensos para perros activos y de trabajo: cuánto cuesta de verdad cada pienso por la energía que da.',
+  email: 'PENDIENTE@correo.es',
+  amazonTag: '', // identificador de afiliado de Amazon, p. ej. "averecesunperro-21"
+};
+
+// Relaciones comerciales del autor con marcas. Vacío = ninguna declarada (confirmar antes de publicar).
+export const RELACIONES_COMERCIALES = [];
+
+// Libros del autor (los enlaces los aporta el autor).
+export const LIBROS = [
+  { titulo: 'PENDIENTE: título del libro', descripcion: 'PENDIENTE: descripción breve.', url: '' },
+];
+
+// Crédito de la sección "Aprende". Pendiente del permiso escrito del autor del curso.
+export const CREDITO_CURSO = 'PENDIENTE: crédito del curso en que se basa esta sección (a falta de permiso escrito).';
+
+// Perfil de trabajo que la web asocia a cada deporte (criterio editable por el autor).
+export const DEPORTES = {
+  agility: { nombre: 'agility', perfiles: ['explosivo', 'mixto'], esfuerzo: 'recorridos cortos y muy intensos, de menos de un minuto, repetidos varias veces en una jornada' },
+  caza: { nombre: 'caza', perfiles: ['resistencia', 'mixto'], esfuerzo: 'jornadas largas de rastreo y carrera a ritmo variable, a menudo de varias horas' },
+  canicross: { nombre: 'canicross', perfiles: ['mixto', 'resistencia'], esfuerzo: 'carreras de varios kilómetros a ritmo alto, con entrenos de fondo entre semana' },
+};
+
+// Páginas "alternativas a" las grandes marcas: id del pienso de referencia en data/piensos.csv.
+export const ALTERNATIVAS = {
+  'alternativas-royal-canin-sporting': 'royal-canin-trail-4300',
+  'alternativas-eukanuba-working': 'eukanuba-working-endurance',
+  'alternativas-acana-sport': 'acana-sport-agility',
+};
+
+export const PERFILES = {
+  resistencia: { nombre: 'Resistencia', regla: 'grasa ≥ 42 % de la energía', texto: 'Esfuerzos largos (caza de jornada completa, rastreo largo, mushing). El combustible principal es la grasa.' },
+  explosivo: { nombre: 'Explosivo', regla: 'hidratos ≥ 30 % de la energía', texto: 'Esfuerzos cortos e intensos (agility, mordida, sprint). Los hidratos ayudan a reponer el glucógeno.' },
+  mixto: { nombre: 'Mixto', regla: 'el resto', texto: 'Trabajo intermitente o variado (detección, IGP, canicross).' },
+};
+
+/** Enlace de compra con el identificador de afiliado si es de Amazon. */
+export function enlaceAfiliado(url) {
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    if (SITIO.amazonTag && /(^|\.)amazon\./.test(u.hostname)) u.searchParams.set('tag', SITIO.amazonTag);
+    return u.toString();
+  } catch { return url; }
+}

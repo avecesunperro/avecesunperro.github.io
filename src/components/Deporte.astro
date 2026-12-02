@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { num, eur } from '../lib/calculos.js';
+import { tablaComparador, LEYENDA } from '../lib/html.js';
+import { DEPORTES, PERFILES } from '../config.js';
+
+interface Props { clave: keyof typeof DEPORTES; }
+const d = DEPORTES[Astro.props.clave];
+const deportivos = piensos().filter(p => p.tipo === 'deportivo');
+const porPerfil = d.perfiles.map(perfil => ({ perfil, lista: deportivos.filter(p => p.perfil === perfil) }));
+---
+<Base titulo={`Pienso para perro de ${d.nombre}: comparativa por energía y precio | A veces un perro`}
+      descripcion={`Qué tipo de pienso encaja con un perro de ${d.nombre} según el reparto de energía, y cuánto cuesta cada opción por cada 1000 kcal.`}>
+  <h1>Pienso para perro de {d.nombre}</h1>
+  <p class="entradilla">El {d.nombre} son {d.esfuerzo}. Por eso, en esta web lo asociamos sobre todo al perfil <strong>{PERFILES[d.perfiles[0]].nombre.toLowerCase()}</strong>{d.perfiles[1] && <> y, como segunda opción, al <strong>{PERFILES[d.perfiles[1]].nombre.toLowerCase()}</strong></>}.</p>
+  <p class="borrador">Borrador: el criterio deporte → perfil y este texto los revisa el autor antes de publicar (se cambian en <code>src/config.js</code>).</p>
+
+  {porPerfil.map(({ perfil, lista }, i) => (
+    <>
+      <h2>{i === 0 ? 'Perfil principal' : 'Segunda opción'}: {PERFILES[perfil].nombre.toLowerCase()} ({PERFILES[perfil].regla})</h2>
+      <p>{PERFILES[perfil].texto}</p>
+      {lista.length
+        ? <>
+            <p>{lista.length} piensos deportivos con este perfil. {lista[0].eur1000 != null && <>El de menor coste por energía: <a href={`/pienso/${lista[0].id}`}>{lista[0].marca} {lista[0].producto}</a>, {eur(lista[0].eur1000)} por cada 1000 kcal.</>}</p>
+            <Fragment set:html={LEYENDA} />
+            <div class="tabla-envoltura"><Fragment set:html={tablaComparador(lista)} /></div>
+          </>
+        : <p>Todavía no hay piensos con este perfil en la base de datos.</p>}
+    </>
+  ))}
+
+  <p class="nota" style="margin-top:1.5rem">El perfil es una orientación a partir de la etiqueta. Cada perro responde distinto: ajusta la ración con su peso y condición corporal y, si tiene algún problema de salud, consulta a tu veterinario.</p>
+  <p><a class="boton" href="/calculadora-racion-perro">Calcular su ración</a> <a class="boton secundario" href="/pienso-perro-de-trabajo">Los tres perfiles de trabajo</a></p>
+</Base>

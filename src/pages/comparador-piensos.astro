@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import { filas, ofertas, piensos } from '../lib/datos.js';
+import { tablaComparador, LEYENDA } from '../lib/html.js';
+import { PERFILES } from '../config.js';
+
+const lista = piensos();
+const tiendas = [...new Set(lista.map(p => p.tienda).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+const datos = JSON.stringify({ filas, ofertas });
+---
+<Base titulo="Comparador de piensos para perros: calidad-precio por energía | A veces un perro"
+      descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos de cada uno.">
+  <h1>Comparador de piensos</h1>
+  <p class="entradilla">Todos los piensos ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Filtra por perfil de trabajo, tienda o precio, o elige un pienso en «Compara con…» para ver cuánto cuesta la misma energía con cada alternativa.</p>
+
+  <form class="filtros" id="filtros" onsubmit="return false">
+    <label>Compara con…
+      <select name="ref">
+        <option value="">— ninguno —</option>
+        {lista.map(p => <option value={p.id}>{p.marca} {p.producto}</option>)}
+      </select>
+    </label>
+    <label>Tipo
+      <select name="tipo">
+        <option value="">Todos</option>
+        <option value="deportivo">Deportivo</option>
+        <option value="mantenimiento">Mantenimiento</option>
+      </select>
+    </label>
+    <label>Perfil de trabajo
+      <select name="perfil">
+        <option value="">Todos</option>
+        {Object.entries(PERFILES).map(([k, v]) => <option value={k}>{v.nombre} ({v.regla})</option>)}
+      </select>
+    </label>
+    <label>Tienda
+      <select name="tienda">
+        <option value="">Todas</option>
+        {tiendas.map(t => <option value={t}>{t}</option>)}
+      </select>
+    </label>
+    <label>Máx. € / 1000 kcal
+      <input name="max" type="number" min="0" step="0.05" inputmode="decimal" placeholder="sin límite" />
+    </label>
+    <label>Sacos por pedido
+      <select name="sacos">
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+      </select>
+    </label>
+  </form>
+
+  <p id="aviso-ref" class="nota" hidden></p>
+  <Fragment set:html={LEYENDA} />
+  <p class="pequeno" id="contador">{lista.length} piensos</p>
+  <div class="tabla-envoltura" id="tabla"><Fragment set:html={tablaComparador(lista)} /></div>
+
+  <p class="pequeno">Precio por pedido: incluye las ofertas por número de sacos y los gastos de envío cuando los conocemos (KANAIN y VITALDOG: descuento desde 2 sacos y envío gratis; Galacer: 25 € de envío por pedido). En el resto, el envío no está incluido. Si la ficha no declara la humedad se asume un 10 %. Cómo se calcula todo: <a href="/metodo">método y fuentes</a>.</p>
+
+  <script type="application/json" id="datos-piensos" set:html={datos}></script>
+  <script>
+    import { calcular } from '../lib/calculos.js';
+    import { tablaComparador, ordenar } from '../lib/html.js';
+
+    const { filas, ofertas } = JSON.parse(document.getElementById('datos-piensos').textContent);
+    const form = document.getElementById('filtros');
+    const tabla = document.getElementById('tabla');
+    const contador = document.getElementById('contador');
+    const avisoRef = document.getElementById('aviso-ref');
+    let orden = 'eur1000', asc = true;
+
+    // Estado inicial desde la URL (?ref=royal-canin-trail-4300), para poder enlazar comparaciones.
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+
+    function pintar() {
+      const f = Object.fromEntries(new FormData(form));
+      const sacos = Number(f.sacos) || 1;
+      const todos = filas.map(x => calcular(x, { sacos, ofertas }));
+      const ref = todos.find(p => p.id === f.ref) || null;
+      // Solo se compara con piensos de la misma finalidad.
+      const tipo = ref ? ref.tipo : f.tipo;
+      form.elements.tipo.disabled = !!ref;
+      if (ref) form.elements.tipo.value = ref.tipo;
+      const max = f.max === '' || f.max == null ? null : Number(f.max);
+      let lista = todos.filter(p =>
+        (!tipo || p.tipo === tipo) &&
+        (!f.perfil || p.perfil === f.perfil || (ref && p.id === ref.id)) &&
+        (!f.tienda || p.tienda === f.tienda) &&
+        (max == null || (p.eur1000 != null && p.eur1000 <= max) || (ref && p.id === ref.id)));
+      lista = ordenar(lista, orden, asc);
+      tabla.innerHTML = tablaComparador(lista, { ref, orden, asc });
+      contador.textContent = `${lista.length} piensos`;
+      if (ref) {
+        avisoRef.hidden = false;
+        avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
+      } else avisoRef.hidden = true;
+      const q = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1')));
+      history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+    }
+
+    form.addEventListener('input', pintar);
+    tabla.addEventListener('click', e => {
+      const b = e.target.closest('button[data-orden]');
+      if (!b) return;
+      const clave = b.dataset.orden;
+      asc = clave === orden ? !asc : true;
+      orden = clave;
+      pintar();
+    });
+    pintar();
+  </script>
+</Base>

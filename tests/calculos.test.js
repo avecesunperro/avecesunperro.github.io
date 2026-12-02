@@ -1,0 +1,110 @@
+import { describe, it, expect } from 'vitest';
+import { piensos, pienso, filas, ofertas } from '../src/lib/datos.js';
+import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia } from '../src/lib/calculos.js';
+
+const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+
+describe('valores de control del brief', () => {
+  it('In Motion Power: 400 kcal/100 g y 0,78 € por 1000 kcal', () => {
+    const p = pienso('inmotion-power');
+    expect(Math.round(p.kcal100)).toBe(400);
+    expect(r(p.eur1000)).toBe(0.78);
+  });
+  it('KANAIN Elite Sport: 370 kcal/100 g y 0,52 € por 1000 kcal', () => {
+    const p = pienso('kanain-elite-sport');
+    expect(Math.round(p.kcal100)).toBe(370);
+    expect(r(p.eur1000)).toBe(0.52);
+  });
+  it('Royal Canin Trail 4300: 384 kcal y 1,67 € con humedad asumida del 10 %', () => {
+    const p = pienso('royal-canin-trail-4300');
+    expect(p.humedadAsumida).toBe(true);
+    expect(p.humedadUsada).toBe(10);
+    expect(Math.round(p.kcal100)).toBe(384);
+    expect(r(p.eur1000)).toBe(1.67);
+  });
+});
+
+describe('datos', () => {
+  it('lee los 23 piensos con su id único', () => {
+    expect(filas).toHaveLength(23);
+    expect(new Set(filas.map(f => f.id)).size).toBe(23);
+  });
+  it('los porcentajes de energía suman 100 y los nutrientes no pasan de 100', () => {
+    for (const p of piensos()) {
+      expect(p.pct.proteina + p.pct.grasa + p.pct.cho).toBeCloseTo(100, 6);
+      expect(p.cho).toBeGreaterThan(0);
+    }
+  });
+  it('precio vacío = no encontrado, y va al final del orden', () => {
+    const lista = piensos();
+    expect(pienso('josera-high-energy').eur1000).toBeNull();
+    expect(lista.at(-1).eur1000).toBeNull();
+    expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
+  });
+  it('avisa cuando la EM declarada se aparta más de un 10 %', () => {
+    expect(pienso('acana-sport-agility').avisoEM).toBe(true);   // 4250 frente a ~3708
+    expect(pienso('inmotion-power').avisoEM).toBe(false);       // 4300 frente a ~4003
+  });
+});
+
+describe('ofertas y envíos', () => {
+  const kanain = filas.find(f => f.id === 'kanain-elite-sport');
+  const galacer = filas.find(f => f.id === 'galacer-alta-energia');
+  it('KANAIN: 2 sacos restan 5 € y 4 sacos 10 €', () => {
+    expect(calcular(kanain, { sacos: 2, ofertas }).precio.total).toBeCloseTo(34.9 * 2 - 5);
+    expect(calcular(kanain, { sacos: 4, ofertas }).precio.total).toBeCloseTo(34.9 * 4 - 10);
+  });
+  it('Galacer suma 25 € de envío por pedido', () => {
+    const p = calcular(galacer, { sacos: 1, ofertas });
+    expect(p.precio.total).toBeCloseTo(17.5 + 25);
+    expect(p.eurKg).toBeCloseTo(42.5 / 20);
+    expect(calcular(galacer, { sacos: 3, ofertas }).eurKg).toBeCloseTo((17.5 * 3 + 25) / 60);
+  });
+});
+
+describe('comparaciones', () => {
+  it('perfil de trabajo', () => {
+    expect(perfilTrabajo(45, 20)).toBe('resistencia');
+    expect(perfilTrabajo(35, 32)).toBe('explosivo');
+    expect(perfilTrabajo(38, 25)).toBe('mixto');
+  });
+  it('kilos para igualar la energía de un saco', () => {
+    const rc = pienso('royal-canin-trail-4300');
+    const power = pienso('inmotion-power');
+    expect(kgParaIgualar(rc, power)).toBeCloseTo(15 * rc.kcal100 / power.kcal100);
+  });
+  it('similares: misma finalidad y ≤ 4 puntos', () => {
+    const p = pienso('kanain-elite-sport');
+    for (const o of similares(p, piensos())) {
+      expect(o.tipo).toBe(p.tipo);
+      expect(Math.abs(o.pct.grasa - p.pct.grasa)).toBeLessThanOrEqual(4);
+      expect(Math.abs(o.pct.proteina - p.pct.proteina)).toBeLessThanOrEqual(4);
+    }
+  });
+});
+
+describe('calculadora', () => {
+  it('RER y MER de un perro de 20 kg castrado en mantenimiento', () => {
+    const x = racion({ peso: 20, castrado: true, actividad: 'mantenimiento' });
+    expect(r(x.pesoMetabolico, 3)).toBe(9.457);
+    expect(r(x.rer, 1)).toBe(662);
+    expect(x.factor).toBe(1.4);
+    expect(r(x.mer, 1)).toBe(926.8);
+  });
+  it('intacto en intenso usa 5; con BCS > 5 usa el peso ideal', () => {
+    expect(racion({ peso: 20, castrado: false, actividad: 'intenso' }).factor).toBe(5);
+    const x = racion({ peso: 25, bcs: 7, pesoIdeal: 20 });
+    expect(x.pesoCalculo).toBe(20);
+    expect(racion({ peso: 25, bcs: 5, pesoIdeal: 20 }).pesoCalculo).toBe(25);
+  });
+  it('gramos al día', () => {
+    expect(gramosDia(1000, 400)).toBe(250);
+  });
+  it('mezcla de dos piensos', () => {
+    const a = pienso('inmotion-power'), b = pienso('kanain-elite-sport');
+    const m = mezcla(a, b, 50);
+    expect(m.kcal100).toBeCloseTo((a.kcal100 + b.kcal100) / 2);
+    expect(m.pct.proteina + m.pct.grasa + m.pct.cho).toBeCloseTo(100);
+    expect(mezcla(a, b, 100).eur1000).toBeCloseTo(a.eur1000);
+  });
+});

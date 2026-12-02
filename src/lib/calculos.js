@@ -1,0 +1,197 @@
+// Cálculos de la web "A veces un perro piensa en su pienso".
+// Módulo puro: sin acceso a disco ni al navegador, para usarlo en la
+// construcción del sitio, en el comparador del navegador y en las pruebas.
+
+export const HUMEDAD_ASUMIDA = 10; // % cuando la ficha no declara humedad
+export const REFERENCIA_KCAL = { proteina: 24, grasa: 36, cho: 40 }; // % kcal de referencia del curso
+export const FACTOR = { proteina: 3.5, grasa: 8.5, cho: 3.5 };
+
+const NUMERICOS = ['formato_kg', 'precio_eur', 'precio_pack_eur', 'pack_sacos', 'envio_eur',
+  'proteina', 'grasa', 'humedad', 'cenizas', 'fibra', 'calcio', 'fosforo', 'em_declarada'];
+
+/** Lee un CSV con comillas dobles (RFC 4180) y devuelve una lista de objetos. */
+export function leerCSV(texto) {
+  const filas = [];
+  let fila = [], campo = '', comillas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (comillas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') comillas = false;
+      else campo += c;
+    } else if (c === '"') comillas = true;
+    else if (c === ',') { fila.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && texto[i + 1] === '\n') i++;
+      fila.push(campo); campo = '';
+      if (fila.some(v => v !== '')) filas.push(fila);
+      fila = [];
+    } else campo += c;
+  }
+  fila.push(campo);
+  if (fila.some(v => v !== '')) filas.push(fila);
+  const [cabecera, ...resto] = filas;
+  return resto.map(valores => Object.fromEntries(cabecera.map((k, i) => [k.trim(), (valores[i] ?? '').trim()])));
+}
+
+/** Convierte los campos numéricos; un campo vacío queda como null ("no declarado"). */
+export function normalizar(fila) {
+  const p = { ...fila };
+  for (const k of NUMERICOS) {
+    if (k in p) p[k] = p[k] === '' || p[k] == null ? null : Number(String(p[k]).replace(',', '.'));
+  }
+  return p;
+}
+
+/** Precio efectivo por kg de un pedido de n sacos, con ofertas y envío si se conocen. */
+export function precioPorKg(p, sacos = 1, ofertas = {}) {
+  if (p.precio_eur == null || !p.formato_kg) return { eurKg: null, total: null, envioIncluido: false, descuento: 0 };
+  const oferta = ofertas[p.marca];
+  let total, kg;
+  if (p.precio_pack_eur != null && p.pack_sacos && sacos === p.pack_sacos) {
+    total = p.precio_pack_eur;
+    kg = p.formato_kg * p.pack_sacos;
+  } else {
+    total = p.precio_eur * sacos;
+    kg = p.formato_kg * sacos;
+  }
+  let descuento = 0;
+  if (oferta?.descuentos?.length) {
+    for (const d of oferta.descuentos) if (sacos >= d.desde) descuento = d.eur;
+  }
+  total -= descuento;
+  const envio = p.envio_eur ?? oferta?.envio_eur ?? null;
+  if (envio != null) total += envio;
+  return { eurKg: total / kg, total, envioIncluido: envio != null, envio, descuento };
+}
+
+/** Perfil de trabajo a partir del reparto de energía. */
+export function perfilTrabajo(pctGrasa, pctCho) {
+  if (pctGrasa >= 42) return 'resistencia';
+  if (pctCho >= 30) return 'explosivo';
+  return 'mixto';
+}
+
+/** Todos los valores calculados de un pienso. */
+export function calcular(fila, { sacos = 1, ofertas = {} } = {}) {
+  const p = normalizar(fila);
+  const humedadAsumida = p.humedad == null;
+  const humedad = humedadAsumida ? HUMEDAD_ASUMIDA : p.humedad;
+  const cho = 100 - p.proteina - p.grasa - humedad - p.cenizas - p.fibra;
+  const kcalP = p.proteina * FACTOR.proteina;
+  const kcalG = p.grasa * FACTOR.grasa;
+  const kcalC = cho * FACTOR.cho;
+  const kcal100 = kcalP + kcalG + kcalC;
+  const pct = {
+    proteina: kcalP / kcal100 * 100,
+    grasa: kcalG / kcal100 * 100,
+    cho: kcalC / kcal100 * 100,
+  };
+  const precio = precioPorKg(p, sacos, ofertas);
+  const eur1000 = precio.eurKg == null ? null : precio.eurKg / (kcal100 * 10) * 1000;
+  const emCalculada = kcal100 * 10; // kcal/kg
+  const emDiferencia = p.em_declarada ? (p.em_declarada - emCalculada) / emCalculada * 100 : null;
+  return {
+    ...p,
+    nombre: `${p.marca} ${p.producto}`,
+    humedadUsada: humedad,
+    humedadAsumida,
+    cho,
+    kcal: { proteina: kcalP, grasa: kcalG, cho: kcalC },
+    kcal100,
+    kcalSaco: p.formato_kg ? p.formato_kg * 10 * kcal100 : null,
+    pct,
+    perfil: perfilTrabajo(pct.grasa, pct.cho),
+    eurKg: precio.eurKg,
+    eurKgSaco: p.precio_eur != null && p.formato_kg ? p.precio_eur / p.formato_kg : null,
+    precio,
+    eur1000,
+    emDiferencia,
+    avisoEM: emDiferencia != null && Math.abs(emDiferencia) > 10,
+  };
+}
+
+/** Kilos de un pienso necesarios para dar la misma energía que un saco de referencia. */
+export function kgParaIgualar(ref, p) {
+  return ref.kcalSaco / (p.kcal100 * 10);
+}
+
+/** Piensos con perfil parecido: misma finalidad y ≤ 4 puntos de diferencia en % kcal de grasa y proteína. */
+export function similares(p, todos, margen = 4) {
+  return todos
+    .filter(o => o.id !== p.id && o.tipo === p.tipo
+      && Math.abs(o.pct.grasa - p.pct.grasa) <= margen
+      && Math.abs(o.pct.proteina - p.pct.proteina) <= margen)
+    .sort(ordenarPorEur1000);
+}
+
+export function ordenarPorEur1000(a, b) {
+  if (a.eur1000 == null) return b.eur1000 == null ? 0 : 1;
+  if (b.eur1000 == null) return -1;
+  return a.eur1000 - b.eur1000;
+}
+
+// ---------- Calculadora de ración ----------
+
+export const ACTIVIDAD = {
+  mantenimiento: { min: 1.4, max: 1.8, etiqueta: 'Mantenimiento' },
+  moderado: { min: 2, max: 2, etiqueta: 'Moderado' },
+  intenso: { min: 3, max: 5, etiqueta: 'Intenso' },
+};
+
+/** Factor por defecto: castrado al extremo bajo del rango, intacto al alto. */
+export function factorPorDefecto(actividad, castrado) {
+  const r = ACTIVIDAD[actividad];
+  return castrado ? r.min : r.max;
+}
+
+export function racion({ peso, bcs = 5, pesoIdeal = null, actividad = 'mantenimiento', castrado = true, factor = null }) {
+  const usaIdeal = bcs > 5 && pesoIdeal > 0;
+  const pesoCalculo = usaIdeal ? pesoIdeal : peso;
+  const r = ACTIVIDAD[actividad];
+  let f = factor ?? factorPorDefecto(actividad, castrado);
+  f = Math.min(r.max, Math.max(r.min, f));
+  const pesoMetabolico = Math.pow(pesoCalculo, 0.75);
+  const rer = 70 * pesoMetabolico;
+  const mer = rer * f;
+  return { pesoCalculo, usaIdeal, pesoMetabolico, rer, factor: f, mer };
+}
+
+export function gramosDia(mer, kcal100) {
+  return mer / (kcal100 / 100);
+}
+
+/** Coste de alimentar con un pienso calculado (resultado de calcular()). */
+export function coste(mer, p) {
+  if (p.eur1000 == null) return null;
+  const dia = mer / 1000 * p.eur1000;
+  return { dia, mes: dia * 30.4, anio: dia * 365 };
+}
+
+/** Mezcla de dos piensos por peso: pctA % del pienso A y el resto del B. */
+export function mezcla(a, b, pctA) {
+  const wa = pctA / 100, wb = 1 - wa;
+  const kcal = {
+    proteina: a.kcal.proteina * wa + b.kcal.proteina * wb,
+    grasa: a.kcal.grasa * wa + b.kcal.grasa * wb,
+    cho: a.kcal.cho * wa + b.kcal.cho * wb,
+  };
+  const kcal100 = kcal.proteina + kcal.grasa + kcal.cho;
+  const eurKg = a.eurKg != null && b.eurKg != null ? a.eurKg * wa + b.eurKg * wb : null;
+  return {
+    kcal100,
+    kcal,
+    pct: { proteina: kcal.proteina / kcal100 * 100, grasa: kcal.grasa / kcal100 * 100, cho: kcal.cho / kcal100 * 100 },
+    energiaDeA: a.kcal100 * wa / kcal100 * 100,
+    eurKg,
+    eur1000: eurKg == null ? null : eurKg / (kcal100 * 10) * 1000,
+  };
+}
+
+// ---------- Formato ----------
+
+export function num(x, dec = 1) {
+  if (x == null || Number.isNaN(x)) return '—';
+  return x.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' });
+}
+export const eur = (x, dec = 2) => (x == null ? 'Precio no encontrado' : `${num(x, dec)} €`);

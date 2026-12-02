@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import { piensos } from '../../lib/datos.js';
+import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
+import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador } from '../../lib/html.js';
+import { enlaceAfiliado, PERFILES } from '../../config.js';
+
+export function getStaticPaths() {
+  return piensos().map(p => ({ params: { id: p.id } }));
+}
+
+const todos = piensos();
+const p = todos.find(x => x.id === Astro.params.id);
+const parecidos = similares(p, todos);
+const nd = (v, sufijo = ' %') => (v == null || v === '' ? 'No declarado' : `${num(Number(v), Number.isInteger(Number(v)) ? 0 : 1)}${sufijo}`);
+const txt = v => (v ? v : 'No declarado');
+const urlCompra = enlaceAfiliado(p.url_tienda);
+const hostFuente = (() => { try { return new URL(p.url_ficha).hostname.replace(/^www\./, ''); } catch { return p.url_ficha; } })();
+
+const pasos = [
+  `Humedad: ${p.humedadAsumida ? `no declarada → se asume ${HUMEDAD_ASUMIDA} %` : `${num(p.humedad)} %`}`,
+  ``,
+  `CHO = 100 − proteína − grasa − humedad − cenizas − fibra`,
+  `CHO = 100 − ${num(p.proteina)} − ${num(p.grasa)} − ${num(p.humedadUsada)} − ${num(p.cenizas)} − ${num(p.fibra)} = ${num(p.cho)} %`,
+  ``,
+  `kcal por 100 g = proteína × 3,5 + grasa × 8,5 + CHO × 3,5`,
+  `  proteína: ${num(p.proteina)} × 3,5 = ${num(p.kcal.proteina)} kcal`,
+  `  grasa:    ${num(p.grasa)} × 8,5 = ${num(p.kcal.grasa)} kcal`,
+  `  CHO:      ${num(p.cho)} × 3,5 = ${num(p.kcal.cho)} kcal`,
+  `  total = ${num(p.kcal100)} kcal por 100 g (${num(p.kcal100 * 10, 0)} kcal/kg)`,
+  ``,
+  `Reparto de la energía:`,
+  `  proteína ${num(p.kcal.proteina)} ÷ ${num(p.kcal100)} × 100 = ${num(p.pct.proteina)} %`,
+  `  grasa    ${num(p.kcal.grasa)} ÷ ${num(p.kcal100)} × 100 = ${num(p.pct.grasa)} %`,
+  `  CHO      ${num(p.kcal.cho)} ÷ ${num(p.kcal100)} × 100 = ${num(p.pct.cho)} %`,
+  ``,
+  p.precio_eur == null
+    ? `€ por 1000 kcal: precio no encontrado.`
+    : `€ por 1000 kcal = (precio ÷ kilos) ÷ (kcal por 100 g × 10) × 1000\n  = (${num(p.precio.total, 2)} € ÷ ${num(p.formato_kg)} kg) ÷ (${num(p.kcal100)} × 10) × 1000\n  = ${num(p.eurKg, 3)} €/kg ÷ ${num(p.kcal100 * 10, 0)} kcal/kg × 1000 = ${num(p.eur1000, 2)} €` +
+      (p.precio.envioIncluido && p.precio.envio > 0 ? `\n  (incluye ${num(p.precio.envio, 0)} € de envío por pedido de un saco)` : ''),
+].join('\n');
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${p.marca} ${p.producto}`,
+  brand: { '@type': 'Brand', name: p.marca },
+  category: 'Pienso para perros',
+  description: `Pienso ${p.tipo} de ${p.formato_kg} kg: ${num(p.kcal100, 0)} kcal por 100 g calculadas; proteína ${num(p.pct.proteina)} %, grasa ${num(p.pct.grasa)} % e hidratos ${num(p.pct.cho)} % de la energía.`,
+  additionalProperty: [
+    { '@type': 'PropertyValue', name: 'Proteína bruta', value: p.proteina, unitText: '%' },
+    { '@type': 'PropertyValue', name: 'Grasa bruta', value: p.grasa, unitText: '%' },
+    { '@type': 'PropertyValue', name: 'kcal por 100 g (calculadas)', value: Math.round(p.kcal100) },
+  ],
+  ...(p.precio_eur != null && {
+    offers: { '@type': 'Offer', price: p.precio_eur.toFixed(2), priceCurrency: 'EUR', url: p.url_tienda || p.url_ficha, },
+  }),
+};
+---
+<Base titulo={`${p.marca} ${p.producto}: composición, kcal y precio real | A veces un perro`}
+      descripcion={`${p.marca} ${p.producto}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
+      jsonld={jsonld}>
+  <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
+  <h1>{p.marca} {p.producto}</h1>
+  <p><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {p.formato_kg} kg</p>
+
+  <div class="rejilla">
+    <div class="tarjeta">
+      <div class="pequeno">€ por 1000 kcal</div>
+      <div style="font-size:1.8rem;font-weight:700">{p.eur1000 == null ? '—' : eur(p.eur1000)}</div>
+      <div class="pequeno">{p.precio_eur == null ? 'Precio no encontrado' : `${eur(p.precio_eur)} el saco · ${eur(p.eurKgSaco)}/kg · precio del ${fecha(p.fecha_precio)}`}</div>
+    </div>
+    <div class="tarjeta">
+      <div class="pequeno">Energía calculada</div>
+      <div style="font-size:1.8rem;font-weight:700">{num(p.kcal100, 0)} kcal/100 g</div>
+      <div class="pequeno">EM declarada: {p.em_declarada ? `${num(p.em_declarada, 0)} kcal/kg` : 'No declarado'}</div>
+    </div>
+    <div class="tarjeta">
+      <div class="pequeno">Reparto de la energía</div>
+      <Fragment set:html={barra(p.pct)} />
+      <div class="pequeno" style="margin-top:.4rem">Proteína {num(p.pct.proteina)} % · Grasa {num(p.pct.grasa)} % · CHO {num(p.pct.cho)} %</div>
+      <div class="pequeno">Perfil {PERFILES[p.perfil].nombre.toLowerCase()}: {PERFILES[p.perfil].regla}</div>
+    </div>
+  </div>
+
+  {p.avisoEM && (
+    <p class="nota" style="margin-top:1rem"><strong>Aviso:</strong> la energía que declara la marca ({num(p.em_declarada, 0)} kcal/kg) se aparta un {num(Math.abs(p.emDiferencia), 0)} % de la que calculamos con el protocolo de la web ({num(p.kcal100 * 10, 0)} kcal/kg). Las fórmulas de cada fabricante pueden ser distintas; para comparar entre piensos usamos siempre el mismo cálculo.</p>
+  )}
+
+  <p style="margin-top:1rem">
+    <a class="boton" href={`/comparador-piensos?ref=${p.id}`}>Comparar con alternativas</a>
+    {' '}<a class="boton secundario" href={`/calculadora-racion-perro?pienso=${p.id}`}>Calcular ración</a>
+    {' '}{urlCompra && <a class="boton secundario" href={urlCompra} rel="sponsored nofollow noopener" target="_blank">Ver en {p.tienda} (afiliado)</a>}
+  </p>
+
+  <h2>Datos de la etiqueta, tal cual</h2>
+  <div class="tarjeta">
+    <dl class="datos">
+      <dt>Proteína bruta</dt><dd>{nd(p.proteina)}</dd>
+      <dt>Grasa bruta</dt><dd>{nd(p.grasa)}</dd>
+      <dt>Humedad</dt><dd>{nd(p.humedad)}{p.humedadAsumida && ' (para los cálculos se asume un 10 %)'}</dd>
+      <dt>Cenizas</dt><dd>{nd(p.cenizas)}</dd>
+      <dt>Fibra bruta</dt><dd>{nd(p.fibra)}</dd>
+      <dt>Calcio</dt><dd>{nd(p.calcio)}</dd>
+      <dt>Fósforo</dt><dd>{nd(p.fosforo)}</dd>
+      <dt>EM declarada</dt><dd>{nd(p.em_declarada, ' kcal/kg')}</dd>
+      <dt>Omega-3</dt><dd>{txt(p.omega3)}</dd>
+      <dt>Condroprotectores</dt><dd>{txt(p.condroprotectores)}</dd>
+      <dt>Primeros ingredientes</dt><dd>{p.primeros_ingredientes || 'Pendiente de añadir (ver la ficha oficial)'}</dd>
+      <dt>Fuente de los datos</dt><dd><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{hostFuente}</a>, comprobada el {fecha(p.fecha_precio)}</dd>
+      <dt>Precio</dt><dd>{p.precio_eur == null ? 'Precio no encontrado' : `${eur(p.precio_eur)} por ${num(p.formato_kg, Number.isInteger(p.formato_kg) ? 0 : 1)} kg${p.tienda ? ` en ${p.tienda}` : ''}, ${fecha(p.fecha_precio)}`}</dd>
+    </dl>
+  </div>
+
+  <h2>Cálculos paso a paso</h2>
+  <div class="pasos">{pasos}</div>
+  <p class="pequeno">Las kcal se calculan con el protocolo de la web (<a href="/metodo">método</a>) y no son la energía que declara la marca.</p>
+
+  <h2>Piensos con perfil parecido</h2>
+  <p>Mismo tipo ({p.tipo}) y como mucho 4 puntos de diferencia en el % de energía de la grasa y de la proteína, ordenados por € por 1000 kcal.</p>
+  {parecidos.length === 0
+    ? <p>No hay otros piensos en la base de datos con un perfil tan cercano.</p>
+    : <>
+        <Fragment set:html={LEYENDA} />
+        <div class="tabla-envoltura"><Fragment set:html={tablaComparador([p, ...parecidos], { ref: p })} /></div>
+      </>}
+</Base>

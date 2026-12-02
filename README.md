@@ -1,0 +1,43 @@
+# A veces un perro piensa en su pienso
+
+Comparador de piensos para perros activos y de trabajo: cuánto cuesta de verdad cada pienso por la energía que da (€ por cada 1000 kcal) y de dónde sale esa energía (proteína / grasa / hidratos).
+
+Web estática hecha con [Astro](https://astro.build). Todo se calcula a partir de `data/piensos.csv` al construir el sitio; nada se escribe a mano.
+
+## Uso
+
+```bash
+npm install
+npm run dev      # servidor local en http://localhost:4321
+npm test         # pruebas de los cálculos
+npm run build    # genera la web en dist/
+```
+
+## Actualizar datos
+
+| Archivo | Qué contiene |
+|---|---|
+| `data/piensos.csv` | Una fila por pienso (campos en la sección 5 del brief). Vacío = no declarado / precio no encontrado. Columnas opcionales admitidas: `url_tienda` (enlace de compra; si es de Amazon se le añade el identificador de afiliado), `precio_pack_eur`, `pack_sacos`, `envio_eur`, `primeros_ingredientes`. |
+| `data/ofertas.json` | Descuentos por número de sacos y gastos de envío por marca. |
+| `data/cambios.json` | Registro de cambios que se publica en /metodo. Añade una línea cada vez que corrijas un dato. |
+| `src/config.js` | Correo, identificador de Amazon, libros, relaciones comerciales, criterio deporte → perfil y páginas de alternativas. |
+| `src/lib/aprende.js` | Textos de la sección «Aprende» (borradores para revisar). |
+
+Después de cambiar datos: `npm test && npm run build`.
+
+## Desplegar
+
+Funciona en Netlify, Vercel o GitHub Pages. Comando de construcción `npm run build`, carpeta `dist`. Define la variable de entorno `SITE_URL` con el dominio definitivo (la usan la URL canónica y el mapa del sitio). El formulario de correcciones usa Netlify Forms; en otro alojamiento, cámbialo por un servicio de formularios o deja solo el correo.
+
+## Pendiente del autor antes de publicar
+
+- Dominio y `SITE_URL`.
+- Identificador de afiliado de Amazon y enlaces de compra (`url_tienda`).
+- Libros: títulos, descripciones y enlaces.
+- Correo de contacto y datos del titular en el aviso legal; política de privacidad y cookies.
+- Relación comercial con cada marca (si la hay).
+- Texto de presentación de «A veces un perro».
+- Permiso escrito del autor del curso para la sección «Aprende»; revisar y reescribir sus textos.
+- Revisión del criterio deporte → perfil (`src/config.js`).
+- Capturas fechadas de cada ficha y precio.
+- Revisión legal de los textos.
