@@ -1,112 +1,182 @@
 ---
 import Base from '../layouts/Base.astro';
-import { filas, ofertas, piensos } from '../lib/datos.js';
-import { tablaComparador, LEYENDA } from '../lib/html.js';
+import { filas, ofertas, precios, piensos } from '../lib/datos.js';
+import { tablaComparador, tarjeta, LEYENDA } from '../lib/html.js';
 import { PERFILES } from '../config.js';
 
 const lista = piensos();
-const tiendas = [...new Set(lista.map(p => p.tienda).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-const datos = JSON.stringify({ filas, ofertas });
+const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+const datos = JSON.stringify({ filas, ofertas, precios });
 ---
 <Base titulo="Comparador de piensos para perros: calidad-precio por energía | A veces un perro"
-      descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos de cada uno.">
+      descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
   <h1>Comparador de piensos</h1>
-  <p class="entradilla">Todos los piensos ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Filtra por perfil de trabajo, tienda o precio, o elige un pienso en «Compara con…» para ver cuánto cuesta la misma energía con cada alternativa.</p>
+  <p class="entradilla">Ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Marca hasta 3 piensos para compararlos lado a lado.</p>
 
-  <form class="filtros" id="filtros" onsubmit="return false">
-    <label>Compara con…
-      <select name="ref">
-        <option value="">— ninguno —</option>
-        {lista.map(p => <option value={p.id}>{p.marca} {p.producto}</option>)}
-      </select>
-    </label>
-    <label>Tipo
-      <select name="tipo">
-        <option value="">Todos</option>
-        <option value="deportivo">Deportivo</option>
-        <option value="mantenimiento">Mantenimiento</option>
-      </select>
-    </label>
-    <label>Perfil de trabajo
-      <select name="perfil">
-        <option value="">Todos</option>
-        {Object.entries(PERFILES).map(([k, v]) => <option value={k}>{v.nombre} ({v.regla})</option>)}
-      </select>
-    </label>
-    <label>Tienda
-      <select name="tienda">
-        <option value="">Todas</option>
-        {tiendas.map(t => <option value={t}>{t}</option>)}
-      </select>
-    </label>
-    <label>Máx. € / 1000 kcal
-      <input name="max" type="number" min="0" step="0.05" inputmode="decimal" placeholder="sin límite" />
-    </label>
-    <label>Sacos por pedido
-      <select name="sacos">
-        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
-      </select>
-    </label>
-  </form>
+  <div class="con-lateral">
+    <form class="lateral" id="filtros" onsubmit="return false" aria-label="Filtros">
+      <label>Buscar<input name="q" type="search" placeholder="marca o nombre" autocomplete="off" /></label>
+      <label>Tipo
+        <select name="tipo">
+          <option value="">Todos</option>
+          <option value="deportivo">Deportivo</option>
+          <option value="mantenimiento">Mantenimiento</option>
+        </select>
+      </label>
+      <label>Perfil de trabajo
+        <select name="perfil">
+          <option value="">Todos</option>
+          {Object.entries(PERFILES).map(([k, v]) => <option value={k}>{v.nombre} ({v.regla})</option>)}
+        </select>
+      </label>
+      <label>Tienda
+        <select name="tienda">
+          <option value="">Todas</option>
+          {tiendas.map(t => <option value={t}>{t}</option>)}
+        </select>
+      </label>
+      <label>Máx. € / 1000 kcal<input name="max" type="number" min="0" step="0.05" inputmode="decimal" placeholder="sin límite" /></label>
+      <label>Proteína mínima (% energía)<input name="minProt" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="p. ej. 24" /></label>
+      <label>Sacos por pedido
+        <select name="sacos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+      </label>
+      <label>Orden
+        <select name="orden">
+          <option value="eur1000">€ / 1000 kcal (menor primero)</option>
+          <option value="indice">Índice precio-energía</option>
+          <option value="eurKg">€ / kg</option>
+          <option value="kcal100">kcal / 100 g (mayor primero)</option>
+          <option value="pct.grasa">% energía de grasa (mayor primero)</option>
+          <option value="pct.proteina">% energía de proteína (mayor primero)</option>
+        </select>
+      </label>
+      <label>Compara con… (vista tabla)
+        <select name="ref">
+          <option value="">— ninguno —</option>
+          {lista.map(p => <option value={p.id}>{p.nombre}</option>)}
+        </select>
+      </label>
+      <button class="boton secundario" type="reset">Quitar filtros</button>
+    </form>
 
-  <p id="aviso-ref" class="nota" hidden></p>
-  <Fragment set:html={LEYENDA} />
-  <p class="pequeno" id="contador">{lista.length} piensos</p>
-  <div class="tabla-envoltura" id="tabla"><Fragment set:html={tablaComparador(lista)} /></div>
+    <section aria-label="Resultados">
+      <div class="barra-resultados">
+        <span id="contador">{lista.length} piensos</span>
+        <div class="vistas" role="group" aria-label="Vista">
+          <button type="button" data-vista="tarjetas" aria-pressed="true">Tarjetas</button><button type="button" data-vista="tabla" aria-pressed="false">Tabla</button>
+        </div>
+      </div>
+      <p id="aviso-ref" class="nota" hidden></p>
+      <div id="resultados" class="tarjetas"><Fragment set:html={lista.map(tarjeta).join('')} /></div>
+      <p class="pequeno" style="margin-top:1rem"><strong>Índice precio-energía</strong> (el número del círculo): 10 × el € / 1000 kcal más bajo de su tipo ÷ el de este pienso. El más barato de su tipo saca 10; uno que cuesta el doble, 5. Mide solo el coste de la energía, no la calidad. El precio incluye ofertas por número de sacos y envío cuando los conocemos. <a href="/metodo">Método</a>.</p>
+    </section>
+  </div>
 
-  <p class="pequeno">Precio por pedido: incluye las ofertas por número de sacos y los gastos de envío cuando los conocemos (KANAIN y VITALDOG: descuento desde 2 sacos y envío gratis; Galacer: 25 € de envío por pedido). En el resto, el envío no está incluido. Si la ficha no declara la humedad se asume un 10 %. Cómo se calcula todo: <a href="/metodo">método y fuentes</a>.</p>
+  <div class="bandeja" id="bandeja" hidden>
+    <div class="envoltura">
+      <span id="bandeja-texto"></span>
+      <span><button type="button" class="limpiar" id="bandeja-limpiar">Quitar</button> <a class="boton" id="bandeja-ir" href="/comparar">Comparar</a></span>
+    </div>
+  </div>
 
   <script type="application/json" id="datos-piensos" set:html={datos}></script>
   <script>
-    import { calcular } from '../lib/calculos.js';
-    import { tablaComparador, ordenar } from '../lib/html.js';
+    import { calcular, anadirIndice } from '../lib/calculos.js';
+    import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
 
-    const { filas, ofertas } = JSON.parse(document.getElementById('datos-piensos').textContent);
-    const form = document.getElementById('filtros');
-    const tabla = document.getElementById('tabla');
-    const contador = document.getElementById('contador');
-    const avisoRef = document.getElementById('aviso-ref');
-    let orden = 'eur1000', asc = true;
+    const { filas, ofertas, precios } = JSON.parse(document.getElementById('datos-piensos')!.textContent!);
+    const form = document.getElementById('filtros') as HTMLFormElement;
+    const res = document.getElementById('resultados')!;
+    const contador = document.getElementById('contador')!;
+    const avisoRef = document.getElementById('aviso-ref')!;
+    const bandeja = document.getElementById('bandeja')!;
+    let vista = 'tarjetas', ordenTabla: string | null = null, ascTabla = true;
+    const seleccion: string[] = JSON.parse(sessionStorage.getItem('comparar') || '[]');
+    const DESC = ['indice', 'kcal100', 'pct.grasa', 'pct.proteina'];
+    const el = form.elements as any;
 
-    // Estado inicial desde la URL (?ref=royal-canin-trail-4300), para poder enlazar comparaciones.
     const params = new URLSearchParams(location.search);
-    for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+    for (const [k, v] of params) if (el[k]) el[k].value = v;
+    if (params.get('vista') === 'tabla' || params.get('ref')) vista = 'tabla';
 
     function pintar() {
-      const f = Object.fromEntries(new FormData(form));
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
       const sacos = Number(f.sacos) || 1;
-      const todos = filas.map(x => calcular(x, { sacos, ofertas }));
-      const ref = todos.find(p => p.id === f.ref) || null;
-      // Solo se compara con piensos de la misma finalidad.
+      const todos = anadirIndice(filas.map((x: any) => calcular(x, { sacos, ofertas, precios })));
+      const ref = todos.find((p: any) => p.id === f.ref) || null;
+      if (ref) vista = 'tabla';
       const tipo = ref ? ref.tipo : f.tipo;
-      form.elements.tipo.disabled = !!ref;
-      if (ref) form.elements.tipo.value = ref.tipo;
-      const max = f.max === '' || f.max == null ? null : Number(f.max);
-      let lista = todos.filter(p =>
+      el.tipo.disabled = !!ref;
+      if (ref) el.tipo.value = ref.tipo;
+      const max = f.max ? Number(f.max) : null;
+      const minProt = f.minProt ? Number(f.minProt) : null;
+      const q = (f.q || '').trim().toLowerCase();
+      let lista = todos.filter((p: any) => (ref && p.id === ref.id) || (
         (!tipo || p.tipo === tipo) &&
-        (!f.perfil || p.perfil === f.perfil || (ref && p.id === ref.id)) &&
-        (!f.tienda || p.tienda === f.tienda) &&
-        (max == null || (p.eur1000 != null && p.eur1000 <= max) || (ref && p.id === ref.id)));
-      lista = ordenar(lista, orden, asc);
-      tabla.innerHTML = tablaComparador(lista, { ref, orden, asc });
+        (!f.perfil || p.perfil === f.perfil) &&
+        (!f.tienda || p.tiendas.some((t: any) => t.tienda === f.tienda)) &&
+        (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
+        (minProt == null || p.pct.proteina >= minProt) &&
+        (!q || p.nombre.toLowerCase().includes(q))));
+      const clave = vista === 'tabla' && ordenTabla ? ordenTabla : f.orden;
+      const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(f.orden);
+      lista = ordenar(lista, clave, asc);
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-vista]')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
+      if (vista === 'tabla') {
+        res.className = '';
+        res.innerHTML = LEYENDA + `<div class="tabla-envoltura">${tablaComparador(lista, { ref, orden: clave, asc })}</div>`;
+      } else {
+        res.className = 'tarjetas';
+        res.innerHTML = lista.length ? lista.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros.</p>';
+      }
       contador.textContent = `${lista.length} piensos`;
-      if (ref) {
-        avisoRef.hidden = false;
-        avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
-      } else avisoRef.hidden = true;
-      const q = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1')));
-      history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+      avisoRef.hidden = !ref;
+      if (ref) avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
+      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'eur1000')));
+      if (vista === 'tabla' && !ref) qs.set('vista', 'tabla');
+      history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname);
+      marcarSeleccion();
+    }
+
+    function marcarSeleccion() {
+      for (const c of res.querySelectorAll<HTMLInputElement>('[data-comparar]')) {
+        c.checked = seleccion.includes(c.dataset.comparar!);
+        c.disabled = !c.checked && seleccion.length >= 3;
+      }
+      bandeja.hidden = seleccion.length === 0;
+      document.getElementById('bandeja-texto')!.textContent = `${seleccion.length} de 3 seleccionados${seleccion.length < 2 ? ' · elige al menos 2' : ''}`;
+      const ir = document.getElementById('bandeja-ir') as HTMLAnchorElement;
+      ir.href = `/comparar?ids=${seleccion.join(',')}`;
+      ir.style.opacity = seleccion.length < 2 ? '.5' : '1';
+      ir.style.pointerEvents = seleccion.length < 2 ? 'none' : 'auto';
+      sessionStorage.setItem('comparar', JSON.stringify(seleccion));
     }
 
     form.addEventListener('input', pintar);
-    tabla.addEventListener('click', e => {
-      const b = e.target.closest('button[data-orden]');
+    form.addEventListener('reset', () => setTimeout(() => { ordenTabla = null; pintar(); }));
+    document.querySelectorAll<HTMLButtonElement>('[data-vista]').forEach(b => b.addEventListener('click', () => {
+      vista = b.dataset.vista!;
+      if (vista === 'tarjetas') el.ref.value = '';
+      pintar();
+    }));
+    res.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-orden]');
       if (!b) return;
-      const clave = b.dataset.orden;
-      asc = clave === orden ? !asc : true;
-      orden = clave;
+      const clave = b.dataset.orden!;
+      ascTabla = clave === ordenTabla ? !ascTabla : true;
+      ordenTabla = clave;
       pintar();
     });
+    res.addEventListener('change', e => {
+      const c = (e.target as HTMLElement).closest<HTMLInputElement>('[data-comparar]');
+      if (!c) return;
+      const id = c.dataset.comparar!;
+      const i = seleccion.indexOf(id);
+      if (c.checked && i < 0 && seleccion.length < 3) seleccion.push(id);
+      if (!c.checked && i >= 0) seleccion.splice(i, 1);
+      marcarSeleccion();
+    });
+    document.getElementById('bandeja-limpiar')!.addEventListener('click', () => { seleccion.length = 0; marcarSeleccion(); });
     pintar();
   </script>
 </Base>

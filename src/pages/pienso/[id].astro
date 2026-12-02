@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import { piensos } from '../../lib/datos.js';
 import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
-import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador } from '../../lib/html.js';
+import { pares } from '../../lib/pares.js';
+import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES } from '../../config.js';
 
 export function getStaticPaths() {
@@ -12,9 +13,9 @@ export function getStaticPaths() {
 const todos = piensos();
 const p = todos.find(x => x.id === Astro.params.id);
 const parecidos = similares(p, todos);
+const vs = pares(todos).filter(x => x.a.id === p.id || x.b.id === p.id).map(x => ({ slug: x.slug, otro: x.a.id === p.id ? x.b : x.a }));
 const nd = (v, sufijo = ' %') => (v == null || v === '' ? 'No declarado' : `${num(Number(v), Number.isInteger(Number(v)) ? 0 : 1)}${sufijo}`);
 const txt = v => (v ? v : 'No declarado');
-const urlCompra = enlaceAfiliado(p.url_tienda);
 const hostFuente = (() => { try { return new URL(p.url_ficha).hostname.replace(/^www\./, ''); } catch { return p.url_ficha; } })();
 
 const pasos = [
@@ -61,8 +62,13 @@ const jsonld = {
       descripcion={`${p.marca} ${p.producto}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
       jsonld={jsonld}>
   <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
-  <h1>{p.marca} {p.producto}</h1>
-  <p><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {p.formato_kg} kg</p>
+  <div style="display:flex;gap:1rem;align-items:center;margin-top:1rem">
+    <Fragment set:html={notaCirculo(p.indice, true)} />
+    <div>
+      <h1 style="margin:0">{p.marca} {p.producto}</h1>
+      <p style="margin:.3rem 0 0"><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {p.formato_kg} kg · <span class="pequeno">índice precio-energía {p.indice == null ? 'sin precio' : `${num(p.indice)} / 10`}</span></p>
+    </div>
+  </div>
 
   <div class="rejilla">
     <div class="tarjeta">
@@ -90,8 +96,33 @@ const jsonld = {
   <p style="margin-top:1rem">
     <a class="boton" href={`/comparador-piensos?ref=${p.id}`}>Comparar con alternativas</a>
     {' '}<a class="boton secundario" href={`/calculadora-racion-perro?pienso=${p.id}`}>Calcular ración</a>
-    {' '}{urlCompra && <a class="boton secundario" href={urlCompra} rel="sponsored nofollow noopener" target="_blank">Ver en {p.tienda} (afiliado)</a>}
+    {' '}<a class="boton secundario" href="#precios">Dónde comprar</a>
   </p>
+
+  <h2 id="precios">Dónde comprar</h2>
+  {p.tiendas.length === 0
+    ? <p>Precio no encontrado. <a href={p.url_ficha} rel="nofollow noopener" target="_blank">Ver la ficha del fabricante</a>.</p>
+    : <div class="tabla-envoltura"><table>
+        <thead><tr><th>Tienda</th><th class="n">Precio</th><th class="n">€ / kg</th><th class="n">€ / 1000 kcal</th><th>Comprobado</th><th></th></tr></thead>
+        <tbody>{p.tiendas.map((t, i) => (
+          <tr class={i === 0 ? 'destacado' : ''}>
+            <td>{i === 0 && <span class="etiqueta">Mejor precio</span>} {t.tienda}</td>
+            <td class="n">{eur(t.precio_eur)} ({num(t.formato_kg, Number.isInteger(t.formato_kg) ? 0 : 1)} kg){t.envioIncluido && t.envio > 0 && <div class="pequeno">+{num(t.envio, 0)} € envío</div>}</td>
+            <td class="n">{eur(t.eurKg)}</td>
+            <td class="n"><strong>{eur(t.eur1000)}</strong></td>
+            <td>{fecha(t.fecha)}</td>
+            <td><a class="boton" href={enlaceAfiliado(t.url)} rel={t.afiliado ? 'sponsored nofollow noopener' : 'nofollow noopener'} target="_blank">Ver{t.afiliado ? ' (afiliado)' : ''}</a></td>
+          </tr>
+        ))}</tbody>
+      </table></div>}
+  <p class="pequeno">Precio de un saco; envío incluido cuando lo conocemos. Los precios cambian: compruébalo en la tienda.</p>
+
+  {vs.length > 0 && (
+    <>
+      <h2>Comparar con…</h2>
+      <ul class="rejilla" style="list-style:none;padding:0">{vs.map(x => <li><a href={`/comparar/${x.slug}`}>{p.marca} {p.producto} <strong>vs</strong> {x.otro.nombre}</a></li>)}</ul>
+    </>
+  )}
 
   <h2>Datos de la etiqueta, tal cual</h2>
   <div class="tarjeta">

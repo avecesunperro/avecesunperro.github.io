@@ -108,3 +108,98 @@ export function ordenar(lista, clave, asc = true) {
     return asc ? r : -r;
   });
 }
+
+// ---------- Estilo comparador (tarjetas, nota y comparación lado a lado) ----------
+
+export const PERRO_TIPO = { peso: 25, factor: 2, texto: 'perro de 25 kg con actividad moderada' };
+export const kcalPerroTipo = () => 70 * Math.pow(PERRO_TIPO.peso, 0.75) * PERRO_TIPO.factor;
+
+/** Nota en círculo: índice precio-energía de 0 a 10. */
+export function notaCirculo(indice, grande = false) {
+  if (indice == null) return `<div class="nota-circulo sin${grande ? ' grande' : ''}" title="Sin precio: no se puede calcular el índice">–</div>`;
+  const clase = indice >= 8 ? 'alta' : indice >= 5 ? 'media' : 'baja';
+  return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${indice * 10}" title="Índice precio-energía ${num(indice)} sobre 10" aria-label="Índice precio-energía ${num(indice)} sobre 10"><span>${num(indice)}</span></div>`;
+}
+
+export function tarjeta(p) {
+  const masTiendas = p.tiendas.length > 1 ? ` <span class="pequeno">(+${p.tiendas.length - 1} tienda${p.tiendas.length > 2 ? 's' : ''})</span>` : '';
+  const precio = p.precio.eurKg == null
+    ? '<span class="pequeno">Precio no encontrado</span>'
+    : `desde <strong>${eur(p.precio.total)}</strong> en ${esc(p.precio.tienda)}${masTiendas}`;
+  return `<article class="tp" data-id="${esc(p.id)}">
+  <div class="tp-cab">${notaCirculo(p.indice)}
+    <div><a class="tp-nombre" href="/pienso/${esc(p.id)}"><strong>${esc(p.marca)}</strong> ${esc(p.producto)}</a>
+    <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${num(p.formato_kg, Number.isInteger(p.formato_kg) ? 0 : 1)} kg</span></div></div>
+  </div>
+  ${barra(p.pct)}
+  <dl class="tp-datos">
+    <div><dt>€ / 1000 kcal</dt><dd><strong>${p.eur1000 == null ? '—' : eur(p.eur1000)}</strong></dd></div>
+    <div><dt>€ / kg</dt><dd>${p.eurKg == null ? '—' : eur(p.eurKg)}</dd></div>
+    <div><dt>kcal / 100 g</dt><dd>${num(p.kcal100, 0)}</dd></div>
+  </dl>
+  <div class="tp-precio">${precio}${notaPrecio(p)}</div>
+  <div class="tp-acciones"><a class="boton" href="/pienso/${esc(p.id)}#precios">Ver precios</a>
+    <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> Comparar</label></div>
+</article>`;
+}
+
+/** Tabla de comparación lado a lado (2-3 piensos). Resalta solo lo objetivo: el menor coste y el mayor índice. */
+export function comparacion(lista) {
+  const mismaFinalidad = new Set(lista.map(p => p.tipo)).size === 1;
+  const kcal = kcalPerroTipo();
+  const mes = p => (p.eur1000 == null ? null : kcal / 1000 * p.eur1000 * 30.4);
+  const mejor = (fn, menor = true) => {
+    if (!mismaFinalidad) return null;
+    const vals = lista.map(fn).filter(v => v != null);
+    if (vals.length < 2) return null;
+    return menor ? Math.min(...vals) : Math.max(...vals);
+  };
+  const fila = (titulo, fn, fmt, objetivo = null) => {
+    const m = objetivo ? mejor(fn, objetivo === 'menor') : null;
+    return `<tr><th scope="row">${titulo}</th>${lista.map(p => {
+      const v = fn(p);
+      const gana = m != null && v != null && Math.abs(v - m) < 1e-9;
+      return `<td class="${gana ? 'gana' : ''}">${fmt(v, p)}${gana ? ' <span class="gana-icono" aria-label="mejor">✓</span>' : ''}</td>`;
+    }).join('')}</tr>`;
+  };
+  const sep = t => `<tr class="sep"><th colspan="${lista.length + 1}">${t}</th></tr>`;
+  const nd = (v, suf = ' %') => (v == null ? 'No declarado' : `${num(v, Number.isInteger(v) ? 0 : 1)}${suf}`);
+  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="/pienso/${esc(p.id)}"><strong>${esc(p.marca)}</strong><br>${esc(p.producto)}</a></th>`).join('')}</tr>`;
+  let resumen = '';
+  if (mismaFinalidad && lista.every(p => p.eur1000 != null)) {
+    const orden = [...lista].sort((a, b) => a.eur1000 - b.eur1000);
+    const [a, b] = [orden[0], orden.at(-1)];
+    const ahorro = (mes(b) - mes(a)) * 12;
+    if (ahorro > 1) resumen = `<p class="veredicto">Para un ${PERRO_TIPO.texto}, alimentarlo con <strong>${esc(a.nombre)}</strong> cuesta <strong>${eur(ahorro, 0)} menos al año</strong> que con ${esc(b.nombre)}.</p>`;
+  }
+  const aviso = mismaFinalidad ? '' : '<p class="nota">Estos piensos tienen distinta finalidad (deportivo y mantenimiento): se muestran los datos, pero no se marca cuál sale mejor.</p>';
+  return `${aviso}${resumen}<div class="tabla-envoltura"><table class="comparacion"><thead>${cab}</thead><tbody>
+    ${sep('Precio')}
+    ${fila('Índice precio-energía', p => p.indice, v => (v == null ? '—' : `${num(v)} / 10`), 'mayor')}
+    ${fila('€ por 1000 kcal', p => p.eur1000, v => (v == null ? 'Precio no encontrado' : `<strong>${eur(v)}</strong>`), 'menor')}
+    ${fila(`Coste al mes (${PERRO_TIPO.texto})`, mes, v => (v == null ? '—' : eur(v)), 'menor')}
+    ${fila('€ por kg', p => p.eurKg, v => (v == null ? '—' : eur(v)), 'menor')}
+    ${fila('Mejor precio', p => p.precio.total, (v, p) => (v == null ? '—' : `${eur(p.precio.total)} · ${esc(p.precio.tienda)}`))}
+    ${fila('Formato', p => p.formato_kg, v => `${num(v, Number.isInteger(v) ? 0 : 1)} kg`)}
+    ${sep('Energía')}
+    ${fila('Reparto de la energía', p => p.pct, v => barra(v))}
+    ${fila('Perfil de trabajo', p => p.perfil, v => etiquetaPerfil(v))}
+    ${fila('kcal por 100 g (calculadas)', p => p.kcal100, v => num(v, 0))}
+    ${fila('% energía de la proteína', p => p.pct.proteina, v => `${num(v)} %`)}
+    ${fila('% energía de la grasa', p => p.pct.grasa, v => `${num(v)} %`)}
+    ${fila('% energía de los hidratos', p => p.pct.cho, v => `${num(v)} %`)}
+    ${fila('EM declarada', p => p.em_declarada, v => nd(v, ' kcal/kg'))}
+    ${sep('Etiqueta')}
+    ${fila('Tipo', p => p.tipo, v => esc(v))}
+    ${fila('Proteína bruta', p => p.proteina, v => nd(v))}
+    ${fila('Grasa bruta', p => p.grasa, v => nd(v))}
+    ${fila('Humedad', p => p.humedad, v => (v == null ? 'No declarado (se asume 10 %)' : nd(v)))}
+    ${fila('Cenizas', p => p.cenizas, v => nd(v))}
+    ${fila('Fibra', p => p.fibra, v => nd(v))}
+    ${fila('Calcio', p => p.calcio, v => nd(v))}
+    ${fila('Fósforo', p => p.fosforo, v => nd(v))}
+    ${fila('Omega-3', p => p.omega3, v => esc(v || 'No declarado'))}
+    ${fila('Condroprotectores', p => p.condroprotectores, v => esc(v || 'No declarado'))}
+    ${fila('Datos comprobados', p => p.fecha_precio, v => fecha(v))}
+  </tbody></table></div>`;
+}

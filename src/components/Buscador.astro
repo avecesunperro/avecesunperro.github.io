@@ -1,0 +1,27 @@
+---
+import { piensos } from '../lib/datos.js';
+interface Props { id: string; grande?: boolean; }
+const { id, grande = false } = Astro.props;
+const lista = piensos().map(p => ({ id: p.id, n: p.nombre })).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+---
+<form class="buscador" role="search" action="/comparador-piensos" data-buscador>
+  <label for={id} class="saltar">Buscar pienso</label>
+  <input id={id} name="q" list={`${id}-lista`} type="search" autocomplete="off"
+         placeholder={grande ? 'Busca tu pienso: marca o nombre…' : 'Buscar pienso…'} />
+  <datalist id={`${id}-lista`}>{lista.map(p => <option value={p.n} data-id={p.id} />)}</datalist>
+  {grande && <button class="boton" type="submit">Buscar</button>}
+</form>
+<script>
+  // Si el texto coincide con un pienso, va a su ficha; si no, al comparador filtrado.
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-buscador]')) {
+    const input = form.querySelector('input')!;
+    const opciones = [...form.querySelectorAll<HTMLOptionElement>('datalist option')];
+    const ir = () => {
+      const o = opciones.find(o => o.value.toLowerCase() === input.value.trim().toLowerCase());
+      if (o) { location.href = `/pienso/${o.dataset.id}`; return true; }
+      return false;
+    };
+    input.addEventListener('change', ir);
+    form.addEventListener('submit', e => { if (ir()) e.preventDefault(); });
+  }
+</script>

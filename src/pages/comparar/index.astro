@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { filas, ofertas, precios, piensos } from '../../lib/datos.js';
+import { pares } from '../../lib/pares.js';
+import { PERRO_TIPO } from '../../lib/html.js';
+
+const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const populares = pares(piensos()).slice(0, 24);
+const datos = JSON.stringify({ filas, ofertas, precios });
+---
+<Base titulo="Comparar piensos lado a lado | A veces un perro"
+      descripcion="Compara hasta 3 piensos para perros lado a lado: coste por energía, reparto de proteína, grasa e hidratos y datos de la etiqueta.">
+  <h1>Comparar piensos lado a lado</h1>
+  <p class="entradilla">Elige hasta 3 piensos. Marcamos con ✓ el menor coste; el resto de datos se muestran tal cual para que decidas tú.</p>
+  <form id="elegir" class="filtros" onsubmit="return false">
+    {[1, 2, 3].map(n => (
+      <label>Pienso {n}
+        <select name={`p${n}`}>
+          <option value="">— elige —</option>
+          <optgroup label="Deportivos">{lista.filter(p => p.tipo === 'deportivo').map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>
+          <optgroup label="Mantenimiento">{lista.filter(p => p.tipo === 'mantenimiento').map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>
+        </select>
+      </label>
+    ))}
+  </form>
+  <div id="comparacion"><p>Elige al menos dos piensos.</p></div>
+  <p class="pequeno">Coste al mes calculado para un {PERRO_TIPO.texto}. Kcal calculadas con el <a href="/metodo">protocolo de la web</a>.</p>
+
+  <h2>Comparaciones con perfil parecido</h2>
+  <ul class="rejilla" style="list-style:none;padding:0">
+    {populares.map(x => <li><a href={`/comparar/${x.slug}`}>{x.a.nombre} <strong>vs</strong> {x.b.nombre}</a></li>)}
+  </ul>
+
+  <script type="application/json" id="datos-piensos" set:html={datos}></script>
+  <script>
+    import { calcular, anadirIndice } from '../../lib/calculos.js';
+    import { comparacion, LEYENDA } from '../../lib/html.js';
+    const { filas, ofertas, precios } = JSON.parse(document.getElementById('datos-piensos')!.textContent!);
+    const todos = anadirIndice(filas.map((f: any) => calcular(f, { ofertas, precios })));
+    const form = document.getElementById('elegir') as HTMLFormElement;
+    const salida = document.getElementById('comparacion')!;
+    const el = form.elements as any;
+    const inicial = (new URLSearchParams(location.search).get('ids') || JSON.parse(sessionStorage.getItem('comparar') || '[]').join(',')).split(',').filter(Boolean);
+    inicial.slice(0, 3).forEach((id: string, i: number) => { el[`p${i + 1}`].value = id; });
+    function pintar() {
+      const ids = [el.p1.value, el.p2.value, el.p3.value].filter(Boolean);
+      const unicos = [...new Set(ids)];
+      const lista = unicos.map(id => todos.find((p: any) => p.id === id)).filter(Boolean);
+      salida.innerHTML = lista.length < 2 ? '<p>Elige al menos dos piensos.</p>' : LEYENDA + comparacion(lista);
+      history.replaceState(null, '', unicos.length ? `?ids=${unicos.join(',')}` : location.pathname);
+      sessionStorage.setItem('comparar', JSON.stringify(unicos));
+    }
+    form.addEventListener('change', pintar);
+    pintar();
+  </script>
+</Base>

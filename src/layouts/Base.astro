@@ -1,6 +1,7 @@
 ---
 import '../estilos.css';
 import { SITIO, RELACIONES_COMERCIALES } from '../config.js';
+import Buscador from '../components/Buscador.astro';
 
 interface Props { titulo: string; descripcion?: string; jsonld?: object | null; }
 const { titulo, descripcion = SITIO.descripcion, jsonld = null } = Astro.props;
@@ -8,6 +9,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname;
 const menu = [
   ['/comparador-piensos', 'Comparador'],
+  ['/comparar', 'Comparar'],
   ['/precio-real-del-pienso', 'Precio real'],
   ['/calculadora-racion-perro', 'Calculadora'],
   ['/pienso-perro-de-trabajo', 'Perros de trabajo'],
@@ -39,6 +41,7 @@ const menu = [
           <strong>{SITIO.marca}</strong>
           <span>{SITIO.lema}</span>
         </a>
+        <Buscador id="buscar-cabecera" />
         <nav aria-label="Principal">
           <ul>
             {menu.map(([href, texto]) => (

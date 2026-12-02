@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { piensos } from '../../lib/datos.js';
+import { pares } from '../../lib/pares.js';
+import { comparacion, LEYENDA, PERRO_TIPO, kcalPerroTipo } from '../../lib/html.js';
+import { eur, num, similares } from '../../lib/calculos.js';
+
+export function getStaticPaths() {
+  return pares(piensos()).map(({ slug, a, b }) => ({ params: { par: slug }, props: { aId: a.id, bId: b.id } }));
+}
+const todos = piensos();
+const a = todos.find(p => p.id === Astro.props.aId);
+const b = todos.find(p => p.id === Astro.props.bId);
+const [barato, caro] = [a, b].sort((x, y) => (x.eur1000 ?? Infinity) - (y.eur1000 ?? Infinity));
+const otros = pares(todos).filter(x => x.slug !== `${a.id}-vs-${b.id}` && [x.a.id, x.b.id].some(id => id === a.id || id === b.id)).slice(0, 8);
+const ambosConPrecio = a.eur1000 != null && b.eur1000 != null;
+---
+<Base titulo={`${a.nombre} vs ${b.nombre}: comparativa de energía y precio | A veces un perro`}
+      descripcion={`${a.nombre} frente a ${b.nombre}: reparto de proteína, grasa e hidratos, kcal por 100 g y coste por cada 1000 kcal${ambosConPrecio ? ` (${eur(a.eur1000)} frente a ${eur(b.eur1000)})` : ''}.`}>
+  <p class="pequeno"><a href="/comparar">← Comparar piensos</a></p>
+  <h1>{a.nombre} <span style="color:var(--suave)">vs</span> {b.nombre}</h1>
+  <p class="entradilla">Dos piensos {a.tipo}s con un reparto de energía parecido (como mucho 4 puntos de diferencia en grasa y proteína).
+    {ambosConPrecio && <> La energía de {barato.nombre} cuesta {eur(barato.eur1000)} cada 1000 kcal y la de {caro.nombre}, {eur(caro.eur1000)}.</>}</p>
+  <Fragment set:html={LEYENDA} />
+  <Fragment set:html={comparacion([a, b])} />
+  <p class="pequeno">Se marca con ✓ solo lo que se puede comparar de forma objetiva: el menor coste y el mayor índice precio-energía. Coste al mes calculado para un {PERRO_TIPO.texto} ({num(kcalPerroTipo(), 0)} kcal al día). Kcal calculadas con el <a href="/metodo">protocolo de la web</a>, no las declaradas por las marcas.</p>
+  <p><a class="boton" href={`/comparar?ids=${a.id},${b.id}`}>Añadir un tercer pienso</a> <a class="boton secundario" href={`/calculadora-racion-perro?pienso=${barato.id}`}>Calcular ración</a></p>
+  {otros.length > 0 && (
+    <>
+      <h2>Otras comparaciones</h2>
+      <ul>{otros.map(x => <li><a href={`/comparar/${x.slug}`}>{x.a.nombre} vs {x.b.nombre}</a></li>)}</ul>
+    </>
+  )}
+</Base>

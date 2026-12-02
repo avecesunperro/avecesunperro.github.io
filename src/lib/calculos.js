@@ -6,7 +6,7 @@ export const HUMEDAD_ASUMIDA = 10; // % cuando la ficha no declara humedad
 export const REFERENCIA_KCAL = { proteina: 24, grasa: 36, cho: 40 }; // % kcal de referencia del curso
 export const FACTOR = { proteina: 3.5, grasa: 8.5, cho: 3.5 };
 
-const NUMERICOS = ['formato_kg', 'precio_eur', 'precio_pack_eur', 'pack_sacos', 'envio_eur',
+const NUMERICOS = ['formato_kg', 'envio', 'precio_eur', 'precio_pack_eur', 'pack_sacos', 'envio_eur',
   'proteina', 'grasa', 'humedad', 'cenizas', 'fibra', 'calcio', 'fosforo', 'em_declarada'];
 
 /** Lee un CSV con comillas dobles (RFC 4180) y devuelve una lista de objetos. */
@@ -65,6 +65,25 @@ export function precioPorKg(p, sacos = 1, ofertas = {}) {
   return { eurKg: total / kg, total, envioIncluido: envio != null, envio, descuento };
 }
 
+/**
+ * Precio en cada tienda conocida, ordenado de más barato a más caro por kg.
+ * La tienda principal sale de piensos.csv (con las ofertas por marca); el resto, de precios.csv.
+ */
+export function preciosTiendas(p, sacos = 1, ofertas = {}, extras = []) {
+  const lista = [];
+  if (p.precio_eur != null && p.formato_kg) {
+    lista.push({ tienda: p.tienda || 'Tienda', url: p.url_tienda || p.url_ficha, afiliado: !!p.url_tienda,
+      formato_kg: p.formato_kg, precio_eur: p.precio_eur, fecha: p.fecha_precio, ...precioPorKg(p, sacos, ofertas) });
+  }
+  for (const fila of extras) {
+    const x = normalizar(fila);
+    if (x.id !== p.id || x.precio_eur == null || !x.formato_kg) continue;
+    lista.push({ tienda: x.tienda, url: x.url, afiliado: x.afiliado === 'si', formato_kg: x.formato_kg, precio_eur: x.precio_eur,
+      fecha: x.fecha, ...precioPorKg({ ...x, envio_eur: x.envio, marca: null }, sacos, {}) });
+  }
+  return lista.sort((a, b) => a.eurKg - b.eurKg);
+}
+
 /** Perfil de trabajo a partir del reparto de energía. */
 export function perfilTrabajo(pctGrasa, pctCho) {
   if (pctGrasa >= 42) return 'resistencia';
@@ -73,7 +92,7 @@ export function perfilTrabajo(pctGrasa, pctCho) {
 }
 
 /** Todos los valores calculados de un pienso. */
-export function calcular(fila, { sacos = 1, ofertas = {} } = {}) {
+export function calcular(fila, { sacos = 1, ofertas = {}, precios = [] } = {}) {
   const p = normalizar(fila);
   const humedadAsumida = p.humedad == null;
   const humedad = humedadAsumida ? HUMEDAD_ASUMIDA : p.humedad;
@@ -87,7 +106,9 @@ export function calcular(fila, { sacos = 1, ofertas = {} } = {}) {
     grasa: kcalG / kcal100 * 100,
     cho: kcalC / kcal100 * 100,
   };
-  const precio = precioPorKg(p, sacos, ofertas);
+  const tiendas = preciosTiendas(p, sacos, ofertas, precios)
+    .map(t => ({ ...t, eur1000: t.eurKg / (kcal100 * 10) * 1000 }));
+  const precio = tiendas[0] ?? { eurKg: null, total: null, envioIncluido: false, descuento: 0 };
   const eur1000 = precio.eurKg == null ? null : precio.eurKg / (kcal100 * 10) * 1000;
   const emCalculada = kcal100 * 10; // kcal/kg
   const emDiferencia = p.em_declarada ? (p.em_declarada - emCalculada) / emCalculada * 100 : null;
@@ -105,10 +126,22 @@ export function calcular(fila, { sacos = 1, ofertas = {} } = {}) {
     eurKg: precio.eurKg,
     eurKgSaco: p.precio_eur != null && p.formato_kg ? p.precio_eur / p.formato_kg : null,
     precio,
+    tiendas,
     eur1000,
     emDiferencia,
     avisoEM: emDiferencia != null && Math.abs(emDiferencia) > 10,
   };
+}
+
+/**
+ * Índice precio-energía (0-10): 10 × (€/1000 kcal más bajo de su mismo tipo ÷ €/1000 kcal de este pienso).
+ * El más barato de su tipo saca 10; uno que cuesta el doble, 5. Sin precio: null.
+ */
+export function anadirIndice(lista) {
+  const minimo = {};
+  for (const p of lista) if (p.eur1000 != null) minimo[p.tipo] = Math.min(minimo[p.tipo] ?? Infinity, p.eur1000);
+  for (const p of lista) p.indice = p.eur1000 == null ? null : 10 * minimo[p.tipo] / p.eur1000;
+  return lista;
 }
 
 /** Kilos de un pienso necesarios para dar la misma energía que un saco de referencia. */

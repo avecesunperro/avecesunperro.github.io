@@ -108,3 +108,24 @@ describe('calculadora', () => {
     expect(mezcla(a, b, 100).eur1000).toBeCloseTo(a.eur1000);
   });
 });
+
+describe('varias tiendas e índice', () => {
+  it('elige la tienda más barata por kg', () => {
+    const fila = filas.find(f => f.id === 'royal-canin-trail-4300');
+    const extra = [{ id: 'royal-canin-trail-4300', tienda: 'Otra', url: 'https://x', afiliado: 'si', formato_kg: '15', precio_eur: '80', envio: '5', fecha: '2026-12-02' }];
+    const p = calcular(fila, { ofertas, precios: extra });
+    expect(p.tiendas).toHaveLength(2);
+    expect(p.tiendas[0].tienda).toBe('Otra');
+    expect(p.eurKg).toBeCloseTo(85 / 15);
+  });
+  it('índice precio-energía: 10 el más barato de cada tipo', () => {
+    const lista = piensos();
+    for (const tipo of ['deportivo', 'mantenimiento']) {
+      const conPrecio = lista.filter(p => p.tipo === tipo && p.indice != null);
+      expect(Math.max(...conPrecio.map(p => p.indice))).toBeCloseTo(10);
+    }
+    const p = pienso('royal-canin-trail-4300');
+    const min = Math.min(...lista.filter(x => x.tipo === 'deportivo' && x.eur1000 != null).map(x => x.eur1000));
+    expect(p.indice).toBeCloseTo(10 * min / p.eur1000);
+  });
+});
