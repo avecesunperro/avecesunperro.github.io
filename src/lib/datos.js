@@ -12,7 +12,7 @@ export { ofertas };
 // Fotos: solo se muestran las que tienen permiso anotado (la foto de un envase es de su marca o de quien la hizo).
 export const imagenes = Object.fromEntries(leerCSV(csvImagenes)
   .filter(f => f.id && f.archivo && f.permiso)
-  .map(f => [f.id, { src: /^https?:/.test(f.archivo) ? f.archivo : `/img/piensos/${f.archivo}`, fuente: f.fuente }]));
+  .map(f => [f.id, { src: /^https?:/.test(f.archivo) ? f.archivo : `/img/piensos/${f.archivo}`, fuente: f.fuente, url: f.url_fuente || '' }]));
 
 /** Prepara una lista de piensos calculados (también se usa en el navegador). */
 export function preparar(filasDatos, { sacos = 1, ofertas: of = ofertas, precios: pr = precios } = {}) {

@@ -133,7 +133,7 @@ export function foto(p, grande = false) {
   const clase = `foto${grande ? ' grande' : ''}`;
   if (p.imagen) {
     const src = /^https?:/.test(p.imagen.src) ? p.imagen.src : B + p.imagen.src;
-    return `<figure class="${clase}"><img src="${esc(src)}" alt="Envase de ${esc(p.nombre)}" loading="lazy" decoding="async" width="160" height="200">${grande && p.imagen.fuente ? `<figcaption>Imagen: ${esc(p.imagen.fuente)}</figcaption>` : ''}</figure>`;
+    return `<figure class="${clase}"><img src="${esc(src)}" alt="Envase de ${esc(p.nombre)}" loading="lazy" decoding="async" width="160" height="200">${grande && p.imagen.fuente ? `<figcaption>Foto: ${p.imagen.url ? `<a href="${esc(p.imagen.url)}" rel="nofollow noopener" target="_blank">${esc(p.imagen.fuente)}</a>` : esc(p.imagen.fuente)}</figcaption>` : ''}</figure>`;
   }
   return `<div class="${clase} saco ${esc(p.perfil || '')}" role="img" aria-label="Sin foto de ${esc(p.nombre)}"><span>${esc(p.marca)}</span></div>`;
 }
