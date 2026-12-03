@@ -10,10 +10,11 @@ const { id, grande = false } = Astro.props;
   {grande && <button class="boton" type="submit">Buscar</button>}
 </form>
 <script>
+  const B = document.documentElement.dataset.base || '';
   // La lista de piensos se descarga al empezar a buscar. Si el texto coincide con un pienso, va a su ficha;
   // si no, al comparador filtrado por ese texto.
   let lista: [string, string][] | null = null;
-  const cargar = async () => (lista ??= await (await fetch('/buscar.json')).json());
+  const cargar = async () => (lista ??= await (await fetch(`${B}/buscar.json`)).json());
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-buscador]')) {
     const input = form.querySelector('input')!;
     const datalist = form.querySelector('datalist')!;
@@ -24,7 +25,7 @@ const { id, grande = false } = Astro.props;
     const ir = async () => {
       const t = input.value.trim().toLowerCase();
       const o = (await cargar()).find(([n]) => n.toLowerCase() === t);
-      if (o) { location.href = `/pienso/${o[1]}`; return true; }
+      if (o) { location.href = `${B}/pienso/${o[1]}`; return true; }
       return false;
     };
     input.addEventListener('change', ir);

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config.js';
+import { piensos } from '../lib/datos.js';
+const n = piensos().length;
+---
+<Base titulo={`Anúnciate en ${SITIO.marca}`} descripcion="Publicidad para marcas de alimentación y productos para perros: dónde se muestra y qué reglas sigue.">
+  <h1>Anúnciate en {SITIO.marca}</h1>
+  <p class="entradilla">Nuestro público son dueños de perros activos, de trabajo y de casa que comparan antes de comprar. Si tu marca vende alimentación (pienso, BARF, cocinado, snacks), material o servicios para perros, puedes anunciarte aquí con estas reglas.</p>
+
+  <h2>Dónde aparece la publicidad</h2>
+  <ul>
+    <li><strong>Portada</strong>, debajo de los rankings.</li>
+    <li><strong>Sección «Aprende»</strong>: por ejemplo, una marca de BARF o de comida cocinada junto a la página sobre pienso, dieta natural o mixta.</li>
+    <li><strong>Calculadora de ración</strong>, debajo del resultado.</li>
+    <li><strong>Boletín</strong> (cuando exista), en un bloque patrocinado separado.</li>
+  </ul>
+
+  <h2>Reglas (no negociables)</h2>
+  <ul>
+    <li>Todo anuncio va rotulado como <strong>«Publicidad»</strong> y con un diseño distinto al del contenido.</li>
+    <li><strong>No hay publicidad dentro del comparador ni de las fichas de piensos</strong>, y pagar no cambia el orden, el índice ni ningún dato. El orden lo decide el cálculo, igual para todos los {n} piensos.</li>
+    <li>Una marca de pienso que se anuncia sigue apareciendo en el comparador con sus datos, como las demás. Si quiere corregir un dato, usa el mismo <a href="/correcciones">formulario de correcciones</a> que cualquiera.</li>
+    <li>El anuncio no puede atribuir al producto propiedades de prevención, tratamiento o curación de enfermedades, ni contener afirmaciones que no se puedan comprobar.</li>
+    <li>No publicamos textos de la marca como si fueran nuestros.</li>
+  </ul>
+
+  <h2>Formatos</h2>
+  <ul>
+    <li>Bloque de texto con enlace (marca, una o dos frases y botón a su web).</li>
+    <li>Patrocinio mensual de una sección de «Aprende».</li>
+    <li>Mención patrocinada en el boletín.</li>
+  </ul>
+  <p>Precio según formato y duración. Escríbenos a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a> con el nombre de tu marca, qué quieres anunciar y dónde.</p>
+</Base>

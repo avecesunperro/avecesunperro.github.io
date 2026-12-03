@@ -5,7 +5,9 @@ import Buscador from '../components/Buscador.astro';
 
 interface Props { titulo: string; descripcion?: string; jsonld?: object | null; }
 const { titulo, descripcion = SITIO.descripcion, jsonld = null } = Astro.props;
-const canonica = new URL(Astro.url.pathname, Astro.site);
+// BASE_PATH: subcarpeta cuando la web se sirve en GitHub Pages (los enlaces los ajusta scripts/aplicar-base.mjs).
+const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
+const canonica = `${String(Astro.site).replace(/\/$/, '')}${BASE}${Astro.url.pathname}`;
 const ruta = Astro.url.pathname;
 const menu = [
   ['/comparador-piensos', 'Comparador'],
@@ -18,7 +20,7 @@ const menu = [
 ];
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-base={BASE}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -68,6 +70,7 @@ const menu = [
           <li><a href="/metodo">Método y fuentes</a></li>
           <li><a href="/correcciones">Pedir una corrección</a></li>
           <li><a href="/aviso-legal">Aviso legal</a></li>
+          <li><a href="/anunciate">Anúnciate</a></li>
           <li><a href="/libros">Libros</a></li>
         </ul>
         <p class="pequeno">© {new Date().getFullYear()} {SITIO.marca}. Las marcas citadas pertenecen a sus titulares y se nombran solo para identificar los productos.</p>

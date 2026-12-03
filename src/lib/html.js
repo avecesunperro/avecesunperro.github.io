@@ -1,6 +1,9 @@
 // Trozos de HTML que se usan igual al construir la web y en el navegador.
 import { REFERENCIA_KCAL, num, eur, kgParaIgualar } from './calculos.js';
 
+// En el navegador, prefijo de la subcarpeta (GitHub Pages); al construir la web va vacío y lo pone scripts/aplicar-base.mjs.
+export const B = typeof document !== 'undefined' ? (document.documentElement.dataset.base || '') : '';
+
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const NOMBRE_PERFIL = { resistencia: 'Resistencia', explosivo: 'Explosivo', mixto: 'Mixto' };
@@ -61,7 +64,7 @@ export function tablaComparador(lista, { ref = null, orden = 'eur1000', asc = tr
   }).join('');
   const cuerpo = filas.map(p => {
     const celdas = [
-      `<td class="col-pienso"><a href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>`
+      `<td class="col-pienso"><a href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>`
         + `<div class="pequeno">Omega-3: ${esc(p.omega3 || 'no declarado')} · Condroprotectores: ${esc(p.condroprotectores || 'no declara')}</div>`
         + `<div class="pequeno">${p.tienda ? esc(p.tienda) + ' · ' : ''}precio del ${esc(fecha(p.fecha_precio))}${p.humedadAsumida ? ' · humedad no declarada (se asume 10 %)' : ''}</div></td>`,
       `<td class="n"><strong>${p.eur1000 == null ? '<span class="pequeno">Precio no encontrado</span>' : eur(p.eur1000)}</strong></td>`,
@@ -132,7 +135,7 @@ export function tarjeta(p) {
     : `desde <strong>${eur(p.precio.total)}</strong> en ${esc(p.precio.tienda)}${masTiendas}`;
   return `<article class="tp" data-id="${esc(p.id)}">
   <div class="tp-cab">${notaCirculo(p.indice)}
-    <div><a class="tp-nombre" href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>
+    <div><a class="tp-nombre" href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>
     <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${kg(p.formato_kg)}</span></div></div>
   </div>
   ${barra(p.pct)}
@@ -142,7 +145,7 @@ export function tarjeta(p) {
     <div><dt>kcal / 100 g</dt><dd>${num(p.kcal100, 0)}</dd></div>
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
-  <div class="tp-acciones"><a class="boton" href="/pienso/${esc(p.slug)}#precios">Ver precios</a>
+  <div class="tp-acciones"><a class="boton" href="${B}/pienso/${esc(p.slug)}#precios">Ver precios</a>
     <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> Comparar</label></div>
 </article>`;
 }
@@ -168,7 +171,7 @@ export function comparacion(lista) {
   };
   const sep = t => `<tr class="sep"><th colspan="${lista.length + 1}">${t}</th></tr>`;
   const nd = (v, suf = ' %') => (v == null ? 'No declarado' : `${num(v, Number.isInteger(v) ? 0 : 1)}${suf}`);
-  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong><br>${esc(p.productoCorto)}</a></th>`).join('')}</tr>`;
+  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong><br>${esc(p.productoCorto)}</a></th>`).join('')}</tr>`;
   let resumen = '';
   if (mismaFinalidad && lista.every(p => p.eur1000 != null)) {
     const orden = [...lista].sort((a, b) => a.eur1000 - b.eur1000);

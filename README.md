@@ -28,7 +28,19 @@ Después de cambiar datos: `npm test && npm run build`.
 
 ## Desplegar
 
-Funciona en Netlify, Vercel o GitHub Pages. Comando de construcción `npm run build`, carpeta `dist`. Define la variable de entorno `SITE_URL` con el dominio definitivo (la usan la URL canónica y el mapa del sitio). El formulario de correcciones usa Netlify Forms; en otro alojamiento, cámbialo por un servicio de formularios o deja solo el correo.
+**GitHub Pages (sin cuentas nuevas).** El archivo `.github/workflows/pages.yml` construye y publica la web en cada cambio. Para activarlo, una sola vez:
+
+1. Si la cuenta de GitHub es gratuita, el repositorio tiene que ser público: Settings → General → Danger Zone → Change visibility → Public.
+2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+3. Pestaña Actions → «Publicar web» → Run workflow (o sube cualquier cambio).
+
+La web queda en `https://javierlucasgutierrez.github.io/App-All-dogs/`. Como va en una subcarpeta, `npm run build:pages` añade el prefijo a los enlaces (`scripts/aplicar-base.mjs`). Con dominio propio (Settings → Pages → Custom domain) el prefijo desaparece solo.
+
+**Netlify o Vercel** también valen: comando `npm run build`, carpeta `dist`, variable `SITE_URL` con el dominio.
+
+## Publicidad
+
+Los anuncios se añaden en `ANUNCIOS` (`src/config.js`) con marca, texto, enlace, ubicación (`portada`, `aprende` o `calculadora`) y fecha de fin. Siempre salen rotulados como «Publicidad» y nunca dentro del comparador ni de las fichas. Las condiciones para marcas están en `/anunciate`.
 
 ## Pendiente del autor antes de publicar
 

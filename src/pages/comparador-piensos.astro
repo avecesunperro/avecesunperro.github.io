@@ -163,7 +163,7 @@ const POR_PAGINA = 48;
       bandeja.hidden = seleccion.length === 0;
       document.getElementById('bandeja-texto')!.textContent = `${seleccion.length} de 3 seleccionados${seleccion.length < 2 ? ' · elige al menos 2' : ''}`;
       const ir = document.getElementById('bandeja-ir') as HTMLAnchorElement;
-      ir.href = `/comparar?ids=${seleccion.join(',')}`;
+      ir.href = `${document.documentElement.dataset.base || ''}/comparar?ids=${seleccion.join(',')}`;
       ir.style.opacity = seleccion.length < 2 ? '.5' : '1';
       ir.style.pointerEvents = seleccion.length < 2 ? 'none' : 'auto';
       sessionStorage.setItem('comparar', JSON.stringify(seleccion));

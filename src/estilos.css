@@ -151,3 +151,8 @@ td.gana { background: #e3f3e8; font-weight: 600; }
 .ranking-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .comparar-check input { min-width: 0; width: auto; padding: 0; margin: 0; }
 .tp-acciones .boton { white-space: nowrap; }
+
+/* Publicidad: estilo distinto al contenido para que no se confunda */
+.anuncio { border: 2px dashed #b9b2a2; background: #fffdf7; border-radius: 12px; padding: .8rem 1rem; margin: 1.5rem 0; }
+.anuncio-etq { display: inline-block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; background: #6b6455; color: #fff; padding: .1rem .5rem; border-radius: 4px; margin-right: .5rem; }
+.anuncio p { margin: .4rem 0 .6rem; }

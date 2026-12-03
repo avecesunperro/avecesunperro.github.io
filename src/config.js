@@ -47,3 +47,8 @@ export function enlaceAfiliado(url) {
     return u.toString();
   } catch { return url; }
 }
+
+// Anuncios contratados. Vacío = no se muestra ningún hueco de publicidad.
+// ubicacion: 'portada' | 'aprende' | 'calculadora'. Nunca dentro del comparador ni de las fichas.
+// Ejemplo: { marca: 'Marca BARF', texto: 'Menús BARF completos con envío refrigerado.', url: 'https://…', ubicacion: 'aprende', hasta: '2027-03-31' }
+export const ANUNCIOS = [];

@@ -1,4 +1,5 @@
 ---
+import Anuncio from '../components/Anuncio.astro';
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 
@@ -57,12 +58,13 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   <div id="resultado" aria-live="polite"></div>
 
+  <Anuncio ubicacion="calculadora" />
   <p class="nota" style="margin-top:1.5rem">Es un punto de partida. Pesa a tu perro cada 2–3 semanas, vigila su condición corporal y sus heces, y ajusta la ración. No sirve para cachorros, hembras gestantes o lactantes ni perros con problemas de salud: consulta a tu veterinario.</p>
 
   <script>
     import { filas, preparar } from '../lib/datos.js';
     import { racion, gramosDia, coste, mezcla, ACTIVIDAD, factorPorDefecto, num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
-    import { barra, LEYENDA, esc } from '../lib/html.js';
+    import { barra, LEYENDA, esc, B } from '../lib/html.js';
 
     const todos = preparar(filas);
     const porId = Object.fromEntries(todos.map(p => [p.id, p]));
@@ -145,7 +147,7 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
           <thead><tr><th>Pienso</th><th class="n">g al día</th><th class="n">€ / 1000 kcal</th><th class="n">€ al mes</th><th class="n">€ al año</th></tr></thead>
           <tbody>${alternativas.map(o => {
             const co = coste(r.mer, o);
-            return `<tr${o.id === p.id ? ' class="destacado"' : ''}><td><a href="/pienso/${o.slug}">${esc(o.nombre)}</a></td><td class="n">${num(gramosDia(r.mer, o.kcal100), 0)}</td><td class="n">${eur(o.eur1000)}</td><td class="n">${eur(co.mes)}</td><td class="n">${eur(co.anio, 0)}</td></tr>`;
+            return `<tr${o.id === p.id ? ' class="destacado"' : ''}><td><a href="${B}/pienso/${o.slug}">${esc(o.nombre)}</a></td><td class="n">${num(gramosDia(r.mer, o.kcal100), 0)}</td><td class="n">${eur(o.eur1000)}</td><td class="n">${eur(co.mes)}</td><td class="n">${eur(co.anio, 0)}</td></tr>`;
           }).join('')}</tbody>
         </table></div>
         <p class="pequeno">Precio de un saco, con envío incluido cuando lo conocemos. Mismo tipo de pienso que el elegido.</p>`;
