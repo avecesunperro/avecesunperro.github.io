@@ -13,7 +13,22 @@ export const RELACIONES_COMERCIALES = [];
 
 // Libros del autor (los enlaces los aporta el autor).
 export const LIBROS = [
-  { titulo: 'PENDIENTE: título del libro', descripcion: 'PENDIENTE: descripción breve.', url: '' },
+  {
+    id: 'cachorro',
+    titulo: 'PENDIENTE: título del libro del cachorro',
+    gancho: 'Para que los primeros meses salgan bien: rutinas, aprendizaje y comprensión del cachorro.',
+    descripcion: 'PENDIENTE: dos o tres frases sobre el libro del cachorro, escritas por el autor.',
+    portada: '', // ruta a la portada en public/img/libros/, p. ej. '/img/libros/cachorro.jpg'
+    url: '', // enlace de Amazon u otra tienda
+  },
+  {
+    id: 'malinois',
+    titulo: 'PENDIENTE: título del libro del Malinois',
+    gancho: 'Entender a un pastor belga malinois: energía, trabajo y convivencia.',
+    descripcion: 'PENDIENTE: dos o tres frases sobre el libro del Malinois, escritas por el autor.',
+    portada: '',
+    url: '',
+  },
 ];
 
 // Crédito de la sección "Aprende". Pendiente del permiso escrito del autor del curso.

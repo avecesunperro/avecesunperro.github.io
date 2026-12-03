@@ -260,3 +260,9 @@ img.heroe-ilustracion { background: #fff; border-radius: 18px; padding: .6rem; m
 .fotos-autor { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .8rem; margin: 1rem 0; }
 .fotos-autor img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); }
 .cita-autor { border-left: 4px solid var(--ocre); padding: .4rem 0 .4rem 1rem; font-size: 1.15rem; font-weight: 600; color: var(--acento); }
+
+/* Libros */
+.libro-cta { display: flex; gap: 1rem; align-items: center; margin: 1.5rem 0; border-left: 4px solid var(--ocre); }
+.libro-cta img { width: 90px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.libro-ficha img { width: 140px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); margin-bottom: .6rem; }
+.opinion { background: var(--ocre-claro); border-radius: var(--radio); padding: .6rem 1rem; font-size: .95rem; }

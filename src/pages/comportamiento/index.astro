@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Libro from '../../components/Libro.astro';
+import { PAGINAS } from '../../lib/comportamiento.js';
+---
+<Base titulo="Entender a tu perro: comida, aprendizaje y comportamiento | A veces un perro"
+      descripcion="Cómo se mezclan la comida, el aprendizaje y el comportamiento del perro: premios, cachorros y perros de trabajo como el Malinois.">
+  <h1>Entender a tu perro</h1>
+  <p class="entradilla">La comida no va sola. Cómo come, cuándo come y cómo usamos la comida para enseñarle cambia mucho la convivencia y el trabajo.</p>
+  <div class="rejilla">
+    {PAGINAS.map(p => (
+      <a class="tarjeta destacada" href={`/comportamiento/${p.slug}`}><strong>{p.titulo}</strong><p class="pequeno">{p.resumen}</p></a>
+    ))}
+  </div>
+  <Libro id="cachorro" />
+  <Libro id="malinois" />
+</Base>

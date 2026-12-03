@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Libro from '../../components/Libro.astro';
+import { PAGINAS } from '../../lib/comportamiento.js';
+export function getStaticPaths() {
+  return PAGINAS.map((p, i) => ({ params: { slug: p.slug }, props: { p, anterior: PAGINAS[i - 1], siguiente: PAGINAS[i + 1] } }));
+}
+const { p, anterior, siguiente } = Astro.props;
+---
+<Base titulo={`${p.titulo} | A veces un perro`} descripcion={p.resumen}>
+  <p class="pequeno"><a href="/comportamiento">← Entender a tu perro</a></p>
+  <h1>{p.titulo}</h1>
+  <article style="max-width:46rem" set:html={p.cuerpo} />
+  <p>{p.enlaces.map(([href, texto]) => <><a class="boton" href={href}>{texto}</a>{' '}</>)}</p>
+  <Libro id={p.libro} />
+  <p class="nota">Información orientativa: no sustituye la consulta veterinaria ni la de un profesional del comportamiento.</p>
+  <nav aria-label="Más páginas" style="display:flex;justify-content:space-between;gap:1rem;margin-top:2rem">
+    <span>{anterior && <a href={`/comportamiento/${anterior.slug}`}>← {anterior.titulo}</a>}</span>
+    <span>{siguiente && <a href={`/comportamiento/${siguiente.slug}`}>{siguiente.titulo} →</a>}</span>
+  </nav>
+</Base>

@@ -1,21 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITIO, LIBROS, enlaceAfiliado } from '../config.js';
+const titulo = l => l.titulo.startsWith('PENDIENTE') ? (l.id === 'cachorro' ? 'El libro del cachorro' : 'El libro del Malinois') : l.titulo;
 ---
-<Base titulo={`Libros de ${SITIO.marca}`} descripcion={`Libros de ${SITIO.marca}, educador y preparador canino.`}>
-  <h1>Libros de {SITIO.marca}</h1>
-  <p class="entradilla">{SITIO.marca} es educador y preparador canino.</p>
-  <p class="borrador">Pendiente del autor: texto de presentación y enlaces de Amazon de cada libro (en <code>src/config.js</code>).</p>
+<Base titulo={`Libros de ${SITIO.autor}: cachorro y Malinois | ${SITIO.marca}`} descripcion="Dos libros para entender a tu perro: uno para los primeros meses del cachorro y otro para convivir y trabajar con un pastor belga malinois.">
+  <h1>Mis libros</h1>
+  <p class="entradilla">La comida es una parte. La otra es entender a tu perro. Estos dos libros recogen lo que he aprendido trabajando con perros: <a href="/quien-soy">mi historia</a>.</p>
   <div class="rejilla">
     {LIBROS.map(l => (
-      <div class="tarjeta">
-        <h2 style="margin-top:0;font-size:1.1rem">{l.titulo}</h2>
-        <p>{l.descripcion}</p>
+      <div class="tarjeta libro-ficha" id={l.id}>
+        {l.portada && <img src={l.portada} alt={`Portada de ${titulo(l)}`} loading="lazy" decoding="async" />}
+        <h2 style="margin-top:0;font-size:1.2rem">{titulo(l)}</h2>
+        <p><strong>{l.gancho}</strong></p>
+        {!l.descripcion.startsWith('PENDIENTE') && <p>{l.descripcion}</p>}
         {l.url
-          ? <a class="boton" href={enlaceAfiliado(l.url)} rel="sponsored nofollow noopener" target="_blank">Ver en Amazon</a>
-          : <span class="pequeno">Enlace pendiente</span>}
+          ? <a class="boton" href={enlaceAfiliado(l.url)} rel="sponsored nofollow noopener" target="_blank">Ver el libro</a>
+          : <span class="pequeno">Muy pronto, el enlace para comprarlo.</span>}
       </div>
     ))}
   </div>
-  <p class="pequeno" style="margin-top:1rem">Enlaces de afiliado: como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
+  <p>¿Buscas más? Lee <a href="/comportamiento">Entender a tu perro</a>, donde explico cómo se mezclan la comida, el aprendizaje y el comportamiento.</p>
+  <p class="pequeno" style="margin-top:1rem">Si un enlace es de Amazon, es de afiliado: como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
 </Base>

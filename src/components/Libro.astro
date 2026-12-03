@@ -1,0 +1,20 @@
+---
+// Recuadro de un libro del autor. Si aún no hay enlace, no se muestra botón de compra.
+import { LIBROS, enlaceAfiliado } from '../config.js';
+interface Props { id: string; }
+const l = LIBROS.find(x => x.id === Astro.props.id);
+const pendiente = !l || l.titulo.startsWith('PENDIENTE');
+---
+{l && (
+  <aside class="tarjeta libro-cta">
+    {l.portada && <img src={l.portada} alt={`Portada de ${l.titulo}`} loading="lazy" decoding="async" />}
+    <div>
+      <p class="pequeno" style="margin:0">El libro</p>
+      <h3 style="margin:.2rem 0">{pendiente ? (l.id === 'cachorro' ? 'Mi libro sobre el cachorro' : 'Mi libro sobre el Malinois') : l.titulo}</h3>
+      <p style="margin:.2rem 0 .6rem">{l.gancho}</p>
+      {l.url
+        ? <a class="boton" href={enlaceAfiliado(l.url)} rel="sponsored nofollow noopener" target="_blank">Ver el libro</a>
+        : <a class="boton secundario" href="/libros">Más sobre el libro</a>}
+    </div>
+  </aside>
+)}
