@@ -2,22 +2,22 @@
 import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
 import { SITIO } from '../config.js';
-// Fotos reales: pon tus fotos en public/img/quien-soy/ (jpg, png o webp) y salen solas, por orden de nombre.
+// Fotos de los perros (no del autor): ponlas en public/img/quien-soy/ (jpg, png o webp) y salen solas, por orden de nombre.
 const fotos = fs.existsSync('public/img/quien-soy')
   ? fs.readdirSync('public/img/quien-soy').filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'AboutPage',
-  mainEntity: { '@type': 'Person', name: SITIO.autor, description: 'Trabaja con perros y perros de trabajo; autor de A veces un perro piensa en su pienso.' },
+  mainEntity: { '@type': 'Organization', name: SITIO.marca, description: 'Comparador de piensos con datos, hecho por alguien que trabaja con perros y perros de trabajo.' },
 };
 ---
-<Base titulo={`Quién soy: la historia detrás de A veces un perro | ${SITIO.marca}`}
+<Base titulo={`Quién hay detrás de A veces un perro | ${SITIO.marca}`}
       descripcion="Empecé con un perro de perrera y hoy trabajo con perros de trabajo. Por qué hice un comparador de piensos con datos y no con opiniones."
       jsonld={jsonld}>
-  <h1>Quién soy</h1>
-  <p class="entradilla">Soy {SITIO.autor}. Empecé con un perro de perrera y hoy tengo la suerte de trabajar con perros, también con perros de trabajo.</p>
+  <h1>Quién hay detrás</h1>
+  <p class="entradilla">Detrás de «A veces un perro» no hay una marca de pienso ni una tienda. Hay alguien que empezó con un perro de perrera y hoy tiene la suerte de trabajar con perros, también con perros de trabajo. Aquí no importa quién soy, sino lo que he aprendido.</p>
 
   {fotos.length > 0 && (
-    <div class="fotos-autor">{fotos.map(f => <img src={`/img/quien-soy/${f}`} alt={`${SITIO.autor} con sus perros`} loading="lazy" decoding="async" />)}</div>
+    <div class="fotos-autor">{fotos.map(f => <img src={`/img/quien-soy/${f}`} alt="Los perros de A veces un perro" loading="lazy" decoding="async" />)}</div>
   )}
 
   <h2>Cómo empezó todo</h2>

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SITIO, LIBROS, enlaceAfiliado } from '../config.js';
 const titulo = l => l.titulo.startsWith('PENDIENTE') ? (l.id === 'cachorro' ? 'El libro del cachorro' : 'El libro del Malinois') : l.titulo;
 ---
-<Base titulo={`Libros de ${SITIO.autor}: cachorro y Malinois | ${SITIO.marca}`} descripcion="Dos libros para entender a tu perro: uno para los primeros meses del cachorro y otro para convivir y trabajar con un pastor belga malinois.">
+<Base titulo={`Libros de ${SITIO.marca}: cachorro y Malinois`} descripcion="Dos libros para entender a tu perro: uno para los primeros meses del cachorro y otro para convivir y trabajar con un pastor belga malinois.">
   <h1>Mis libros</h1>
   <p class="entradilla">La comida es una parte. La otra es entender a tu perro. Estos dos libros recogen lo que he aprendido trabajando con perros: <a href="/quien-soy">mi historia</a>.</p>
   <div class="rejilla">

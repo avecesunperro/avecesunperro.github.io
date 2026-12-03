@@ -4,7 +4,7 @@ export const SITIO = {
   lema: 'A veces un perro piensa en su pienso',
   descripcion: 'Comparador de piensos para perros activos y de trabajo: cuánto cuesta de verdad cada pienso por la energía que da.',
   email: 'PENDIENTE@correo.es',
-  autor: 'Javier', // nombre con el que firmas la web (cámbialo si prefieres otro)
+  autor: 'A veces un perro', // seudónimo con el que se firma la web (sin nombre ni foto del autor)
   amazonTag: '', // identificador de afiliado de Amazon, p. ej. "averecesunperro-21"
 };
 
