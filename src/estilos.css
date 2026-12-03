@@ -255,3 +255,8 @@ img.heroe-ilustracion { background: #fff; border-radius: 18px; padding: .6rem; m
 .leyenda-semaforo p { margin: .3rem 0; }
 .respuesta-marca dt { font-weight: 600; margin-top: .6rem; }
 .respuesta-marca dd { margin: .2rem 0 0; }
+
+/* Quién soy */
+.fotos-autor { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .8rem; margin: 1rem 0; }
+.fotos-autor img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); }
+.cita-autor { border-left: 4px solid var(--ocre); padding: .4rem 0 .4rem 1rem; font-size: 1.15rem; font-weight: 600; color: var(--acento); }

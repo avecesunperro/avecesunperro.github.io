@@ -1,0 +1,52 @@
+---
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config.js';
+// Fotos reales: pon tus fotos en public/img/quien-soy/ (jpg, png o webp) y salen solas, por orden de nombre.
+const fotos = fs.existsSync('public/img/quien-soy')
+  ? fs.readdirSync('public/img/quien-soy').filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'AboutPage',
+  mainEntity: { '@type': 'Person', name: SITIO.autor, description: 'Trabaja con perros y perros de trabajo; autor de A veces un perro piensa en su pienso.' },
+};
+---
+<Base titulo={`Quién soy: la historia detrás de A veces un perro | ${SITIO.marca}`}
+      descripcion="Empecé con un perro de perrera y hoy trabajo con perros de trabajo. Por qué hice un comparador de piensos con datos y no con opiniones."
+      jsonld={jsonld}>
+  <h1>Quién soy</h1>
+  <p class="entradilla">Soy {SITIO.autor}. Empecé con un perro de perrera y hoy tengo la suerte de trabajar con perros, también con perros de trabajo.</p>
+
+  {fotos.length > 0 && (
+    <div class="fotos-autor">{fotos.map(f => <img src={`/img/quien-soy/${f}`} alt={`${SITIO.autor} con sus perros`} loading="lazy" decoding="async" />)}</div>
+  )}
+
+  <h2>Cómo empezó todo</h2>
+  <p>Todo empezó con un perro de perrera. Con él llegaron las preguntas, y con las preguntas, las ganas de aprender.</p>
+  <p>En estos últimos cuatro años mi aprendizaje ha sido exponencial, y cada vez va a más. Trabajar a diario con perros, y con perros de trabajo, te obliga a entender lo que haces. Además he tenido la suerte de coincidir con grandes profesionales que me han ayudado a avanzar.</p>
+
+  <h2>Lo que he probado con mis perros</h2>
+  <p>Siempre he tenido la misma duda y la misma pasión: darles a mis perros lo mejor posible. Por el camino he pasado por casi todo:</p>
+  <ul>
+    <li>Hacerles yo mismo la dieta BARF, y también comprarla hecha.</li>
+    <li>Buscar el mejor pienso posible… y también el más práctico.</li>
+    <li>Combinar pienso con comida natural: carcasas y esqueletos de pollo, carne magra, cuartos traseros.</li>
+    <li>Añadir hidratos según el trabajo: arroz, patata, boniato o maltodextrina.</li>
+  </ul>
+  <p>Cada etapa dependió de mi situación personal, laboral y económica de ese momento. Siempre intenté adaptarme y dar lo mejor que podía. Pero lo que de verdad cambió las cosas fue ir entendiendo <strong>qué estaba dando y por qué</strong>.</p>
+
+  <h2>Lo que aprendí</h2>
+  <p>Puedes estar pagando un pienso mucho más caro que tu perro no necesita. Puedes estar comprando comida que no le aporta nada. Y la comida natural, que mucha gente ve como lo mejor sin más, solo es buena si está bien equilibrada.</p>
+  <p class="cita-autor">Al final, todos los excesos son malos. No hay nada bueno en pasarse, tampoco con la comida.</p>
+  <p>No hay una dieta perfecta para todos los perros. Hay la que mejor encaja con tu perro, con su trabajo y con tu situación. Para elegirla hacen falta datos, no promesas de la bolsa.</p>
+
+  <h2>Por qué hice esta web</h2>
+  <p>Hice la herramienta que me habría gustado tener cuando empecé:</p>
+  <ul>
+    <li>Un <a href="/comparador-piensos">comparador</a> que mide lo que cuesta de verdad la energía de cada pienso, no el precio por kilo.</li>
+    <li>Una <a href="/calculadora-racion-perro">calculadora</a> para saber cuánto darle y cuánto cuesta al mes.</li>
+    <li>El <a href="/comparador-barf">BARF frente al pienso</a>, con números.</li>
+    <li>El <a href="/evidencia">semáforo de la evidencia</a>, para saber qué hay detrás de cada reclamo.</li>
+  </ul>
+  <p>Todo con el <a href="/metodo">método publicado</a>: si algo no cuadra, se puede comprobar y <a href="/correcciones">corregir</a>. Datos, no opiniones.</p>
+  <p class="pequeno">Lo que cuento aquí es mi experiencia y no sustituye la consulta veterinaria.</p>
+</Base>
