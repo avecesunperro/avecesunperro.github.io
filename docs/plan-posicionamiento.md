@@ -83,3 +83,10 @@ Estas cifras son orientativas: dependen sobre todo de los enlaces que consigas y
 - Las 20 búsquedas que más visitas traen.
 - Clics en «Ver precios» (afiliación).
 - Cuántas webs enlazan a la tuya.
+
+## 8. Competencia de referencia
+
+- **droolings.es** (https://droolings.es/mascotas/): presenta Orijen como el mejor pienso. Es el tipo de lista de «mejores piensos» frente a la que nos diferenciamos: nosotros comparamos con datos (€ por 1000 kcal, reparto de la energía) y publicamos el método.
+- Respuesta ya publicada: página `/es-orijen-el-mejor-pienso` (búsquedas «orijen opiniones», «es orijen el mejor pienso», «alternativas a orijen»).
+- Regla: nunca nombrar ni acusar a otra web en nuestras páginas. Comparamos productos con datos; que el lector saque sus conclusiones.
+- Siguientes páginas del mismo estilo: una por cada pienso que estas listas ponen arriba (Acana, Taste of the Wild, Royal Canin…).
