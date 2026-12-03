@@ -1,7 +1,10 @@
 ---
+import fs from 'node:fs';
 import Anuncio from '../components/Anuncio.astro';
 import Base from '../layouts/Base.astro';
 import Buscador from '../components/Buscador.astro';
+import Ilustracion from '../components/Ilustracion.astro';
+import { barf } from '../lib/barf.js';
 import { piensos } from '../lib/datos.js';
 import { pares } from '../lib/pares.js';
 import { eur, num } from '../lib/calculos.js';
@@ -20,6 +23,11 @@ const rankings = [
   { titulo: 'Energía más barata: mantenimiento', enlace: '/comparador-piensos?tipo=mantenimiento', lista: conPrecio.filter(p => p.tipo === 'mantenimiento').slice(0, 4) },
   { titulo: 'Energía más barata: cachorro', enlace: '/comparador-piensos?tipo=cachorro', lista: conPrecio.filter(p => p.tipo === 'cachorro').slice(0, 4) },
 ].filter(r => r.lista.length);
+const mantenimiento = conPrecio.filter(p => p.tipo === 'mantenimiento');
+const cachorros = conPrecio.filter(p => p.tipo === 'cachorro');
+const nBarf = barf().length;
+const nPares = pares(todos).length;
+const logoGrande = fs.readFileSync('public/favicon.svg', 'utf8').replace('<svg', '<svg width="100%" aria-hidden="true"');
 const caro = [...deportivos].sort((a, b) => b.eur1000 - a.eur1000)[0];
 const barato = deportivos[0];
 // Solo sacos grandes (≥ 10 kg): un saco de 1,5 kg siempre sale más caro por kilo y la comparación no sería justa.
@@ -29,44 +37,93 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
 <Base titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
       descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
   <section class="heroe">
-    <h1>{SITIO.lema}</h1>
-    <p>Compara {todos.length} piensos para perros activos, de trabajo y de casa por lo que de verdad importa: <strong>cuánto pagas por cada 1000 kcal</strong>. En los piensos deportivos, la energía del más caro cuesta {num(caro.eur1000 / barato.eur1000)} veces la del más barato.</p>
-    <Buscador id="buscar-portada" grande />
-    <p style="margin-bottom:0"><a href="/comparador-piensos">Ver todos</a> · <a href="/comparar">Comparar lado a lado</a> · <a href="/calculadora-racion-perro">Calcular ración</a></p>
+    <div class="heroe-texto">
+      <p class="antetitulo">{SITIO.lema}</p>
+      <h1>¿Cuánto cuesta de verdad el pienso de tu perro?</h1>
+      <p>Tu perro no come kilos: come energía. Comparamos {todos.length} piensos por lo que pagas por cada <strong>1000 kcal</strong>, con datos de la etiqueta y el método a la vista. En los deportivos, la energía del más caro cuesta <strong>{num(caro.eur1000 / barato.eur1000)} veces</strong> la del más barato.</p>
+      <Buscador id="buscar-portada" grande />
+      <p class="heroe-enlaces"><a href="/comparador-piensos">Ver todos los piensos</a><a href="/calculadora-racion-perro">Calcular la ración</a><a href="/comparar">Comparar lado a lado</a></p>
+    </div>
+    <Ilustracion nombre="portada" alt="Perro pensando en su pienso junto a su comedero" clase="heroe-ilustracion">
+      <Fragment set:html={logoGrande} />
+    </Ilustracion>
   </section>
 
-  {rankings.map(r => (
-    <section>
-      <div class="ranking-cab"><h2>{r.titulo}</h2><a href={r.enlace}>Ver todos →</a></div>
-      <div class="ranking"><Fragment set:html={r.lista.map(tarjeta).join('')} /></div>
-    </section>
-  ))}
+  <ul class="cifras">
+    <li><strong>{todos.length}</strong><span>piensos comparados</span></li>
+    <li><strong>{nBarf}</strong><span>menús BARF</span></li>
+    <li><strong>{num(nPares, 0)}</strong><span>comparaciones lado a lado</span></li>
+    <li><strong>0 €</strong><span>pagados por las marcas por salir</span></li>
+  </ul>
+
+  <h2>¿Qué perro tienes?</h2>
+  <div class="accesos">
+    <a class="acceso" href="/pienso-perro-de-trabajo">
+      <Ilustracion nombre="perro-trabajo" alt="Perro de trabajo saltando"><span class="icono">⚡</span></Ilustracion>
+      <strong>De trabajo o deporte</strong><span>Caza, IGP, detección, agility, canicross</span>
+    </a>
+    <a class="acceso" href="/comparador-piensos?tipo=mantenimiento">
+      <Ilustracion nombre="perro-casa" alt="Perro de casa tumbado"><span class="icono">🏠</span></Ilustracion>
+      <strong>De casa</strong><span>Adulto con actividad normal</span>
+    </a>
+    <a class="acceso" href="/comparador-piensos?tipo=cachorro">
+      <Ilustracion nombre="cachorro" alt="Cachorro mirando su comedero"><span class="icono">🐾</span></Ilustracion>
+      <strong>Cachorro</strong><span>Piensos de crecimiento</span>
+    </a>
+    <a class="acceso" href="/comparador-barf">
+      <Ilustracion nombre="barf" alt="Comida cruda y pienso con un perro indeciso"><span class="icono">🥩</span></Ilustracion>
+      <strong>BARF</strong><span>Comida cruda: lo que cuesta de verdad</span>
+    </a>
+  </div>
+
+  <h2>Cómo funciona</h2>
+  <ol class="pasos-portada">
+    <li><strong>Leemos la etiqueta</strong><span>Proteína, grasa, humedad, cenizas y fibra de cada pienso, con su fuente.</span></li>
+    <li><strong>Calculamos la energía</strong><span>Las kcal por 100 g y de dónde vienen: proteína, grasa o hidratos.</span></li>
+    <li><strong>Dividimos el precio</strong><span>€ por cada 1000 kcal: lo que te cuesta de verdad alimentar a tu perro.</span></li>
+  </ol>
+  <p class="pequeno"><a href="/precio-real-del-pienso">Por qué el precio por kilo engaña</a> · <a href="/metodo">El método completo</a></p>
+
+  <section>
+    <div class="ranking-cab"><h2>Energía más barata: piensos deportivos</h2><a href="/comparador-piensos?tipo=deportivo">Ver todos →</a></div>
+    <p class="chips">Por perfil: {Object.entries(PERFILES).map(([k, v]) => <a class={`etiqueta ${k}`} href={`/comparador-piensos?tipo=deportivo&perfil=${k}`}>{v.nombre}</a>)}</p>
+    <div class="ranking"><Fragment set:html={deportivos.slice(0, 4).map(tarjeta).join('')} /></div>
+  </section>
+  <section>
+    <div class="ranking-cab"><h2>Energía más barata: perro de casa</h2><a href="/comparador-piensos?tipo=mantenimiento">Ver todos →</a></div>
+    <div class="ranking"><Fragment set:html={mantenimiento.slice(0, 4).map(tarjeta).join('')} /></div>
+  </section>
+  <section>
+    <div class="ranking-cab"><h2>Energía más barata: cachorro</h2><a href="/comparador-piensos?tipo=cachorro">Ver todos →</a></div>
+    <div class="ranking"><Fragment set:html={cachorros.slice(0, 4).map(tarjeta).join('')} /></div>
+  </section>
 
   <Anuncio ubicacion="portada" />
+
+  <h2>¿El «mejor pienso»? Lo comprobamos con datos</h2>
+  <div class="rejilla">
+    <a class="tarjeta destacada" href="/es-orijen-el-mejor-pienso"><strong>¿Es Orijen el mejor pienso?</strong><p class="pequeno">Mucha proteína, sí. Pero su energía está entre las más caras.</p></a>
+    {Object.entries(ALTERNATIVAS).map(([slug, id]) => {
+      const p = todos.find(x => x.id === id);
+      return <a class="tarjeta destacada" href={`/${slug}`}><strong>Alternativas a {p.nombre}</strong><p class="pequeno">{eur(p.eur1000)} por cada 1000 kcal. ¿Hay algo parecido más barato?</p></a>;
+    })}
+  </div>
+
   <h2>Comparaciones con más diferencia de precio <span class="pequeno">(sacos de 10 kg o más)</span></h2>
   <div class="rejilla">
     {comparaciones.map(x => (
-      <a class="tarjeta" href={`/comparar/${x.slug}`} style="color:inherit;text-decoration:none">
+      <a class="tarjeta destacada" href={`/comparar/${x.slug}`}>
         <strong>{x.a.nombre}</strong> <span class="pequeno">vs</span> <strong>{x.b.nombre}</strong>
         <div class="pequeno">{eur(x.a.eur1000)} frente a {eur(x.b.eur1000)} por cada 1000 kcal</div>
       </a>
     ))}
   </div>
 
-  <h2>Alternativas a las marcas más conocidas</h2>
-  <div class="rejilla">
-    {Object.entries(ALTERNATIVAS).map(([slug, id]) => {
-      const p = todos.find(x => x.id === id);
-      return <a class="tarjeta" href={`/${slug}`} style="color:inherit;text-decoration:none"><strong>Alternativas a {p.nombre}</strong><div class="pequeno">{eur(p.eur1000)} por cada 1000 kcal</div></a>;
-    })}
-  </div>
-
   <h2>Aprende a elegir</h2>
   <div class="rejilla">
-    <a class="tarjeta" href="/precio-real-del-pienso" style="color:inherit;text-decoration:none"><strong>El precio real del pienso</strong><p class="pequeno">Por qué el precio por kilo engaña.</p></a>
-    <a class="tarjeta" href="/pienso-perro-de-trabajo" style="color:inherit;text-decoration:none"><strong>Pienso para perros de trabajo</strong><p class="pequeno">Resistencia, explosivo o mixto.</p></a>
-    <a class="tarjeta" href="/aprende" style="color:inherit;text-decoration:none"><strong>Nutrición del perro activo</strong><p class="pequeno">Energía, etiquetas, ración y agua.</p></a>
-    <a class="tarjeta" href="/libros" style="color:inherit;text-decoration:none"><strong>Libros de {SITIO.marca}</strong><p class="pequeno">Educador y preparador canino.</p></a>
+    <a class="tarjeta destacada" href="/pienso-perro-de-trabajo"><strong>Pienso para perros de trabajo</strong><p class="pequeno">Resistencia, explosivo o mixto.</p></a>
+    <a class="tarjeta destacada" href="/aprende"><strong>Nutrición del perro activo</strong><p class="pequeno">Energía, etiquetas, ración y agua.</p></a>
+    <a class="tarjeta destacada" href="/libros"><strong>Libros de {SITIO.marca}</strong><p class="pequeno">Educador y preparador canino.</p></a>
   </div>
   <p class="pequeno" style="margin-top:1.5rem">El número del círculo es el índice precio-energía: 10 para el pienso con la energía más barata de su tipo. Mide el coste, no la calidad. <a href="/metodo">Cómo se calcula</a>.</p>
 </Base>

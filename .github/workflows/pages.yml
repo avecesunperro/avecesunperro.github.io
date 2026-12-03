@@ -1,10 +1,9 @@
-# Publica la web en GitHub Pages cada vez que se sube un cambio a la rama principal.
-# Requisito (una sola vez): Settings → Pages → Source: "GitHub Actions".
+# Publica la web en GitHub Pages SOLO cuando se lanza a mano:
+# Acciones → «Publicar web» → «Run workflow».
+# (Para publicar en cada cambio, añade de nuevo el bloque `push:` con la rama.)
 name: Publicar web
 
 on:
-  push:
-    branches: [claude/exploradores-pienso-web-ds6dvf]
   workflow_dispatch:
 
 permissions:

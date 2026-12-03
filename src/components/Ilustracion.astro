@@ -1,0 +1,10 @@
+---
+// Muestra public/img/ilustraciones/<nombre>.png si existe; si no, lo que venga dentro (dibujo provisional).
+import fs from 'node:fs';
+interface Props { nombre: string; alt: string; clase?: string; }
+const { nombre, alt, clase = '' } = Astro.props;
+const existe = fs.existsSync(`public/img/ilustraciones/${nombre}.png`);
+---
+{existe
+  ? <img class={`ilustracion ${clase}`} src={`/img/ilustraciones/${nombre}.png`} alt={alt} loading="lazy" decoding="async" />
+  : <div class={`ilustracion provisional ${clase}`} role="img" aria-label={alt}><slot /></div>}

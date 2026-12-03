@@ -2,6 +2,7 @@
 import '../estilos.css';
 import { SITIO, RELACIONES_COMERCIALES } from '../config.js';
 import Buscador from '../components/Buscador.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props { titulo: string; descripcion?: string; jsonld?: object | null; }
 const { titulo, descripcion = SITIO.descripcion, jsonld = null } = Astro.props;
@@ -41,11 +42,11 @@ const menu = [
     <header class="cabecera">
       <div class="envoltura cabecera-dentro">
         <a class="logo" href="/">
-          <strong>{SITIO.marca}</strong>
-          <span>{SITIO.lema}</span>
+          <Logo tam={46} />
+          <span class="logo-texto"><strong>{SITIO.marca}</strong><span>piensa en su pienso</span></span>
         </a>
         <Buscador id="buscar-cabecera" />
-        <nav aria-label="Principal">
+        <nav aria-label="Principal" class="menu">
           <ul>
             {menu.map(([href, texto]) => (
               <li><a href={href} aria-current={ruta.startsWith(href) ? 'page' : undefined}>{texto}</a></li>
@@ -61,6 +62,7 @@ const menu = [
 
     <footer class="pie">
       <div class="envoltura">
+        <div class="pie-marca"><Logo tam={40} /><div><strong>{SITIO.marca}</strong><br /><span>Datos, no opiniones.</span></div></div>
         <p class="aviso"><strong>Aviso de afiliación:</strong> algunos enlaces de esta web son de afiliado. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. A ti no te cuesta más.
           {RELACIONES_COMERCIALES.length === 0
             ? ' Relación comercial con las marcas comparadas: ninguna declarada.'
