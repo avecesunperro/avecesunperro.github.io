@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { piensos } from '../../lib/datos.js';
 import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
-import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo } from '../../lib/html.js';
+import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES } from '../../config.js';
 
 export function getStaticPaths() {
@@ -64,7 +64,8 @@ const jsonld = {
       descripcion={`${p.nombre}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
       jsonld={jsonld}>
   <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
-  <div style="display:flex;gap:1rem;align-items:center;margin-top:1rem">
+  <div class="ficha-cab">
+    <Fragment set:html={foto(p, true)} />
     <Fragment set:html={notaCirculo(p.indice, true)} />
     <div>
       <h1 style="margin:0">{p.nombre}</h1>

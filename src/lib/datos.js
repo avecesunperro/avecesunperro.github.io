@@ -2,15 +2,21 @@
 import csv from '../../data/piensos.csv?raw';
 import csvPrecios from '../../data/precios.csv?raw';
 import ofertas from '../../data/ofertas.json';
+import csvImagenes from '../../data/imagenes.csv?raw';
 import { leerCSV, calcular, ordenarPorEur1000, anadirIndice, asignarSlugs } from './calculos.js';
 
 export const filas = leerCSV(csv);
 export const precios = leerCSV(csvPrecios);
 export { ofertas };
 
+// Fotos: solo se muestran las que tienen permiso anotado (la foto de un envase es de su marca o de quien la hizo).
+export const imagenes = Object.fromEntries(leerCSV(csvImagenes)
+  .filter(f => f.id && f.archivo && f.permiso)
+  .map(f => [f.id, { src: /^https?:/.test(f.archivo) ? f.archivo : `/img/piensos/${f.archivo}`, fuente: f.fuente }]));
+
 /** Prepara una lista de piensos calculados (también se usa en el navegador). */
 export function preparar(filasDatos, { sacos = 1, ofertas: of = ofertas, precios: pr = precios } = {}) {
-  return asignarSlugs(anadirIndice(filasDatos.map(f => calcular(f, { sacos, ofertas: of, precios: pr })))).sort(ordenarPorEur1000);
+  return asignarSlugs(anadirIndice(filasDatos.map(f => ({ ...calcular(f, { sacos, ofertas: of, precios: pr }), imagen: imagenes[f.id] || null })))).sort(ordenarPorEur1000);
 }
 
 const cache = new Map();

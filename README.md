@@ -54,3 +54,12 @@ Los anuncios se añaden en `ANUNCIOS` (`src/config.js`) con marca, texto, enlace
 - Revisión del criterio deporte → perfil (`src/config.js`).
 - Capturas fechadas de cada ficha y precio.
 - Revisión legal de los textos.
+
+## Fotos de los piensos
+
+Las fichas y tarjetas muestran la foto del envase si está en `data/imagenes.csv`; si no, un saco dibujado con la marca.
+
+1. Guarda la foto en `public/img/piensos/` (mejor `.webp` o `.jpg`, fondo blanco, unos 400 px de alto). Nombre: el `id` del pienso, p. ej. `kanain-elite-sport.webp`.
+2. Añade una línea en `data/imagenes.csv`: `id,archivo,fuente,permiso,fecha`
+   - `fuente`: quién la hizo o la cedió (se muestra bajo la foto de la ficha).
+   - `permiso`: cómo se obtuvo (`propia`, `cedida por la marca por correo 2026-12-10`, `Amazon PA-API`…). **Sin permiso la foto no se muestra**: la foto de un envase es de su marca o de quien la hizo.

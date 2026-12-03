@@ -156,3 +156,18 @@ td.gana { background: #e3f3e8; font-weight: 600; }
 .anuncio { border: 2px dashed #b9b2a2; background: #fffdf7; border-radius: 12px; padding: .8rem 1rem; margin: 1.5rem 0; }
 .anuncio-etq { display: inline-block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; background: #6b6455; color: #fff; padding: .1rem .5rem; border-radius: 4px; margin-right: .5rem; }
 .anuncio p { margin: .4rem 0 .6rem; }
+
+/* Fotos de envase (o saco dibujado si no hay foto con permiso) */
+.tp-foto { display: block; text-decoration: none; }
+.foto { margin: 0; display: flex; align-items: center; justify-content: center; height: 150px; background: #fff; border-radius: 10px; overflow: hidden; }
+.foto img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.foto.grande { width: 180px; height: 220px; flex: none; flex-direction: column; }
+.foto.grande img { max-height: 200px; }
+.foto figcaption { font-size: .7rem; color: var(--suave); }
+.foto.saco { background: #f6f4ef; position: relative; }
+.foto.saco span { width: 92px; height: 118px; border-radius: 10px 10px 14px 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: .4rem; font-weight: 700; font-size: .8rem; line-height: 1.15; color: #fff; background: var(--proteina); box-shadow: inset 0 10px 0 rgba(255,255,255,.18), 0 3px 8px rgba(0,0,0,.12); overflow-wrap: anywhere; }
+.foto.saco.resistencia span { background: var(--grasa); }
+.foto.saco.mixto span { background: #6b7a70; }
+.foto.grande.saco span { width: 120px; height: 154px; font-size: .95rem; }
+.ficha-cab { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+@media (max-width: 600px) { .foto.grande { width: 100%; height: 180px; } }

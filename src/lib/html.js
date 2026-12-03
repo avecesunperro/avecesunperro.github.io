@@ -128,12 +128,23 @@ export function notaCirculo(indice, grande = false) {
   return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${indice * 10}" title="Índice precio-energía ${num(indice)} sobre 10" aria-label="Índice precio-energía ${num(indice)} sobre 10"><span>${num(indice)}</span></div>`;
 }
 
+/** Foto del envase, o un saco dibujado con la marca si no tenemos foto con permiso. */
+export function foto(p, grande = false) {
+  const clase = `foto${grande ? ' grande' : ''}`;
+  if (p.imagen) {
+    const src = /^https?:/.test(p.imagen.src) ? p.imagen.src : B + p.imagen.src;
+    return `<figure class="${clase}"><img src="${esc(src)}" alt="Envase de ${esc(p.nombre)}" loading="lazy" decoding="async" width="160" height="200">${grande && p.imagen.fuente ? `<figcaption>Imagen: ${esc(p.imagen.fuente)}</figcaption>` : ''}</figure>`;
+  }
+  return `<div class="${clase} saco ${esc(p.perfil || '')}" role="img" aria-label="Sin foto de ${esc(p.nombre)}"><span>${esc(p.marca)}</span></div>`;
+}
+
 export function tarjeta(p) {
   const masTiendas = p.tiendas.length > 1 ? ` <span class="pequeno">(+${p.tiendas.length - 1} tienda${p.tiendas.length > 2 ? 's' : ''})</span>` : '';
   const precio = p.precio.eurKg == null
     ? '<span class="pequeno">Precio no encontrado</span>'
     : `desde <strong>${eur(p.precio.total)}</strong> en ${esc(p.precio.tienda)}${masTiendas}`;
   return `<article class="tp" data-id="${esc(p.id)}">
+  <a class="tp-foto" href="${B}/pienso/${esc(p.slug)}" tabindex="-1" aria-hidden="true">${foto(p)}</a>
   <div class="tp-cab">${notaCirculo(p.indice)}
     <div><a class="tp-nombre" href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>
     <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${kg(p.formato_kg)}</span></div></div>
