@@ -36,6 +36,14 @@ const POR_PAGINA = 48;
           {tiendas.map(t => <option value={t}>{t}</option>)}
         </select>
       </label>
+      <label>Tamaño del saco
+        <select name="saco">
+          <option value="">Todos</option>
+          <option value="grande">Grande (10 kg o más)</option>
+          <option value="mediano">Mediano (de 3 a 10 kg)</option>
+          <option value="pequeno">Pequeño (menos de 3 kg)</option>
+        </select>
+      </label>
       <label>Máx. € / 1000 kcal<input name="max" type="number" min="0" step="0.05" inputmode="decimal" placeholder="sin límite" /></label>
       <label>Proteína mínima (% energía)<input name="minProt" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="p. ej. 24" /></label>
       <label>Sacos por pedido
@@ -70,7 +78,7 @@ const POR_PAGINA = 48;
       <p id="aviso-ref" class="nota" hidden></p>
       <div id="resultados" class="tarjetas"><Fragment set:html={lista.slice(0, POR_PAGINA).map(tarjeta).join('')} /></div>
       <p style="text-align:center"><button type="button" class="boton secundario" id="mas" hidden={lista.length <= POR_PAGINA}>Mostrar más</button></p>
-      <p class="pequeno" style="margin-top:1rem"><strong>Índice precio-energía</strong> (el número del círculo): 10 × el € / 1000 kcal más bajo de su tipo ÷ el de este pienso. El más barato de su tipo saca 10; uno que cuesta el doble, 5. Mide solo el coste de la energía, no la calidad. El precio incluye ofertas por número de sacos y envío cuando los conocemos. <a href="/metodo">Método</a>.</p>
+      <p class="pequeno" style="margin-top:1rem"><strong>Índice precio-energía</strong> (el número del círculo): 10 × el € / 1000 kcal más bajo de su tipo ÷ el de este pienso. El más barato de su tipo saca 10; uno que cuesta el doble, 5. Mide solo el coste de la energía, no la calidad. El precio incluye ofertas por número de sacos y envío cuando los conocemos. Los sacos pequeños salen más caros por kilo: para comparar justo, filtra por tamaño de saco. <a href="/metodo">Método</a>.</p>
     </section>
   </div>
 
@@ -122,6 +130,7 @@ const POR_PAGINA = 48;
         (!f.tienda || p.tiendas.some((t: any) => t.tienda === f.tienda)) &&
         (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
         (minProt == null || p.pct.proteina >= minProt) &&
+        (!f.saco || (p.formato_kg != null && (f.saco === 'grande' ? p.formato_kg >= 10 : f.saco === 'mediano' ? p.formato_kg >= 3 && p.formato_kg < 10 : p.formato_kg < 3))) &&
         (!q || p.nombre.toLowerCase().includes(q))));
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : f.orden;
       const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(f.orden);
