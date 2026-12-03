@@ -233,3 +233,14 @@ img.heroe-ilustracion { border-radius: 16px; }
 @media (max-width: 760px) { .heroe-ilustracion.provisional { display: none; } }
 .acceso .provisional { aspect-ratio: auto; height: 84px; }
 .acceso .icono { font-size: 2.4rem !important; color: inherit !important; }
+
+/* Ilustraciones definitivas */
+img.heroe-ilustracion { background: #fff; border-radius: 18px; padding: .6rem; max-width: 330px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+@media (max-width: 760px) { img.heroe-ilustracion { max-width: 220px; justify-self: center; order: 0; } }
+.acceso img.ilustracion { aspect-ratio: 4 / 3; height: auto; background: #fff; }
+.il-cachorro { object-position: 72% 50%; }
+.il-perro-casa { object-position: 40% 50%; }
+.il-perro-trabajo { object-position: 50% 50%; }
+.il-barf { object-position: 50% 40%; }
+.pie-marca img { background: #fbfaf7; border-radius: 50%; padding: 4px; }
+.logo img { display: block; }

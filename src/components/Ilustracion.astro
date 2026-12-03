@@ -1,10 +1,10 @@
 ---
-// Muestra public/img/ilustraciones/<nombre>.png si existe; si no, lo que venga dentro (dibujo provisional).
+// Muestra public/img/ilustraciones/<nombre>.webp (o .png) si existe; si no, lo que venga dentro (dibujo provisional).
 import fs from 'node:fs';
 interface Props { nombre: string; alt: string; clase?: string; }
 const { nombre, alt, clase = '' } = Astro.props;
-const existe = fs.existsSync(`public/img/ilustraciones/${nombre}.png`);
+const archivo = ['webp', 'png', 'jpg'].map(e => `${nombre}.${e}`).find(f => fs.existsSync(`public/img/ilustraciones/${f}`));
 ---
-{existe
-  ? <img class={`ilustracion ${clase}`} src={`/img/ilustraciones/${nombre}.png`} alt={alt} loading="lazy" decoding="async" />
+{archivo
+  ? <img class={`ilustracion il-${nombre} ${clase}`} src={`/img/ilustraciones/${archivo}`} alt={alt} loading="lazy" decoding="async" />
   : <div class={`ilustracion provisional ${clase}`} role="img" aria-label={alt}><slot /></div>}
