@@ -6,5 +6,9 @@
   {
     "fecha": "2026-12-03",
     "cambio": "Base de datos ampliada a 571 piensos (57 deportivos, 422 de mantenimiento y 92 de cachorro) con datos de Kiwoko, Tiendanimal, fabricantes y otras tiendas. Nuevo tipo «cachorro» y primeros ingredientes cuando la ficha los da."
+  },
+  {
+    "fecha": "2026-12-03",
+    "cambio": "Nuevo comparador BARF: 16 menús de 8 marcas con envío a España (12 con precio), ordenados por € por 1000 kcal. Datos tomados de lo que publican marcas y tiendas, pendientes de comprobar con la etiqueta. Descartadas 2 analíticas que suman más de 100 %."
   }
 ]

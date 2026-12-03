@@ -1,0 +1,37 @@
+[
+  {
+    "marca": "Nutricione (menú de cerdo)",
+    "url": "https://www.tiendanimal.es/nutricione-barf-menu-cerdo-para-perros/MRK000004522_M.html",
+    "motivo": "La analítica publicada (proteína 32,09 %, grasa 17,31 %, humedad 68 %) suma más de 100 %: es un error de la ficha. No la usamos hasta ver la etiqueta."
+  },
+  {
+    "marca": "Naturcanin (menú de cordero)",
+    "url": "https://trestrufas.com/products/naturcanin-menu-barf-de-cordero",
+    "motivo": "La analítica publicada (proteína 15,8 %, grasa 17,2 %, humedad 69,1 %) suma más de 100 %, y tampoco encontramos su precio por formato. No la usamos hasta ver la etiqueta."
+  },
+  {
+    "marca": "Crude",
+    "url": "https://wecrude.com/comida-barf-perros",
+    "motivo": "Precio encontrado (bolsa de 2 kg, unos 17–18 €), pero no publica proteína, grasa ni humedad en lo que hemos podido leer."
+  },
+  {
+    "marca": "Barfy",
+    "url": "https://barfy.es/producto/pack-barf-menu-revelacion/",
+    "motivo": "Precio encontrado (pack de 4 kg, 37,95 € con envío gratis, dato antiguo), sin analítica publicada en lo que hemos podido leer."
+  },
+  {
+    "marca": "Naturabarf",
+    "url": "https://naturabarf.es/cat/menus/perros/",
+    "motivo": "Precios encontrados (desde unos 6,40 €/kg), sin analítica completa. Algunas tiendas no lo envían (solo recogida)."
+  },
+  {
+    "marca": "CRU",
+    "url": "https://crubarf.com/",
+    "motivo": "Envío gratis desde 99 €, sin precios ni analítica en lo que hemos podido leer."
+  },
+  {
+    "marca": "eBarf",
+    "url": "https://ebarf.com/es/fix-barf-hunde_7",
+    "motivo": "Precios encontrados (7,19–9,24 €/kg), sin analítica, y la web indica que puede no enviar a tu país: hay que confirmarlo."
+  }
+]

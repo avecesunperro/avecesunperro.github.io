@@ -148,3 +148,26 @@ describe('varias tiendas e índice', () => {
     expect(p.indice).toBeCloseTo(10 * min / p.eur1000);
   });
 });
+
+import { barf, calcularBarf } from '../src/lib/barf.js';
+describe('BARF', () => {
+  it('calcula con humedad declarada (Wild Balance pollo)', () => {
+    const b = barf().find(x => x.id === 'wb-pollo');
+    // CHO = 100-13.7-6-73.2-2.7-0.5 = 3.9 ; kcal = 47.95+51+13.65 = 112.6
+    expect(b.kcal100).toBeCloseTo(112.6, 1);
+    expect(b.eur1000).toBeCloseTo(18.99 / 2.5 / 1126 * 1000, 3);
+  });
+  it('sin cenizas: hidratos 0 y kcal mínimas', () => {
+    const b = calcularBarf({ proteina: '16', grasa: '10', humedad: '70', cenizas: '', fibra: '', formato_kg: '1', precio_eur: '8' });
+    expect(b.choCalculable).toBe(false);
+    expect(b.kcal100).toBeCloseTo(16 * 3.5 + 10 * 8.5, 5);
+  });
+  it('descarta analíticas que suman más de 100 %', () => {
+    const b = calcularBarf({ proteina: '32.09', grasa: '17.31', humedad: '68', cenizas: '', formato_kg: '0.5', precio_eur: '3.95' });
+    expect(b.valido).toBe(false);
+    expect(b.eur1000).toBe(null);
+  });
+  it('todas las filas del CSV son válidas', () => {
+    expect(barf().every(b => b.valido)).toBe(true);
+  });
+});
