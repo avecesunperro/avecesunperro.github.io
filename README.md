@@ -17,7 +17,7 @@ npm run build    # genera la web en dist/
 
 | Archivo | Qué contiene |
 |---|---|
-| `data/piensos.csv` | Una fila por pienso (campos en la sección 5 del brief). Vacío = no declarado / precio no encontrado. Columnas opcionales admitidas: `url_tienda` (enlace de compra; si es de Amazon se le añade el identificador de afiliado), `precio_pack_eur`, `pack_sacos`, `envio_eur`, `primeros_ingredientes`. |
+| `data/piensos.csv` | Una fila por pienso (571 a 3/12/2026). `tipo`: deportivo, mantenimiento o cachorro. La URL de cada ficha se genera con la marca y el nombre; si el producto repite la marca al principio, se quita. Las entidades HTML (`&Uacute;`) se convierten al cargar (campos en la sección 5 del brief). Vacío = no declarado / precio no encontrado. Columnas opcionales admitidas: `url_tienda` (enlace de compra; si es de Amazon se le añade el identificador de afiliado), `precio_pack_eur`, `pack_sacos`, `envio_eur`, `primeros_ingredientes`. |
 | `data/precios.csv` | Precios del mismo pienso en otras tiendas (`id,tienda,url,afiliado,formato_kg,precio_eur,envio,fecha`; `afiliado` = `si` si el enlace es de afiliado). La web muestra todas en «Dónde comprar» y usa la más barata. Empieza vacío: añade solo precios comprobados. |
 | `data/ofertas.json` | Descuentos por número de sacos y gastos de envío por marca. |
 | `data/cambios.json` | Registro de cambios que se publica en /metodo. Añade una línea cada vez que corrijas un dato. |

@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { filas, ofertas, precios, piensos } from '../lib/datos.js';
+import { piensos } from '../lib/datos.js';
 import { tablaComparador, tarjeta, LEYENDA } from '../lib/html.js';
 import { PERFILES } from '../config.js';
 
 const lista = piensos();
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-const datos = JSON.stringify({ filas, ofertas, precios });
+const POR_PAGINA = 48;
 ---
 <Base titulo="Comparador de piensos para perros: calidad-precio por energía | A veces un perro"
       descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
@@ -21,6 +21,7 @@ const datos = JSON.stringify({ filas, ofertas, precios });
           <option value="">Todos</option>
           <option value="deportivo">Deportivo</option>
           <option value="mantenimiento">Mantenimiento</option>
+          <option value="cachorro">Cachorro</option>
         </select>
       </label>
       <label>Perfil de trabajo
@@ -53,7 +54,7 @@ const datos = JSON.stringify({ filas, ofertas, precios });
       <label>Compara con… (vista tabla)
         <select name="ref">
           <option value="">— ninguno —</option>
-          {lista.map(p => <option value={p.id}>{p.nombre}</option>)}
+          {lista.filter(p => p.kcalSaco && p.eur1000 != null).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(p => <option value={p.id}>{p.nombre}</option>)}
         </select>
       </label>
       <button class="boton secundario" type="reset">Quitar filtros</button>
@@ -67,7 +68,8 @@ const datos = JSON.stringify({ filas, ofertas, precios });
         </div>
       </div>
       <p id="aviso-ref" class="nota" hidden></p>
-      <div id="resultados" class="tarjetas"><Fragment set:html={lista.map(tarjeta).join('')} /></div>
+      <div id="resultados" class="tarjetas"><Fragment set:html={lista.slice(0, POR_PAGINA).map(tarjeta).join('')} /></div>
+      <p style="text-align:center"><button type="button" class="boton secundario" id="mas" hidden={lista.length <= POR_PAGINA}>Mostrar más</button></p>
       <p class="pequeno" style="margin-top:1rem"><strong>Índice precio-energía</strong> (el número del círculo): 10 × el € / 1000 kcal más bajo de su tipo ÷ el de este pienso. El más barato de su tipo saca 10; uno que cuesta el doble, 5. Mide solo el coste de la energía, no la calidad. El precio incluye ofertas por número de sacos y envío cuando los conocemos. <a href="/metodo">Método</a>.</p>
     </section>
   </div>
@@ -79,12 +81,15 @@ const datos = JSON.stringify({ filas, ofertas, precios });
     </div>
   </div>
 
-  <script type="application/json" id="datos-piensos" set:html={datos}></script>
   <script>
-    import { calcular, anadirIndice } from '../lib/calculos.js';
+    import { filas, preparar } from '../lib/datos.js';
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
 
-    const { filas, ofertas, precios } = JSON.parse(document.getElementById('datos-piensos')!.textContent!);
+    const POR_PAGINA = 48;
+    let mostrar = POR_PAGINA;
+    const mas = document.getElementById('mas')!;
+    const porSacos = new Map<number, any[]>();
+    const lista = (sacos: number) => { if (!porSacos.has(sacos)) porSacos.set(sacos, preparar(filas, { sacos })); return porSacos.get(sacos)!; };
     const form = document.getElementById('filtros') as HTMLFormElement;
     const res = document.getElementById('resultados')!;
     const contador = document.getElementById('contador')!;
@@ -102,7 +107,7 @@ const datos = JSON.stringify({ filas, ofertas, precios });
     function pintar() {
       const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
       const sacos = Number(f.sacos) || 1;
-      const todos = anadirIndice(filas.map((x: any) => calcular(x, { sacos, ofertas, precios })));
+      const todos = lista(sacos);
       const ref = todos.find((p: any) => p.id === f.ref) || null;
       if (ref) vista = 'tabla';
       const tipo = ref ? ref.tipo : f.tipo;
@@ -111,7 +116,7 @@ const datos = JSON.stringify({ filas, ofertas, precios });
       const max = f.max ? Number(f.max) : null;
       const minProt = f.minProt ? Number(f.minProt) : null;
       const q = (f.q || '').trim().toLowerCase();
-      let lista = todos.filter((p: any) => (ref && p.id === ref.id) || (
+      let res2 = todos.filter((p: any) => (ref && p.id === ref.id) || (
         (!tipo || p.tipo === tipo) &&
         (!f.perfil || p.perfil === f.perfil) &&
         (!f.tienda || p.tiendas.some((t: any) => t.tienda === f.tienda)) &&
@@ -120,16 +125,19 @@ const datos = JSON.stringify({ filas, ofertas, precios });
         (!q || p.nombre.toLowerCase().includes(q))));
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : f.orden;
       const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(f.orden);
-      lista = ordenar(lista, clave, asc);
+      res2 = ordenar(res2, clave, asc);
+      const visibles = res2.slice(0, mostrar);
+      mas.hidden = res2.length <= mostrar;
+      mas.textContent = `Mostrar más (${res2.length - visibles.length} restantes)`;
       for (const b of document.querySelectorAll<HTMLButtonElement>('[data-vista]')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
       if (vista === 'tabla') {
         res.className = '';
-        res.innerHTML = LEYENDA + `<div class="tabla-envoltura">${tablaComparador(lista, { ref, orden: clave, asc })}</div>`;
+        res.innerHTML = LEYENDA + `<div class="tabla-envoltura">${tablaComparador(visibles, { ref, orden: clave, asc })}</div>`;
       } else {
         res.className = 'tarjetas';
-        res.innerHTML = lista.length ? lista.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros.</p>';
+        res.innerHTML = visibles.length ? visibles.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros.</p>';
       }
-      contador.textContent = `${lista.length} piensos`;
+      contador.textContent = `${res2.length} piensos`;
       avisoRef.hidden = !ref;
       if (ref) avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
       const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'eur1000')));
@@ -152,7 +160,8 @@ const datos = JSON.stringify({ filas, ofertas, precios });
       sessionStorage.setItem('comparar', JSON.stringify(seleccion));
     }
 
-    form.addEventListener('input', pintar);
+    form.addEventListener('input', () => { mostrar = POR_PAGINA; pintar(); });
+    mas.addEventListener('click', () => { mostrar += POR_PAGINA; pintar(); });
     form.addEventListener('reset', () => setTimeout(() => { ordenTabla = null; pintar(); }));
     document.querySelectorAll<HTMLButtonElement>('[data-vista]').forEach(b => b.addEventListener('click', () => {
       vista = b.dataset.vista!;

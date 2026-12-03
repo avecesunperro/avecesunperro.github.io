@@ -1,3 +1,10 @@
 [
-  { "fecha": "2026-12-02", "cambio": "Publicación inicial con 23 piensos. Datos y precios comprobados en la ficha de cada fabricante o tienda." }
+  {
+    "fecha": "2026-12-02",
+    "cambio": "Publicación inicial con 23 piensos. Datos y precios comprobados en la ficha de cada fabricante o tienda."
+  },
+  {
+    "fecha": "2026-12-03",
+    "cambio": "Base de datos ampliada a 571 piensos (57 deportivos, 422 de mantenimiento y 92 de cachorro) con datos de Kiwoko, Tiendanimal, fabricantes y otras tiendas. Nuevo tipo «cachorro» y primeros ingredientes cuando la ficha los da."
+  }
 ]

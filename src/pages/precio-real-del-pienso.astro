@@ -31,7 +31,7 @@ const galacer = todos.find(p => p.id === 'galacer-alta-energia');
 
   <h2>Ejemplo con dos piensos deportivos</h2>
   <div class="tabla-envoltura"><table>
-    <thead><tr><th></th><th class="n"><a href={`/pienso/${a.id}`}>{a.marca} {a.producto}</a></th><th class="n"><a href={`/pienso/${b.id}`}>{b.marca} {b.producto}</a></th></tr></thead>
+    <thead><tr><th></th><th class="n"><a href={`/pienso/${a.slug}`}>{a.nombre}</a></th><th class="n"><a href={`/pienso/${b.slug}`}>{b.nombre}</a></th></tr></thead>
     <tbody>
       <tr><td>Saco</td><td class="n">{num(a.formato_kg, 0)} kg · {eur(a.precio_eur)}</td><td class="n">{num(b.formato_kg, 0)} kg · {eur(b.precio_eur)}</td></tr>
       <tr><td>€ por kg</td><td class="n">{eur(a.eurKg)}</td><td class="n">{eur(b.eurKg)}</td></tr>
@@ -39,18 +39,18 @@ const galacer = todos.find(p => p.id === 'galacer-alta-energia');
       <tr><td><strong>€ por 1000 kcal</strong></td><td class="n"><strong>{eur(a.eur1000)}</strong></td><td class="n"><strong>{eur(b.eur1000)}</strong></td></tr>
     </tbody>
   </table></div>
-  <p>La energía de un saco de {b.marca} {b.producto} ({num(b.kcalSaco, 0)} kcal) se consigue con {num(kg)} kg de {a.marca} {a.producto}, que cuestan {eur(kg * a.eurKg)}: {eur(b.precio_eur - kg * a.eurKg)} menos por saco.</p>
+  <p>La energía de un saco de {b.nombre} ({num(b.kcalSaco, 0)} kcal) se consigue con {num(kg)} kg de {a.nombre}, que cuestan {eur(kg * a.eurKg)}: {eur(b.precio_eur - kg * a.eurKg)} menos por saco.</p>
   {b.humedadAsumida && <p class="pequeno">* Humedad no declarada en la ficha: se asume un 10 %.</p>}
 
   {inverso && (
     <>
       <h2>Cuando el más barato por kilo sale más caro</h2>
-      <p>{inverso.x.marca} {inverso.x.producto} cuesta {eur(inverso.x.eurKg)} el kilo y {inverso.y.marca} {inverso.y.producto}, {eur(inverso.y.eurKg)}. Por kilo gana el primero. Pero por energía, el primero cuesta {eur(inverso.x.eur1000)} cada 1000 kcal y el segundo {eur(inverso.y.eur1000)}: un {num(inverso.dif * 100, 0)} % más caro el que parecía barato.</p>
+      <p>{inverso.x.nombre} cuesta {eur(inverso.x.eurKg)} el kilo y {inverso.y.nombre}, {eur(inverso.y.eurKg)}. Por kilo gana el primero. Pero por energía, el primero cuesta {eur(inverso.x.eur1000)} cada 1000 kcal y el segundo {eur(inverso.y.eur1000)}: un {num(inverso.dif * 100, 0)} % más caro el que parecía barato.</p>
     </>
   )}
 
   <h2>Ofertas y gastos de envío también cuentan</h2>
-  <p>Un saco de {galacer.marca} {galacer.producto} cuesta {eur(galacer.precio_eur)}, pero el envío es de {eur(galacer.precio.envio)} por pedido. Con un solo saco, el kilo sale a {eur(galacer.eurKg)} en lugar de {eur(galacer.eurKgSaco)}. En el comparador puedes elegir cuántos sacos pides y el precio se recalcula con envíos y descuentos.</p>
+  <p>Un saco de {galacer.nombre} cuesta {eur(galacer.precio_eur)}, pero el envío es de {eur(galacer.precio.envio)} por pedido. Con un solo saco, el kilo sale a {eur(galacer.eurKg)} en lugar de {eur(galacer.eurKgSaco)}. En el comparador puedes elegir cuántos sacos pides y el precio se recalcula con envíos y descuentos.</p>
 
   <h2>Lo que este número no dice</h2>
   <p>El € por 1000 kcal compara el coste de la energía. No mide la digestibilidad, la calidad de cada ingrediente ni cómo le sienta un pienso a tu perro. Por eso lo acompañamos del reparto de la energía y de los datos de la etiqueta, con su fuente.</p>

@@ -66,7 +66,7 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <h2>Fuentes de cada pienso</h2>
   <div class="tabla-envoltura"><table>
     <thead><tr><th>Pienso</th><th>Fuente</th><th>Tienda del precio</th><th>Comprobado</th></tr></thead>
-    <tbody>{todos.map(p => <tr><td><a href={`/pienso/${p.id}`}>{p.nombre}</a></td><td><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{host(p.url_ficha)}</a></td><td>{p.tienda || 'Precio no encontrado'}</td><td>{fecha(p.fecha_precio)}</td></tr>)}</tbody>
+    <tbody>{todos.map(p => <tr><td><a href={`/pienso/${p.slug}`}>{p.nombre}</a></td><td><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{host(p.url_ficha)}</a></td><td>{p.tienda || 'Precio no encontrado'}</td><td>{fecha(p.fecha_precio)}</td></tr>)}</tbody>
   </table></div>
 
   <h2 id="registro">Registro de cambios</h2>

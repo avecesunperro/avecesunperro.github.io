@@ -17,17 +17,19 @@ const rankings = [
     lista: deportivos.filter(p => p.perfil === k).slice(0, 4),
   })),
   { titulo: 'Energía más barata: mantenimiento', enlace: '/comparador-piensos?tipo=mantenimiento', lista: conPrecio.filter(p => p.tipo === 'mantenimiento').slice(0, 4) },
+  { titulo: 'Energía más barata: cachorro', enlace: '/comparador-piensos?tipo=cachorro', lista: conPrecio.filter(p => p.tipo === 'cachorro').slice(0, 4) },
 ].filter(r => r.lista.length);
 const caro = [...deportivos].sort((a, b) => b.eur1000 - a.eur1000)[0];
 const barato = deportivos[0];
-const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null)
+// Solo sacos grandes (≥ 10 kg): un saco de 1,5 kg siempre sale más caro por kilo y la comparación no sería justa.
+const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null && x.a.formato_kg >= 10 && x.b.formato_kg >= 10)
   .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 6);
 ---
 <Base titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
       descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
   <section class="heroe">
     <h1>{SITIO.lema}</h1>
-    <p>Compara {todos.length} piensos para perros activos y de trabajo por lo que de verdad importa: <strong>cuánto pagas por cada 1000 kcal</strong>. Entre el más barato y el más caro hay {num(caro.eur1000 / barato.eur1000)} veces de diferencia.</p>
+    <p>Compara {todos.length} piensos para perros activos, de trabajo y de casa por lo que de verdad importa: <strong>cuánto pagas por cada 1000 kcal</strong>. En los piensos deportivos, la energía del más caro cuesta {num(caro.eur1000 / barato.eur1000)} veces la del más barato.</p>
     <Buscador id="buscar-portada" grande />
     <p style="margin-bottom:0"><a href="/comparador-piensos">Ver todos</a> · <a href="/comparar">Comparar lado a lado</a> · <a href="/calculadora-racion-perro">Calcular ración</a></p>
   </section>
@@ -39,7 +41,7 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
     </section>
   ))}
 
-  <h2>Comparaciones con más diferencia de precio</h2>
+  <h2>Comparaciones con más diferencia de precio <span class="pequeno">(sacos de 10 kg o más)</span></h2>
   <div class="rejilla">
     {comparaciones.map(x => (
       <a class="tarjeta" href={`/comparar/${x.slug}`} style="color:inherit;text-decoration:none">

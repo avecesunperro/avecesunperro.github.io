@@ -51,7 +51,7 @@ export function tablaComparador(lista, { ref = null, orden = 'eur1000', asc = tr
   const filas = lista.map(p => {
     if (!ref) return p;
     const kg = kgParaIgualar(ref, p);
-    const costeIgualar = p.eurKg == null ? null : kg * p.eurKg;
+    const costeIgualar = p.eurKg == null || kg == null ? null : kg * p.eurKg;
     return { ...p, kgIgualar: kg, costeIgualar, diferencia: costeIgualar == null || costeRef == null ? null : costeIgualar - costeRef };
   });
   const cab = cols.map(([clave, texto, n]) => {
@@ -61,7 +61,7 @@ export function tablaComparador(lista, { ref = null, orden = 'eur1000', asc = tr
   }).join('');
   const cuerpo = filas.map(p => {
     const celdas = [
-      `<td class="col-pienso"><a href="/pienso/${esc(p.id)}"><strong>${esc(p.marca)}</strong> ${esc(p.producto)}</a>`
+      `<td class="col-pienso"><a href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>`
         + `<div class="pequeno">Omega-3: ${esc(p.omega3 || 'no declarado')} · Condroprotectores: ${esc(p.condroprotectores || 'no declara')}</div>`
         + `<div class="pequeno">${p.tienda ? esc(p.tienda) + ' · ' : ''}precio del ${esc(fecha(p.fecha_precio))}${p.humedadAsumida ? ' · humedad no declarada (se asume 10 %)' : ''}</div></td>`,
       `<td class="n"><strong>${p.eur1000 == null ? '<span class="pequeno">Precio no encontrado</span>' : eur(p.eur1000)}</strong></td>`,
@@ -76,7 +76,7 @@ export function tablaComparador(lista, { ref = null, orden = 'eur1000', asc = tr
     ];
     if (ref) {
       celdas.push(
-        `<td class="n">${num(p.kgIgualar, 1)} kg</td>`,
+        `<td class="n">${p.kgIgualar == null ? '—' : `${num(p.kgIgualar, 1)} kg`}</td>`,
         `<td class="n">${p.costeIgualar == null ? '—' : eur(p.costeIgualar)}</td>`,
         `<td class="n">${p.diferencia == null ? '—' : (p.id === ref.id ? 'referencia' : (p.diferencia > 0 ? '+' : '−') + eur(Math.abs(p.diferencia)))}</td>`,
       );
@@ -91,6 +91,10 @@ function notaPrecio(p) {
   if (p.precio?.descuento) partes.push(`−${num(p.precio.descuento, 0)} € oferta`);
   if (p.precio?.envioIncluido && p.precio.envio > 0) partes.push(`+${num(p.precio.envio, 0)} € envío`);
   return partes.length ? `<div class="pequeno">${partes.join(', ')}</div>` : '';
+}
+
+export function kg(v) {
+  return v == null ? 'formato no indicado' : `${num(v, Number.isInteger(v) ? 0 : 1)} kg`;
 }
 
 export function fecha(iso) {
@@ -128,8 +132,8 @@ export function tarjeta(p) {
     : `desde <strong>${eur(p.precio.total)}</strong> en ${esc(p.precio.tienda)}${masTiendas}`;
   return `<article class="tp" data-id="${esc(p.id)}">
   <div class="tp-cab">${notaCirculo(p.indice)}
-    <div><a class="tp-nombre" href="/pienso/${esc(p.id)}"><strong>${esc(p.marca)}</strong> ${esc(p.producto)}</a>
-    <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${num(p.formato_kg, Number.isInteger(p.formato_kg) ? 0 : 1)} kg</span></div></div>
+    <div><a class="tp-nombre" href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>
+    <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${kg(p.formato_kg)}</span></div></div>
   </div>
   ${barra(p.pct)}
   <dl class="tp-datos">
@@ -138,7 +142,7 @@ export function tarjeta(p) {
     <div><dt>kcal / 100 g</dt><dd>${num(p.kcal100, 0)}</dd></div>
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
-  <div class="tp-acciones"><a class="boton" href="/pienso/${esc(p.id)}#precios">Ver precios</a>
+  <div class="tp-acciones"><a class="boton" href="/pienso/${esc(p.slug)}#precios">Ver precios</a>
     <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> Comparar</label></div>
 </article>`;
 }
@@ -164,7 +168,7 @@ export function comparacion(lista) {
   };
   const sep = t => `<tr class="sep"><th colspan="${lista.length + 1}">${t}</th></tr>`;
   const nd = (v, suf = ' %') => (v == null ? 'No declarado' : `${num(v, Number.isInteger(v) ? 0 : 1)}${suf}`);
-  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="/pienso/${esc(p.id)}"><strong>${esc(p.marca)}</strong><br>${esc(p.producto)}</a></th>`).join('')}</tr>`;
+  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong><br>${esc(p.productoCorto)}</a></th>`).join('')}</tr>`;
   let resumen = '';
   if (mismaFinalidad && lista.every(p => p.eur1000 != null)) {
     const orden = [...lista].sort((a, b) => a.eur1000 - b.eur1000);
@@ -180,7 +184,7 @@ export function comparacion(lista) {
     ${fila(`Coste al mes (${PERRO_TIPO.texto})`, mes, v => (v == null ? '—' : eur(v)), 'menor')}
     ${fila('€ por kg', p => p.eurKg, v => (v == null ? '—' : eur(v)), 'menor')}
     ${fila('Mejor precio', p => p.precio.total, (v, p) => (v == null ? '—' : `${eur(p.precio.total)} · ${esc(p.precio.tienda)}`))}
-    ${fila('Formato', p => p.formato_kg, v => `${num(v, Number.isInteger(v) ? 0 : 1)} kg`)}
+    ${fila('Formato', p => p.formato_kg, v => kg(v))}
     ${sep('Energía')}
     ${fila('Reparto de la energía', p => p.pct, v => barra(v))}
     ${fila('Perfil de trabajo', p => p.perfil, v => etiquetaPerfil(v))}

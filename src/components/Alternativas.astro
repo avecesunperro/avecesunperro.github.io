@@ -17,7 +17,7 @@ const conPrecio = mismaFinalidad.filter(p => p.id !== ref.id && p.eurKg != null)
 const baratos = conPrecio.filter(x => x.coste < costeRef);
 const primero = baratos[0];
 const primeroParecido = baratos.find(x => idsParecidos.has(x.p.id));
-const nombre = `${ref.marca} ${ref.producto}`;
+const nombre = ref.nombre;
 ---
 <Base titulo={`Alternativas a ${nombre}: la misma energía por menos dinero | A veces un perro`}
       descripcion={`Un saco de ${nombre} cuesta ${eur(costeRef)}. Comparamos cuánto cuesta la misma energía con otros piensos ${ref.tipo}s y cuáles tienen un reparto de grasa y proteína parecido.`}>
@@ -29,13 +29,13 @@ const nombre = `${ref.marca} ${ref.producto}`;
       <div class="tarjeta">
         <div class="pequeno">La misma energía al menor coste de la tabla</div>
         <div style="font-size:1.5rem;font-weight:700">{eur(primero.coste)}</div>
-        <div class="pequeno">{num(primero.kg)} kg de <a href={`/pienso/${primero.p.id}`}>{primero.p.marca} {primero.p.producto}</a>: {eur(costeRef - primero.coste)} menos por cada saco de {nombre}.</div>
+        <div class="pequeno">{num(primero.kg)} kg de <a href={`/pienso/${primero.p.slug}`}>{primero.p.nombre}</a>: {eur(costeRef - primero.coste)} menos por cada saco de {nombre}.</div>
       </div>
       {primeroParecido && (
         <div class="tarjeta">
           <div class="pequeno">Mismo reparto de grasa y proteína (±4 puntos), a menor precio</div>
           <div style="font-size:1.5rem;font-weight:700">{eur(primeroParecido.coste)}</div>
-          <div class="pequeno">{num(primeroParecido.kg)} kg de <a href={`/pienso/${primeroParecido.p.id}`}>{primeroParecido.p.marca} {primeroParecido.p.producto}</a>: {eur(costeRef - primeroParecido.coste)} menos por saco.</div>
+          <div class="pequeno">{num(primeroParecido.kg)} kg de <a href={`/pienso/${primeroParecido.p.slug}`}>{primeroParecido.p.nombre}</a>: {eur(costeRef - primeroParecido.coste)} menos por saco.</div>
         </div>
       )}
     </div>
@@ -52,5 +52,5 @@ const nombre = `${ref.marca} ${ref.producto}`;
   <div class="tabla-envoltura"><Fragment set:html={tablaComparador(mismaFinalidad, { ref })} /></div>
 
   <p class="pequeno">«Kilos para la misma energía» = kcal del saco de {nombre} ÷ (kcal por 100 g del otro pienso × 10). Coste con el precio de un saco; envío incluido solo cuando lo conocemos. Las kcal son calculadas con el protocolo de la web, no las que declara cada marca. Comparamos datos de etiqueta y precio; no valoramos la calidad de fabricación ni cómo le sienta cada pienso a cada perro.</p>
-  <p><a class="boton" href={`/comparador-piensos?ref=${ref.id}`}>Abrir en el comparador</a> <a class="boton secundario" href={`/pienso/${ref.id}`}>Ficha de {nombre}</a></p>
+  <p><a class="boton" href={`/comparador-piensos?ref=${ref.id}`}>Abrir en el comparador</a> <a class="boton secundario" href={`/pienso/${ref.slug}`}>Ficha de {nombre}</a></p>
 </Base>

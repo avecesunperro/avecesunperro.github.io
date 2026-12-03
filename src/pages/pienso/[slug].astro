@@ -7,12 +7,14 @@ import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo } f
 import { enlaceAfiliado, PERFILES } from '../../config.js';
 
 export function getStaticPaths() {
-  return piensos().map(p => ({ params: { id: p.id } }));
+  return piensos().map(p => ({ params: { slug: p.slug } }));
 }
 
 const todos = piensos();
-const p = todos.find(x => x.id === Astro.params.id);
-const parecidos = similares(p, todos);
+const p = todos.find(x => x.slug === Astro.params.slug);
+const parecidosTodos = similares(p, todos);
+const parecidos = parecidosTodos.slice(0, 12);
+const formato = p.formato_kg ? `${num(p.formato_kg, Number.isInteger(p.formato_kg) ? 0 : 1)} kg` : 'formato no indicado';
 const vs = pares(todos).filter(x => x.a.id === p.id || x.b.id === p.id).map(x => ({ slug: x.slug, otro: x.a.id === p.id ? x.b : x.a }));
 const nd = (v, sufijo = ' %') => (v == null || v === '' ? 'No declarado' : `${num(Number(v), Number.isInteger(Number(v)) ? 0 : 1)}${sufijo}`);
 const txt = v => (v ? v : 'No declarado');
@@ -44,10 +46,10 @@ const pasos = [
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
-  name: `${p.marca} ${p.producto}`,
+  name: p.nombre,
   brand: { '@type': 'Brand', name: p.marca },
   category: 'Pienso para perros',
-  description: `Pienso ${p.tipo} de ${p.formato_kg} kg: ${num(p.kcal100, 0)} kcal por 100 g calculadas; proteína ${num(p.pct.proteina)} %, grasa ${num(p.pct.grasa)} % e hidratos ${num(p.pct.cho)} % de la energía.`,
+  description: `Pienso ${p.tipo}${p.formato_kg ? ` de ${p.formato_kg} kg` : ''}: ${num(p.kcal100, 0)} kcal por 100 g calculadas; proteína ${num(p.pct.proteina)} %, grasa ${num(p.pct.grasa)} % e hidratos ${num(p.pct.cho)} % de la energía.`,
   additionalProperty: [
     { '@type': 'PropertyValue', name: 'Proteína bruta', value: p.proteina, unitText: '%' },
     { '@type': 'PropertyValue', name: 'Grasa bruta', value: p.grasa, unitText: '%' },
@@ -58,15 +60,15 @@ const jsonld = {
   }),
 };
 ---
-<Base titulo={`${p.marca} ${p.producto}: composición, kcal y precio real | A veces un perro`}
-      descripcion={`${p.marca} ${p.producto}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
+<Base titulo={`${p.nombre}: composición, kcal y precio real | A veces un perro`}
+      descripcion={`${p.nombre}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
       jsonld={jsonld}>
   <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
   <div style="display:flex;gap:1rem;align-items:center;margin-top:1rem">
     <Fragment set:html={notaCirculo(p.indice, true)} />
     <div>
-      <h1 style="margin:0">{p.marca} {p.producto}</h1>
-      <p style="margin:.3rem 0 0"><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {p.formato_kg} kg · <span class="pequeno">índice precio-energía {p.indice == null ? 'sin precio' : `${num(p.indice)} / 10`}</span></p>
+      <h1 style="margin:0">{p.nombre}</h1>
+      <p style="margin:.3rem 0 0"><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {formato} · <span class="pequeno">índice precio-energía {p.indice == null ? 'sin precio' : `${num(p.indice)} / 10`}</span></p>
     </div>
   </div>
 
@@ -120,7 +122,7 @@ const jsonld = {
   {vs.length > 0 && (
     <>
       <h2>Comparar con…</h2>
-      <ul class="rejilla" style="list-style:none;padding:0">{vs.map(x => <li><a href={`/comparar/${x.slug}`}>{p.marca} {p.producto} <strong>vs</strong> {x.otro.nombre}</a></li>)}</ul>
+      <ul class="rejilla" style="list-style:none;padding:0">{vs.map(x => <li><a href={`/comparar/${x.slug}`}>{p.nombre} <strong>vs</strong> {x.otro.nombre}</a></li>)}</ul>
     </>
   )}
 
@@ -153,6 +155,7 @@ const jsonld = {
     ? <p>No hay otros piensos en la base de datos con un perfil tan cercano.</p>
     : <>
         <Fragment set:html={LEYENDA} />
-        <div class="tabla-envoltura"><Fragment set:html={tablaComparador([p, ...parecidos], { ref: p })} /></div>
+        <div class="tabla-envoltura"><Fragment set:html={tablaComparador([p, ...parecidos], { ref: p.kcalSaco ? p : null })} /></div>
+        {parecidosTodos.length > parecidos.length && <p><a href={`/comparador-piensos?vista=tabla&tipo=${p.tipo}&perfil=${p.perfil}`}>Ver los {parecidosTodos.length} piensos con perfil parecido →</a></p>}
       </>}
 </Base>

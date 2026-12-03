@@ -25,9 +25,28 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 23 piensos con su id único', () => {
-    expect(filas).toHaveLength(23);
-    expect(new Set(filas.map(f => f.id)).size).toBe(23);
+  it('lee los 571 piensos con su id único', () => {
+    expect(filas).toHaveLength(571);
+    expect(new Set(filas.map(f => f.id)).size).toBe(571);
+  });
+  it('cada pienso tiene una URL legible y única', () => {
+    const lista = piensos();
+    expect(new Set(lista.map(p => p.slug)).size).toBe(lista.length);
+    for (const p of lista) expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect(pienso('royal-canin-trail-4300').slug).toBe('royal-canin-sporting-life-trail-4300');
+  });
+  it('quita entidades HTML y la marca repetida del nombre', () => {
+    const l = piensos().find(p => p.id === 'kw-unc20048');
+    expect(l.nombre).toBe('L-Único Senior Light');
+    const n = piensos().find(p => p.id === 'kw-dienat649');
+    expect(n.nombre).toBe('Natura Diet Prebiotic Complex Pienso Natural Cordero para perros');
+  });
+  it('los piensos sin formato de saco no rompen los cálculos', () => {
+    const p = pienso('lobo-azul-mini');
+    expect(p.formato_kg).toBeNull();
+    expect(p.kcalSaco).toBeNull();
+    expect(p.eur1000).toBeNull();
+    expect(kgParaIgualar(p, pienso('inmotion-power'))).toBeNull();
   });
   it('los porcentajes de energía suman 100 y los nutrientes no pasan de 100', () => {
     for (const p of piensos()) {
@@ -37,7 +56,7 @@ describe('datos', () => {
   });
   it('precio vacío = no encontrado, y va al final del orden', () => {
     const lista = piensos();
-    expect(pienso('josera-high-energy').eur1000).toBeNull();
+    expect(piensos().filter(p => p.eur1000 == null).length).toBe(46);
     expect(lista.at(-1).eur1000).toBeNull();
     expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
   });

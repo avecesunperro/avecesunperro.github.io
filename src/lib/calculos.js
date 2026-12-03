@@ -35,8 +35,27 @@ export function leerCSV(texto) {
 }
 
 /** Convierte los campos numéricos; un campo vacío queda como null ("no declarado"). */
+const ENTIDADES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ',
+  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú',
+  ntilde: 'ñ', Ntilde: 'Ñ', uuml: 'ü', Uuml: 'Ü', agrave: 'à', egrave: 'è', ograve: 'ò', Agrave: 'À', ccedil: 'ç', Ccedil: 'Ç',
+  ordm: 'º', ordf: 'ª', reg: '®', trade: '™', deg: '°' };
+/** Quita entidades HTML que a veces vienen en los nombres copiados de tiendas ("L-&Uacute;nico" → "L-Único"). */
+export function decodificar(t) {
+  return String(t ?? '').replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === '#') return String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    return ENTIDADES[e] ?? m;
+  });
+}
+
+/** Convierte a texto apto para una URL: "Royal Canin Trail 4300" → "royal-canin-trail-4300". */
+export function slugificar(t) {
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/&/g, ' y ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '');
+}
+
 export function normalizar(fila) {
   const p = { ...fila };
+  for (const k of ['marca', 'producto', 'tienda', 'omega3', 'condroprotectores', 'primeros_ingredientes']) if (k in p) p[k] = decodificar(p[k]).trim();
   for (const k of NUMERICOS) {
     if (k in p) p[k] = p[k] === '' || p[k] == null ? null : Number(String(p[k]).replace(',', '.'));
   }
@@ -84,6 +103,12 @@ export function preciosTiendas(p, sacos = 1, ofertas = {}, extras = []) {
   return lista.sort((a, b) => a.eurKg - b.eurKg);
 }
 
+export function quitarMarca(marca, producto) {
+  const m = (marca || '').trim(), pr = (producto || '').trim();
+  if (m && pr.toLowerCase().startsWith(m.toLowerCase() + ' ')) return pr.slice(m.length).trim();
+  return pr;
+}
+
 /** Perfil de trabajo a partir del reparto de energía. */
 export function perfilTrabajo(pctGrasa, pctCho) {
   if (pctGrasa >= 42) return 'resistencia';
@@ -114,7 +139,9 @@ export function calcular(fila, { sacos = 1, ofertas = {}, precios = [] } = {}) {
   const emDiferencia = p.em_declarada ? (p.em_declarada - emCalculada) / emCalculada * 100 : null;
   return {
     ...p,
-    nombre: `${p.marca} ${p.producto}`,
+    // Muchas tiendas repiten la marca al principio del producto: se quita para no mostrarla dos veces.
+    productoCorto: quitarMarca(p.marca, p.producto),
+    nombre: `${p.marca} ${quitarMarca(p.marca, p.producto)}`,
     humedadUsada: humedad,
     humedadAsumida,
     cho,
@@ -146,7 +173,24 @@ export function anadirIndice(lista) {
 
 /** Kilos de un pienso necesarios para dar la misma energía que un saco de referencia. */
 export function kgParaIgualar(ref, p) {
-  return ref.kcalSaco / (p.kcal100 * 10);
+  return ref.kcalSaco ? ref.kcalSaco / (p.kcal100 * 10) : null;
+}
+
+/** Asigna a cada pienso una URL legible y única a partir de su nombre (mismo resultado en la web y en el navegador). */
+export function asignarSlugs(lista) {
+  const usados = new Map();
+  for (const p of [...lista].sort((a, b) => a.id.localeCompare(b.id))) {
+    let s = slugificar(p.nombre) || p.id;
+    if (usados.has(s)) s = `${s}-${slugificar(p.id)}`;
+    usados.set(s, p.id);
+    p.slug = s;
+  }
+  return lista;
+}
+
+/** Distancia entre dos piensos en puntos de % de energía (grasa y proteína). */
+export function distancia(a, b) {
+  return Math.abs(a.pct.grasa - b.pct.grasa) + Math.abs(a.pct.proteina - b.pct.proteina);
 }
 
 /** Piensos con perfil parecido: misma finalidad y ≤ 4 puntos de diferencia en % kcal de grasa y proteína. */

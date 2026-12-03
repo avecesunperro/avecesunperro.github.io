@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { filas, ofertas, piensos } from '../lib/datos.js';
+import { piensos } from '../lib/datos.js';
 
 const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-const datos = JSON.stringify({ filas, ofertas });
 ---
 <Base titulo="Calculadora de ración para perros: cuánto pienso darle | A veces un perro"
       descripcion="Calcula cuántos gramos de pienso necesita tu perro al día según su peso, condición corporal, castración y actividad, y cuánto te cuesta al mes con cada pienso.">
@@ -60,13 +59,12 @@ const datos = JSON.stringify({ filas, ofertas });
 
   <p class="nota" style="margin-top:1.5rem">Es un punto de partida. Pesa a tu perro cada 2–3 semanas, vigila su condición corporal y sus heces, y ajusta la ración. No sirve para cachorros, hembras gestantes o lactantes ni perros con problemas de salud: consulta a tu veterinario.</p>
 
-  <script type="application/json" id="datos-piensos" set:html={datos}></script>
   <script>
-    import { calcular, racion, gramosDia, coste, mezcla, ACTIVIDAD, factorPorDefecto, num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
+    import { filas, preparar } from '../lib/datos.js';
+    import { racion, gramosDia, coste, mezcla, ACTIVIDAD, factorPorDefecto, num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
     import { barra, LEYENDA, esc } from '../lib/html.js';
 
-    const { filas, ofertas } = JSON.parse(document.getElementById('datos-piensos').textContent);
-    const todos = filas.map(f => calcular(f, { ofertas }));
+    const todos = preparar(filas);
     const porId = Object.fromEntries(todos.map(p => [p.id, p]));
     const form = document.getElementById('calc');
     const salida = document.getElementById('resultado');
@@ -137,13 +135,17 @@ const datos = JSON.stringify({ filas, ofertas });
           </tbody></table></div>`;
       }
 
-      const alternativas = todos.filter(o => o.tipo === p.tipo && o.eur1000 != null).sort(ordenarPorEur1000);
-      html += `<h3>El mismo perro con otros piensos ${esc(p.tipo === 'deportivo' ? 'deportivos' : 'de mantenimiento')}</h3>
+      const mismoTipo = todos.filter(o => o.tipo === p.tipo && o.eur1000 != null).sort(ordenarPorEur1000);
+      const alternativas = mismoTipo.slice(0, 15);
+      if (p.eur1000 != null && !alternativas.includes(p)) alternativas.push(p);
+      const TIPOS = { deportivo: 'deportivos', mantenimiento: 'de mantenimiento', cachorro: 'de cachorro' };
+      if (p.tipo === 'cachorro') html = `<p class="nota">Has elegido un pienso de cachorro. Esta calculadora usa fórmulas de perro adulto: para un cachorro, sigue la tabla del fabricante y consulta a tu veterinario.</p>` + html;
+      html += `<h3>El mismo perro con los ${alternativas.length} piensos ${esc(TIPOS[p.tipo] || '')} más baratos por energía (de ${mismoTipo.length})</h3>
         <div class="tabla-envoltura"><table>
           <thead><tr><th>Pienso</th><th class="n">g al día</th><th class="n">€ / 1000 kcal</th><th class="n">€ al mes</th><th class="n">€ al año</th></tr></thead>
           <tbody>${alternativas.map(o => {
             const co = coste(r.mer, o);
-            return `<tr${o.id === p.id ? ' class="destacado"' : ''}><td><a href="/pienso/${o.id}">${esc(o.nombre)}</a></td><td class="n">${num(gramosDia(r.mer, o.kcal100), 0)}</td><td class="n">${eur(o.eur1000)}</td><td class="n">${eur(co.mes)}</td><td class="n">${eur(co.anio, 0)}</td></tr>`;
+            return `<tr${o.id === p.id ? ' class="destacado"' : ''}><td><a href="/pienso/${o.slug}">${esc(o.nombre)}</a></td><td class="n">${num(gramosDia(r.mer, o.kcal100), 0)}</td><td class="n">${eur(o.eur1000)}</td><td class="n">${eur(co.mes)}</td><td class="n">${eur(co.anio, 0)}</td></tr>`;
           }).join('')}</tbody>
         </table></div>
         <p class="pequeno">Precio de un saco, con envío incluido cuando lo conocemos. Mismo tipo de pienso que el elegido.</p>`;

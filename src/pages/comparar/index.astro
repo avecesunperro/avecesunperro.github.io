@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { filas, ofertas, precios, piensos } from '../../lib/datos.js';
+import { piensos } from '../../lib/datos.js';
 import { pares } from '../../lib/pares.js';
 import { PERRO_TIPO } from '../../lib/html.js';
 
 const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const populares = pares(piensos()).slice(0, 24);
-const datos = JSON.stringify({ filas, ofertas, precios });
+const grupos = [['deportivo', 'Deportivos'], ['mantenimiento', 'Mantenimiento'], ['cachorro', 'Cachorro']];
 ---
 <Base titulo="Comparar piensos lado a lado | A veces un perro"
       descripcion="Compara hasta 3 piensos para perros lado a lado: coste por energía, reparto de proteína, grasa e hidratos y datos de la etiqueta.">
@@ -17,8 +17,7 @@ const datos = JSON.stringify({ filas, ofertas, precios });
       <label>Pienso {n}
         <select name={`p${n}`}>
           <option value="">— elige —</option>
-          <optgroup label="Deportivos">{lista.filter(p => p.tipo === 'deportivo').map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>
-          <optgroup label="Mantenimiento">{lista.filter(p => p.tipo === 'mantenimiento').map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>
+          {grupos.map(([t, et]) => <optgroup label={et}>{lista.filter(p => p.tipo === t).map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>)}
         </select>
       </label>
     ))}
@@ -31,12 +30,10 @@ const datos = JSON.stringify({ filas, ofertas, precios });
     {populares.map(x => <li><a href={`/comparar/${x.slug}`}>{x.a.nombre} <strong>vs</strong> {x.b.nombre}</a></li>)}
   </ul>
 
-  <script type="application/json" id="datos-piensos" set:html={datos}></script>
   <script>
-    import { calcular, anadirIndice } from '../../lib/calculos.js';
+    import { filas, preparar } from '../../lib/datos.js';
     import { comparacion, LEYENDA } from '../../lib/html.js';
-    const { filas, ofertas, precios } = JSON.parse(document.getElementById('datos-piensos')!.textContent!);
-    const todos = anadirIndice(filas.map((f: any) => calcular(f, { ofertas, precios })));
+    const todos = preparar(filas);
     const form = document.getElementById('elegir') as HTMLFormElement;
     const salida = document.getElementById('comparacion')!;
     const el = form.elements as any;

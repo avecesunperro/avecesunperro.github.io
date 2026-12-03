@@ -22,7 +22,7 @@ const porPerfil = d.perfiles.map(perfil => ({ perfil, lista: deportivos.filter(p
       <p>{PERFILES[perfil].texto}</p>
       {lista.length
         ? <>
-            <p>{lista.length} piensos deportivos con este perfil. {lista[0].eur1000 != null && <>El de menor coste por energía: <a href={`/pienso/${lista[0].id}`}>{lista[0].marca} {lista[0].producto}</a>, {eur(lista[0].eur1000)} por cada 1000 kcal.</>}</p>
+            <p>{lista.length} piensos deportivos con este perfil. {lista[0].eur1000 != null && <>El de menor coste por energía: <a href={`/pienso/${lista[0].slug}`}>{lista[0].nombre}</a>, {eur(lista[0].eur1000)} por cada 1000 kcal.</>}</p>
             <Fragment set:html={LEYENDA} />
             <div class="tabla-envoltura"><Fragment set:html={tablaComparador(lista)} /></div>
           </>
