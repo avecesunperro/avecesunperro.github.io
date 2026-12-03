@@ -4,6 +4,8 @@
 
 **Nombres:** la marca es **A veces un perro** (libros, redes, futura web de la marca). Esta web se llama **A veces un perro piensa en su pienso**.
 
+**Comprados el 3 de diciembre de 2026 en DonDominio:** `piensaensupienso.es` (esta web) y `avecesunperro.es` (la marca).
+
 **Qué comprar (comprobar si están libres al comprarlo):**
 
 1. `piensaensupienso.es` para esta web (recomendado: corto, se recuerda y es el juego de palabras del nombre).
@@ -20,7 +22,7 @@ Evita `avecesunperropiensaensupienso.es`: es demasiado largo para decirlo o escr
 1. Repositorio público + GitHub Pages activado (Settings → Pages → Source: GitHub Actions). Así es gratis.
 2. Compras el dominio y me dices cuál es.
 3. Yo cambio la web para que use ese dominio (dirección canónica, mapa del sitio y archivo `CNAME`).
-4. En el panel del registrador pones los registros DNS que indica GitHub: cuatro registros `A` para `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) y un `CNAME` para `www` → `javierlucasgutierrez.github.io`.
+4. En el panel del registrador pones los registros DNS que indica GitHub: cuatro registros `A` para `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) y un `CNAME` para `www` → `avecesunperro.github.io`.
 5. En Settings → Pages escribes el dominio y marcas «Enforce HTTPS». Tarda entre unos minutos y 24 h.
 
 ## 2. A quién queremos atraer y con qué búsquedas
