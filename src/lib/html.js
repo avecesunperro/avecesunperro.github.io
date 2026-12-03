@@ -1,5 +1,6 @@
 // Trozos de HTML que se usan igual al construir la web y en el navegador.
 import { REFERENCIA_KCAL, num, eur, kgParaIgualar } from './calculos.js';
+import { sacoSVG } from './saco.js';
 
 // En el navegador, prefijo de la subcarpeta (GitHub Pages); al construir la web va vacío y lo pone scripts/aplicar-base.mjs.
 export const B = typeof document !== 'undefined' ? (document.documentElement.dataset.base || '') : '';
@@ -135,7 +136,7 @@ export function foto(p, grande = false) {
     const src = /^https?:/.test(p.imagen.src) ? p.imagen.src : B + p.imagen.src;
     return `<figure class="${clase}"><img src="${esc(src)}" alt="Envase de ${esc(p.nombre)}" loading="lazy" decoding="async" width="160" height="200">${grande && p.imagen.fuente ? `<figcaption>Foto: ${p.imagen.url ? `<a href="${esc(p.imagen.url)}" rel="nofollow noopener" target="_blank">${esc(p.imagen.fuente)}</a>` : esc(p.imagen.fuente)}</figcaption>` : ''}</figure>`;
   }
-  return `<div class="${clase} saco ${esc(p.perfil || '')}" role="img" aria-label="Sin foto de ${esc(p.nombre)}"><span>${esc(p.marca)}</span></div>`;
+  return `<figure class="${clase} saco" role="img" aria-label="Ilustración del saco de ${esc(p.nombre)}">${sacoSVG(p)}${grande ? '<figcaption>Ilustración, no es la foto del envase</figcaption>' : ''}</figure>`;
 }
 
 export function tarjeta(p) {

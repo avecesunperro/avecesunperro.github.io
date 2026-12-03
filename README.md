@@ -65,3 +65,9 @@ Las fichas y tarjetas muestran la foto del envase si está en `data/imagenes.csv
    - `permiso`: cómo se obtuvo (`propia`, `cedida por la marca por correo 2026-12-10`, `Amazon PA-API`…). **Sin permiso la foto no se muestra**: la foto de un envase es de su marca o de quien la hizo.
 
 Las 24 primeras fotos vienen de Open Pet Food Facts (licencia CC BY-SA 3.0, se cita y enlaza en la ficha y en /metodo#fotos). Antes de añadir más de ahí, comprueba a ojo que la foto es exactamente esa variedad (adulto/cachorro, tamaño, sabor).
+
+### Ilustración del saco
+Si un pienso no tiene foto, se dibuja un saco con el color de la marca, su nombre, la variedad y los kilos (`src/lib/saco.js`). Los colores de cada marca se cambian en `COLORES_MARCA`. Es una ilustración propia: no copia el diseño del envase.
+
+### Fotos de Amazon
+Cuando haya cuenta de afiliado, la foto puede ser la URL de la imagen que da Amazon a sus afiliados (columna `archivo` con `https://…`, `permiso` = `Amazon afiliados`). Debe enlazar a Amazon con el código de afiliado y no se descarga ni se guarda en la web.
