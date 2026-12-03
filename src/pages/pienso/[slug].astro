@@ -6,6 +6,8 @@ import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
 import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES } from '../../config.js';
+import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
+import { racion, gramosDia } from '../../lib/calculos.js';
 
 export function getStaticPaths() {
   return piensos().map(p => ({ params: { slug: p.slug } }));
@@ -19,6 +21,11 @@ const formato = p.formato_kg ? `${num(p.formato_kg, Number.isInteger(p.formato_k
 const vs = pares(todos).filter(x => x.a.id === p.id || x.b.id === p.id).map(x => ({ slug: x.slug, otro: x.a.id === p.id ? x.b : x.a }));
 const nd = (v, sufijo = ' %') => (v == null || v === '' ? 'No declarado' : `${num(Number(v), Number.isInteger(Number(v)) ? 0 : 1)}${sufijo}`);
 const txt = v => (v ? v : 'No declarado');
+const reclamos = reclamosDe(p);
+const avisos = avisosEtiqueta(p);
+const PESO_INICIAL = 25;
+const gramosIniciales = gramosDia(racion({ peso: PESO_INICIAL, actividad: 'moderado' }).mer, p.kcal100);
+const datosDosis = JSON.stringify({ kcal100: p.kcal100, epa_pct: p.epa_pct, dha_pct: p.dha_pct, glucosamina_mg_kg: p.glucosamina_mg_kg, condroitina_mg_kg: p.condroitina_mg_kg, condroprotectores: p.condroprotectores, omega3: p.omega3, producto: p.producto, nombre: p.nombre });
 const hostFuente = (() => { try { return new URL(p.url_ficha).hostname.replace(/^www\./, ''); } catch { return p.url_ficha; } })();
 
 const pasos = [
@@ -97,6 +104,38 @@ const jsonld = {
     <p class="nota" style="margin-top:1rem"><strong>Aviso:</strong> la energía que declara la marca ({num(p.em_declarada, 0)} kcal/kg) se aparta un {num(Math.abs(p.emDiferencia), 0)} % de la que calculamos con el protocolo de la web ({num(p.kcal100 * 10, 0)} kcal/kg). Las fórmulas de cada fabricante pueden ser distintas; para comparar entre piensos usamos siempre el mismo cálculo.</p>
   )}
 
+
+  {(reclamos.length > 0 || avisos.length > 0) && (
+    <section id="evidencia">
+      <h2>Lo que dice la bolsa, con la evidencia al lado</h2>
+      {reclamos.map(slug => { const x = RECLAMOS[slug]; return (
+        <div class="tarjeta evidencia-reclamo">
+          <p style="margin:0"><a class={`semaforo ${x.color}`} href={`/evidencia/${x.slug}`}>{x.corto}</a> <strong>{x.semaforo}</strong></p>
+          <p style="margin:.4rem 0 0">{x.frase} <a href={`/evidencia/${x.slug}`}>Qué dicen los estudios →</a></p>
+        </div>
+      ); })}
+      {avisos.map(a => <p class="nota"><strong>Dato de la etiqueta:</strong> {a}</p>)}
+    </section>
+  )}
+
+  {(reclamos.includes('omega-3') || reclamos.includes('condroprotectores')) && (
+    <section id="dosis">
+      <h2>¿Llega a la dosis?</h2>
+      <p>Lo que pone la etiqueta, convertido en lo que recibe tu perro al día con su ración.</p>
+      <div class="tarjeta" id="dosis-calc" data-p={datosDosis}>
+        <div class="filtros" style="margin:0 0 .6rem">
+          <label>Peso del perro (kg) <input type="number" name="peso" min="1" max="90" step="0.5" value={PESO_INICIAL} style="width:6rem" /></label>
+          <label>Actividad
+            <select name="actividad"><option value="mantenimiento">Mantenimiento</option><option value="moderado" selected>Moderada</option><option value="intenso">Intensa</option></select>
+          </label>
+          <label>Gramos al día <input type="number" name="gramos" min="1" step="1" value={Math.round(gramosIniciales)} style="width:6rem" /></label>
+        </div>
+        <div class="resultado"><Fragment set:html={htmlDosis(p, dosis(p, Math.round(gramosIniciales), PESO_INICIAL))} /></div>
+      </div>
+      <p class="pequeno">Orientativo: no sustituye al veterinario. Un pienso no es un tratamiento.</p>
+    </section>
+  )}
+
   <p style="margin-top:1rem">
     <a class="boton" href={`/comparador-piensos?ref=${p.id}`}>Comparar con alternativas</a>
     {' '}<a class="boton secundario" href={`/calculadora-racion-perro?pienso=${p.id}`}>Calcular ración</a>
@@ -140,7 +179,10 @@ const jsonld = {
       <dt>Fósforo</dt><dd>{nd(p.fosforo)}</dd>
       <dt>EM declarada</dt><dd>{nd(p.em_declarada, ' kcal/kg')}</dd>
       <dt>Omega-3</dt><dd>{txt(p.omega3)}</dd>
+      <dt>EPA / DHA</dt><dd>{p.epa_pct == null && p.dha_pct == null ? 'No declarado' : `EPA ${nd(p.epa_pct)} · DHA ${nd(p.dha_pct)}`}</dd>
       <dt>Condroprotectores</dt><dd>{txt(p.condroprotectores)}</dd>
+      <dt>Glucosamina / condroitina</dt><dd>{p.glucosamina_mg_kg == null && p.condroitina_mg_kg == null ? 'Sin cantidad en mg/kg' : `${nd(p.glucosamina_mg_kg, ' mg/kg')} · ${nd(p.condroitina_mg_kg, ' mg/kg')}`}</dd>
+      <dt>Nº de registro del establecimiento</dt><dd>{p.registro_establecimiento ? <a href="/mismo-establecimiento">{p.registro_establecimiento}</a> : 'Pendiente de anotar de la etiqueta'}</dd>
       <dt>Primeros ingredientes</dt><dd>{p.primeros_ingredientes || 'Pendiente de añadir (ver la ficha oficial)'}</dd>
       <dt>Fuente de los datos</dt><dd><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{hostFuente}</a>, comprobada el {fecha(p.fecha_precio)}</dd>
       <dt>Precio</dt><dd>{p.precio_eur == null ? 'Precio no encontrado' : `${eur(p.precio_eur)} por ${num(p.formato_kg, Number.isInteger(p.formato_kg) ? 0 : 1)} kg${p.tienda ? ` en ${p.tienda}` : ''}, ${fecha(p.fecha_precio)}`}</dd>
@@ -160,4 +202,25 @@ const jsonld = {
         <div class="tabla-envoltura"><Fragment set:html={tablaComparador([p, ...parecidos], { ref: p.kcalSaco ? p : null })} /></div>
         {parecidosTodos.length > parecidos.length && <p><a href={`/comparador-piensos?vista=tabla&tipo=${p.tipo}&perfil=${p.perfil}`}>Ver los {parecidosTodos.length} piensos con perfil parecido →</a></p>}
       </>}
+  <script>
+    import { racion, gramosDia } from '../../lib/calculos.js';
+    import { dosis, htmlDosis } from '../../lib/evidencia.js';
+    import { B } from '../../lib/html.js';
+    const caja = document.getElementById('dosis-calc');
+    if (caja) {
+      const p = JSON.parse(caja.dataset.p);
+      const campo = n => caja.querySelector(`[name="${n}"]`);
+      const pintar = () => {
+        caja.querySelector('.resultado').innerHTML = htmlDosis(p, dosis(p, Number(campo('gramos').value), Number(campo('peso').value)), B);
+      };
+      const recalcular = () => {
+        const peso = Number(campo('peso').value);
+        if (peso > 0) campo('gramos').value = Math.round(gramosDia(racion({ peso, actividad: campo('actividad').value }).mer, p.kcal100));
+        pintar();
+      };
+      campo('peso').addEventListener('input', recalcular);
+      campo('actividad').addEventListener('change', recalcular);
+      campo('gramos').addEventListener('input', pintar);
+    }
+  </script>
 </Base>

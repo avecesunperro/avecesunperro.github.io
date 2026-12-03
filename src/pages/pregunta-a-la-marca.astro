@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config.js';
+import { PREGUNTAS_WSAVA, FUENTE_WSAVA } from '../lib/wsava.js';
+import datos from '../../data/respuestas-marcas.json';
+import { fecha } from '../lib/html.js';
+const marcas = [...datos.marcas].sort((a, b) => a.marca.localeCompare(b.marca, 'es'));
+const asunto = encodeURIComponent('Respuestas a las preguntas WSAVA');
+---
+<Base titulo="Pregunta a la marca: quién está detrás de cada pienso | A veces un perro"
+      descripcion="Las preguntas que la WSAVA recomienda hacer a cada fabricante de pienso (nutricionista, controles de calidad, ensayos), y las respuestas de las marcas, publicadas tal cual y con fecha.">
+  <h1>Pregunta a la marca</h1>
+  <p class="entradilla">La asociación mundial de veterinarios de pequeños animales (WSAVA) recomienda hacer estas preguntas a cada fabricante antes de elegir un pienso. Se las hacemos a las marcas y publicamos sus respuestas tal cual, con la fecha. Una marca que no contesta también es un dato.</p>
+
+  <h2>Las preguntas</h2>
+  <ol>{PREGUNTAS_WSAVA.map(q => <li>{q}</li>)}</ol>
+  <p class="pequeno">Basadas en la <a href={FUENTE_WSAVA} rel="nofollow noopener" target="_blank">guía de la WSAVA para elegir pienso</a>, adaptadas a la normativa europea.</p>
+
+  <h2>Respuestas</h2>
+  {marcas.length === 0
+    ? <p class="nota">Aún no hemos enviado las preguntas. Cuando lo hagamos, cada marca aparecerá aquí con la fecha de envío y su respuesta, o «sin respuesta a fecha de…».</p>
+    : marcas.map(m => (
+        <section class="tarjeta respuesta-marca" style="margin-bottom:1rem">
+          <h3 style="margin-top:0">{m.marca}</h3>
+          <p class="pequeno">Preguntas enviadas el {fecha(m.enviada)}.{m.recibida && ` Respuesta recibida el ${fecha(m.recibida)}.`}</p>
+          {m.respuestas?.length
+            ? <dl>{PREGUNTAS_WSAVA.map((q, i) => <><dt>{q}</dt><dd>{m.respuestas[i] || 'No contesta a esta pregunta.'}</dd></>)}</dl>
+            : <p><strong>Sin respuesta a fecha de {fecha(datos.revisado || m.enviada)}.</strong></p>}
+        </section>
+      ))}
+
+  <h2>¿Eres de una marca?</h2>
+  <p>Puedes adelantarte: mándanos tus respuestas a <a href={`mailto:${SITIO.email}?subject=${asunto}`}>{SITIO.email}</a> con el nombre de la marca y el cargo de quien responde. Las publicamos completas, sin recortes ni comentarios.</p>
+</Base>

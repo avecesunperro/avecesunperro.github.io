@@ -7,7 +7,8 @@ export const REFERENCIA_KCAL = { proteina: 24, grasa: 36, cho: 40 }; // % kcal d
 export const FACTOR = { proteina: 3.5, grasa: 8.5, cho: 3.5 };
 
 const NUMERICOS = ['formato_kg', 'envio', 'precio_eur', 'precio_pack_eur', 'pack_sacos', 'envio_eur',
-  'proteina', 'grasa', 'humedad', 'cenizas', 'fibra', 'calcio', 'fosforo', 'em_declarada'];
+  'proteina', 'grasa', 'humedad', 'cenizas', 'fibra', 'calcio', 'fosforo', 'em_declarada',
+  'epa_pct', 'dha_pct', 'glucosamina_mg_kg', 'condroitina_mg_kg'];
 
 /** Lee un CSV con comillas dobles (RFC 4180) y devuelve una lista de objetos. */
 export function leerCSV(texto) {

@@ -65,6 +65,7 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     import { filas, preparar } from '../lib/datos.js';
     import { racion, gramosDia, coste, mezcla, ACTIVIDAD, factorPorDefecto, num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
     import { barra, LEYENDA, esc, B } from '../lib/html.js';
+    import { dosis, htmlDosis, reclamosDe } from '../lib/evidencia.js';
 
     const todos = preparar(filas);
     const porId = Object.fromEntries(todos.map(p => [p.id, p]));
@@ -119,6 +120,12 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
           `Gramos = MER ÷ (kcal por 100 g ÷ 100) = ${num(r.mer, 0)} ÷ ${num(p.kcal100 / 100, 3)} = ${num(g, 0)} g al día`,
           c ? `Coste = ${num(r.mer, 0)} kcal ÷ 1000 × ${eur(p.eur1000)} = ${eur(c.dia)} al día` : 'Coste: precio no encontrado',
         ].join('\n')}</div>`;
+
+      const rec = reclamosDe(p);
+      if (rec.includes('omega-3') || rec.includes('condroprotectores')) {
+        html += `<h3>¿Llega a la dosis?</h3>${htmlDosis(p, dosis(p, g, peso), B)}
+          <p class="pequeno">Con ${esc(p.nombre)} solo${p2 ? ' (sin contar la mezcla)' : ''}. Orientativo: un pienso no es un tratamiento.</p>`;
+      }
 
       if (p2) {
         const pct = Number(el.pctA.value);

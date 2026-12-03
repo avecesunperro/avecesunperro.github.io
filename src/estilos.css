@@ -244,3 +244,14 @@ img.heroe-ilustracion { background: #fff; border-radius: 18px; padding: .6rem; m
 .il-barf { object-position: 50% 40%; }
 .pie-marca img { background: #fbfaf7; border-radius: 50%; padding: 4px; }
 .logo img { display: block; }
+
+/* Semáforo de la evidencia */
+.semaforo { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; }
+.semaforo::before { content: ''; display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .35em; vertical-align: .05em; background: currentColor; }
+.semaforo.verde { background: #e3f1e7; color: #1d6b3a; border-color: #b9dcc4; }
+.semaforo.ambar { background: #fbf0d9; color: #8a5a00; border-color: #efd39a; }
+.semaforo.rojo { background: #f8e1de; color: #a3271b; border-color: #ebb8b1; }
+.evidencia-reclamo { margin-bottom: .6rem; }
+.leyenda-semaforo p { margin: .3rem 0; }
+.respuesta-marca dt { font-weight: 600; margin-top: .6rem; }
+.respuesta-marca dd { margin: .2rem 0 0; }

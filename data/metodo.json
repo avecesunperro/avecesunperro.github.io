@@ -1,0 +1,9 @@
+{
+  "version": "1.2",
+  "fecha": "2026-12-03",
+  "historial": [
+    { "version": "1.0", "fecha": "2026-12-02", "cambio": "Primera versión: hidratos por diferencia, kcal con factores 3,5 / 8,5 / 3,5, € por 1000 kcal, perfiles de trabajo y calculadora de ración." },
+    { "version": "1.1", "fecha": "2026-12-03", "cambio": "BARF: se usa la humedad declarada; si faltan las cenizas, los hidratos cuentan como 0 y las kcal se muestran como mínimo. Se descarta una analítica que suma más de 100 %. Precios sospechosos se apartan «en revisión»." },
+    { "version": "1.2", "fecha": "2026-12-03", "cambio": "Semáforo de la evidencia por reclamo (condroprotectores, omega-3, sin cereales) y cálculo «¿Llega a la dosis?» de EPA, DHA, glucosamina y condroitina en mg por kg de peso del perro. Nuevos datos de la etiqueta: EPA y DHA en %, glucosamina y condroitina en mg/kg (solo cuando la etiqueta da la unidad) y número de registro del establecimiento." }
+  ]
+}

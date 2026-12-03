@@ -5,6 +5,8 @@ import { fecha } from '../lib/html.js';
 import { HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../lib/calculos.js';
 import { PERFILES, SITIO, RELACIONES_COMERCIALES } from '../config.js';
 import cambios from '../../data/cambios.json';
+import metodo from '../../data/metodo.json';
+import { evidencia } from '../lib/evidencia.js';
 
 const todos = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
@@ -12,6 +14,7 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 <Base titulo="Método y fuentes: cómo calculamos el precio real del pienso | A veces un perro"
       descripcion="Fórmulas, fuentes y fecha de cada dato del comparador de piensos, y aviso de afiliación.">
   <h1>Método y fuentes</h1>
+  <p class="pequeno"><strong>Versión {metodo.version}</strong> del método, del {fecha(metodo.fecha)}. <a href="#versiones">Ver versiones anteriores</a>.</p>
   <p class="entradilla">Todo lo que ves en la web se calcula con estas fórmulas a partir de un único archivo de datos. Nada se escribe a mano. Si algo no cuadra, <a href="/correcciones">pide una corrección</a>.</p>
 
   <h2>De dónde salen los datos</h2>
@@ -63,6 +66,13 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, {SITIO.marca} recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
   <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
 
+  <h2 id="evidencia">Semáforo de la evidencia y «¿Llega a la dosis?»</h2>
+  <p>Cada reclamo de la etiqueta (condroprotectores, omega-3, «sin cereales») lleva un color según lo que dicen los estudios: <strong>verde</strong>, evidencia clínica sólida en perros; <strong>ámbar</strong>, resultados mixtos o solo a dosis altas; <strong>rojo</strong>, sin evidencia o solo marketing. Cada ficha enlaza sus fuentes (<a href="/evidencia">ver todas</a>).</p>
+  <div class="pasos">{`mg al día por kg de perro (EPA o DHA) = gramos de pienso al día × % de la etiqueta ÷ 100 × 1000 ÷ peso del perro
+mg al día por kg de perro (glucosamina o condroitina) = gramos al día ÷ 1000 × mg por kg de pienso ÷ peso del perro
+Referencia omega-3 (estudios de artrosis): EPA ${evidencia.reclamos.find(r => r.slug === 'omega-3').dosis.epa.min}–${evidencia.reclamos.find(r => r.slug === 'omega-3').dosis.epa.max} mg/kg y DHA ${evidencia.reclamos.find(r => r.slug === 'omega-3').dosis.dha.min}–${evidencia.reclamos.find(r => r.slug === 'omega-3').dosis.dha.max} mg/kg al día`}</div>
+  <p>Solo usamos cifras que la etiqueta da con su unidad. «Aceite de salmón 2 %» no es una cifra de EPA y DHA, y «glucosamina 600 mg» sin «por kg» tampoco se usa. Para la glucosamina y la condroitina aún no hay una dosis de referencia fijada con fuentes: mostramos lo que recibe el perro, sin compararlo.</p>
+
   <h2>Limitaciones</h2>
   <p>Trabajamos con lo que declara la etiqueta, que tiene márgenes de tolerancia legales. No analizamos piensos en laboratorio ni valoramos digestibilidad, palatabilidad o control de calidad. La información es orientativa y no sustituye la consulta veterinaria.</p>
 
@@ -71,6 +81,9 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
     <thead><tr><th>Pienso</th><th>Fuente</th><th>Tienda del precio</th><th>Comprobado</th></tr></thead>
     <tbody>{todos.map(p => <tr><td><a href={`/pienso/${p.slug}`}>{p.nombre}</a></td><td><a href={p.url_ficha} rel="nofollow noopener" target="_blank">{host(p.url_ficha)}</a></td><td>{p.tienda || 'Precio no encontrado'}</td><td>{fecha(p.fecha_precio)}</td></tr>)}</tbody>
   </table></div>
+
+  <h2 id="versiones">Versiones del método</h2>
+  <ul>{[...metodo.historial].reverse().map(v => <li><strong>Versión {v.version}</strong> ({fecha(v.fecha)}): {v.cambio}</li>)}</ul>
 
   <h2 id="registro">Registro de cambios</h2>
   <ul>{[...cambios].reverse().map(c => <li><strong>{fecha(c.fecha)}</strong>: {c.cambio}</li>)}</ul>

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config.js';
+import alertas from '../../data/alertas.json';
+import { fecha } from '../lib/html.js';
+const asunto = encodeURIComponent('Alta en alertas de retiradas de pienso');
+const cuerpo = encodeURIComponent('Quiero recibir un aviso si se retira alguno de estos piensos (marca y nombre):\n\n');
+---
+<Base titulo="Alertas de retiradas de pienso para perros en España | A veces un perro"
+      descripcion="Avisos de piensos para perros retirados del mercado o con alerta sanitaria en Europa, y alta por correo para saber si afecta al pienso que tienes en casa.">
+  <h1>Alertas de retiradas de pienso</h1>
+  <p class="entradilla">Cuando se retira un pienso o hay una alerta sanitaria sobre él, te lo contamos aquí con la fuente oficial: lote, fechas y qué hacer.</p>
+
+  {alertas.alertas.length === 0
+    ? <p class="nota">Sección en preparación. Aún no hemos publicado ninguna alerta.</p>
+    : <ul>{alertas.alertas.map(a => <li><strong>{fecha(a.fecha)}</strong>: {a.marca} {a.producto} — {a.motivo}{a.lotes && ` (lotes: ${a.lotes})`}. <a href={a.fuente} rel="nofollow noopener" target="_blank">Fuente oficial</a>.</li>)}</ul>}
+
+  <h2>Recibe el aviso por correo</h2>
+  <p>Escríbenos con la marca y el nombre del pienso que das a tu perro y te avisaremos si sale una alerta que le afecte: <a class="boton" href={`mailto:${SITIO.email}?subject=${asunto}&body=${cuerpo}`}>Darme de alta</a></p>
+  <p class="pequeno">Solo usamos tu correo para estos avisos. Puedes darte de baja cuando quieras respondiendo «baja».</p>
+  <p class="pequeno">Si tu perro se encuentra mal después de comer, ve al veterinario y guarda la bolsa con su lote.</p>
+</Base>

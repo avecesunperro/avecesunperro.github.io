@@ -1,0 +1,74 @@
+{
+  "_nota": "Fichas de evidencia por reclamo. Textos pendientes de aprobar por el autor (estado: borrador). Para cambiar un texto, se cambia aquí; la web se regenera sola. Nunca decir que un pienso previene o cura nada.",
+  "version": "1",
+  "fecha": "2026-12-03",
+  "estado": "borrador",
+  "reclamos": [
+    {
+      "slug": "condroprotectores",
+      "nombre": "Glucosamina y condroitina («condroprotectores»)",
+      "corto": "Condroprotectores",
+      "color": "ambar",
+      "semaforo": "Ámbar: evidencia limitada y contradictoria",
+      "titulo": "¿Sirven los condroprotectores del pienso? Glucosamina y condroitina con datos",
+      "descripcion": "Qué dicen los estudios sobre la glucosamina y la condroitina en perros, cuánta lleva cada pienso y cuánta recibe tu perro con su ración.",
+      "frase": "Pueden ayudar algo a algunos perros con artrosis. No está demostrado que eviten el desgaste en un perro sano. Si tu perro cojea, ve al veterinario: el pienso no es un tratamiento.",
+      "estudios": [
+        "Se recomiendan mucho, pero los estudios clínicos en perros con artrosis son pocos, con diseños débiles y resultados contradictorios (Bhathal y colaboradores, 2017).",
+        "En animales de laboratorio, más o menos la mitad de los estudios ve algún efecto en el cartílago, sobre todo cuando se dan antes de la lesión, y con diseños muy distintos entre sí (Fernández-Martín y colaboradores, 2021).",
+        "El perro fabrica su propia glucosamina: no es un nutriente esencial."
+      ],
+      "dosis": null,
+      "dosisNota": "Aún no hemos fijado con fuentes una dosis de referencia por kilo de perro para la glucosamina y la condroitina. Por eso mostramos cuánto recibe tu perro, pero no lo comparamos con ninguna cifra.",
+      "fuentes": [
+        { "texto": "Bhathal A. y col. (2017). Glucosamine and chondroitin use in canines for osteoarthritis: a review. Open Veterinary Journal 7(1): 36–49", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5356289/" },
+        { "texto": "Fernández-Martín S. y col. (2021). Glucosamine and chondroitin sulfate… a systematic review from 2000 to 2021. Animals 11(6): 1608", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8228516/" },
+        { "texto": "Veterinary Times (2017). Glucosamine and chondroitin in managing canine and feline OA", "url": "https://www.vettimes.com/news/vets/small-animal-vets/glucosamine-and-chondroitin-in-managing-canine-and-feline-oa" }
+      ]
+    },
+    {
+      "slug": "omega-3",
+      "nombre": "Omega-3 de pescado (EPA y DHA)",
+      "corto": "Omega-3",
+      "color": "verde",
+      "semaforo": "Verde, si llega a la dosis",
+      "titulo": "Omega-3 en el pienso: ¿llega tu perro a la dosis de los estudios?",
+      "descripcion": "EPA y DHA en el pienso de tu perro: qué dicen los estudios, qué dosis usan y cuánto recibe tu perro con su ración diaria.",
+      "frase": "Ayuda a reducir la inflamación articular si llega a la dosis. «Con aceite de salmón» sin cifra no dice nada: mira si la etiqueta declara EPA y DHA.",
+      "estudios": [
+        "Es el suplemento articular con mejor respaldo: en perros con artrosis, los piensos ricos en aceite de pescado mejoraron el apoyo y la cojera, y con más dosis la mejora fue algo mayor (Fritsch y colaboradores, 2010).",
+        "Una revisión de 2025 sitúa las dosis usadas en los estudios de artrosis en 48–100 mg de EPA y 20–32 mg de DHA por kilo de peso del perro y día (Vendramini y colaboradores, 2025)."
+      ],
+      "dosis": {
+        "epa": { "min": 48, "max": 100 },
+        "dha": { "min": 20, "max": 32 },
+        "unidad": "mg por kg de peso del perro y día",
+        "contexto": "estudios de artrosis"
+      },
+      "fuentes": [
+        { "texto": "Fritsch D. y col. (2010). Dose-titration effects of fish oil in osteoarthritic dogs. J Vet Intern Med 24(5): 1020–1026", "url": "https://pubmed.ncbi.nlm.nih.gov/20707845/" },
+        { "texto": "Vendramini T. H. A. y col. (2025). Exploring the efficacy and optimal dosages of omega-3 supplementation for companion animals. Nutrition Research Reviews 38(2): 859–874", "url": "https://www.cambridge.org/core/journals/nutrition-research-reviews/article/exploring-the-efficacy-and-optimal-dosages-of-omega3-supplementation-for-companion-animals/118271BA20C2863CF770CB7960145015" }
+      ]
+    },
+    {
+      "slug": "sin-cereales",
+      "nombre": "«Sin cereales» (grain free)",
+      "corto": "Sin cereales",
+      "color": "rojo",
+      "semaforo": "Rojo como ventaja; ámbar como posible riesgo",
+      "titulo": "Pienso sin cereales: ¿es mejor? Lo que dicen los datos",
+      "descripcion": "Qué significa «sin cereales», qué investigó la FDA sobre la miocardiopatía dilatada en perros y cuánto cuestan los piensos sin cereales frente al resto.",
+      "frase": "Quitar los cereales no hace un pienso mejor. Hay una relación en estudio con problemas de corazón en piensos con mucha legumbre. Sin alarmas, pero sin pagar de más por ello.",
+      "estudios": [
+        "La FDA de EE. UU. investigó casos de miocardiopatía dilatada en perros. En los casos en que el perro comía un solo pienso, alrededor del 90 % era «sin cereales».",
+        "La FDA señaló sobre todo a los piensos con mucha legumbre (guisante, lenteja) o patata entre los primeros ingredientes. No se ha demostrado la causa, y los piensos con arroz no mostraron relación."
+      ],
+      "dosis": null,
+      "fuentes": [
+        { "texto": "FDA: investigación sobre una posible relación entre ciertas dietas y la miocardiopatía dilatada canina", "url": "https://www.fda.gov/animal-veterinary/news-events/fda-investigation-potential-link-between-certain-diets-and-canine-dilated-cardiomyopathy" },
+        { "texto": "FDA: preguntas y respuestas sobre la investigación", "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/questions-answers-fda-center-veterinary-medicines-investigation-possible-connection-between-diet-and" }
+      ]
+    }
+  ],
+  "proximas": ["mejillón de labio verde", "probióticos", "L-carnitina", "taurina añadida", "«human grade»", "«monoproteína»", "«hipoalergénico»"]
+}

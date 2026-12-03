@@ -171,3 +171,39 @@ describe('BARF', () => {
     expect(barf().every(b => b.valido)).toBe(true);
   });
 });
+
+import { reclamosDe, dosis, avisosEtiqueta, evidencia } from '../src/lib/evidencia.js';
+
+describe('semáforo de la evidencia y «¿Llega a la dosis?»', () => {
+  it('ejemplo del estudio: 20 kg, 300 g/día, 0,3 % de EPA → 45 mg/kg, por debajo de 48–100', () => {
+    const d = dosis({ epa_pct: 0.3, dha_pct: null }, 300, 20);
+    expect(d.epa.mgKg).toBeCloseTo(45);
+    expect(d.epa.estado).toBe('debajo');
+    expect(d.dha).toBeNull();
+  });
+  it('glucosamina en mg/kg de pienso → mg por kg de perro', () => {
+    const d = dosis({ glucosamina_mg_kg: 1000, condroitina_mg_kg: null }, 400, 20);
+    expect(d.glucosamina).toBeCloseTo(20);
+    expect(d.condroitina).toBeNull();
+  });
+  it('lee EPA y DHA de la etiqueta solo cuando dan cifra', () => {
+    const acana = pienso('acana-sport-agility');
+    expect(acana.epa_pct).toBe(0.3);
+    expect(acana.dha_pct).toBe(0.4);
+    expect(acana.glucosamina_mg_kg).toBe(1400);
+    const rc = pienso('royal-canin-trail-4300');
+    expect(rc.epa_pct).toBeNull();
+    expect(reclamosDe(rc)).toEqual(expect.arrayContaining(['omega-3', 'condroprotectores']));
+    expect(avisosEtiqueta(rc).length).toBe(2);
+  });
+  it('«no declara» no cuenta como reclamo', () => {
+    expect(reclamosDe(pienso('galacer-galgo-caza'))).not.toContain('condroprotectores');
+  });
+  it('detecta «sin cereales» por el nombre', () => {
+    expect(reclamosDe(pienso('kanain-grain-free'))).toContain('sin-cereales');
+  });
+  it('ningún texto de evidencia promete prevenir o curar', () => {
+    const t = JSON.stringify(evidencia.reclamos).toLowerCase();
+    expect(t).not.toMatch(/\bpreviene\b|\bcura\b|\bcuran\b/);
+  });
+});

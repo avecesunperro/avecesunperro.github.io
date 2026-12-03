@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { evidencia } from '../../lib/evidencia.js';
+import { fecha } from '../../lib/html.js';
+---
+<Base titulo="Semáforo de la evidencia: lo que dicen los estudios de cada reclamo del pienso | A veces un perro"
+      descripcion="Condroprotectores, omega-3, «sin cereales»: qué dicen los estudios de cada reclamo de la bolsa de pienso, con un semáforo y las fuentes enlazadas.">
+  <h1>Semáforo de la evidencia</h1>
+  <p class="entradilla">Cada bolsa de pienso promete algo. Aquí ponemos al lado lo que dicen los estudios, con las fuentes enlazadas. Ni a favor ni en contra de ninguna marca: datos.</p>
+  <div class="leyenda-semaforo">
+    <p><span class="semaforo verde">Verde</span> evidencia clínica sólida en perros.</p>
+    <p><span class="semaforo ambar">Ámbar</span> resultados mixtos, o solo a dosis altas.</p>
+    <p><span class="semaforo rojo">Rojo</span> sin evidencia, o solo marketing.</p>
+  </div>
+  <div class="rejilla">
+    {evidencia.reclamos.map(r => (
+      <a class="tarjeta" href={`/evidencia/${r.slug}`} style="text-decoration:none;color:inherit">
+        <p style="margin:0"><span class={`semaforo ${r.color}`}>{r.corto}</span></p>
+        <h2 style="font-size:1.1rem;margin:.5rem 0 .3rem">{r.nombre}</h2>
+        <p class="pequeno" style="margin:0">{r.semaforo}</p>
+      </a>
+    ))}
+  </div>
+  <p>Próximas fichas: {evidencia.proximas.join(', ')}.</p>
+  <p class="pequeno">Fichas revisadas el {fecha(evidencia.fecha)}. La información es orientativa y no sustituye la consulta veterinaria. Ningún pienso previene ni cura enfermedades.</p>
+</Base>
