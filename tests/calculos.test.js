@@ -207,3 +207,22 @@ describe('semáforo de la evidencia y «¿Llega a la dosis?»', () => {
     expect(t).not.toMatch(/\bpreviene\b|\bcura\b|\bcuran\b/);
   });
 });
+
+import { calidadMinima } from '../src/lib/calculos.js';
+import criterios from '../data/calidad-minima.json';
+describe('calidad mínima', () => {
+  it('In Motion Power pasa (humedad y cenizas declaradas, proteína y grasa altas)', () => {
+    const c = calidadMinima(pienso('inmotion-power'), criterios);
+    expect(c.pasa).toBe(true);
+  });
+  it('sin humedad declarada sale como datos incompletos, no como suspenso', () => {
+    const c = calidadMinima(pienso('royal-canin-trail-4300'), criterios);
+    expect(c.pasa).toBe(false);
+    expect(c.incompleto).toBe(true);
+  });
+  it('proteína en materia seca = proteína ÷ (100 − humedad) × 100', () => {
+    const c = calidadMinima({ tipo: 'mantenimiento', proteina: 16.2, grasa: 9, humedad: 10, humedadUsada: 10, cenizas: 7 }, criterios);
+    expect(c.protMS).toBeCloseTo(18);
+    expect(c.pasa).toBe(true);
+  });
+});

@@ -273,3 +273,29 @@ export function num(x, dec = 1) {
   return x.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' });
 }
 export const eur = (x, dec = 2) => (x == null ? 'Precio no encontrado' : `${num(x, dec)} €`);
+
+// ---------- Calidad mínima y modos de búsqueda ----------
+
+/** Comprueba la calidad mínima. Devuelve { pasa, incompleto, motivos }. */
+export function calidadMinima(p, criterios) {
+  const motivos = [];
+  const incompleto = p.humedad == null || p.cenizas == null;
+  if (p.humedad == null) motivos.push('no declara la humedad');
+  if (p.cenizas == null) motivos.push('no declara las cenizas');
+  const m = criterios.minimos[p.tipo === 'cachorro' ? 'cachorro' : 'adulto'];
+  const ms = 100 - p.humedadUsada;
+  const protMS = p.proteina / ms * 100, grasaMS = p.grasa / ms * 100;
+  if (protMS < m.proteina_ms) motivos.push(`proteína ${num(protMS)} % en materia seca, por debajo del mínimo de ${num(m.proteina_ms)} % para ${m.etiqueta}`);
+  if (grasaMS < m.grasa_ms) motivos.push(`grasa ${num(grasaMS)} % en materia seca, por debajo del mínimo de ${num(m.grasa_ms)} % para ${m.etiqueta}`);
+  if (p.primeros_ingredientes && new RegExp(criterios.ingrediente_generico, 'i').test(p.primeros_ingredientes))
+    motivos.push('el primer ingrediente no nombra la especie animal («carnes y derivados»)');
+  const otros = motivos.filter(x => !x.startsWith('no declara'));
+  return { pasa: motivos.length === 0, incompleto: incompleto && otros.length === 0, motivos, protMS, grasaMS };
+}
+
+export const MODOS = {
+  economico: { nombre: 'Lo más económico', para: 'Gastar lo mínimo sin bajar de lo razonable', ordena: 'Ordena por € por 1000 kcal, de menor a mayor, solo entre los piensos que pasan la calidad mínima.' },
+  energia: { nombre: 'Máxima energía', para: 'Perros de trabajo y deporte, o que comen poco volumen', ordena: 'Solo piensos con 400 kcal o más por 100 g (calculadas) que pasan la calidad mínima, ordenados por € por 1000 kcal.', minKcal: 400 },
+  esfuerzo: { nombre: 'Por tipo de esfuerzo', para: 'Perros de deporte y trabajo', ordena: 'Solo piensos deportivos del perfil elegido (explosivo, mixto o resistencia) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'deportivo' },
+  mantenimiento: { nombre: 'Mantenimiento', para: 'Perro de casa adulto', ordena: 'Solo piensos de mantenimiento con energía moderada (menos de 400 kcal por 100 g) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'mantenimiento', maxKcal: 400 },
+};

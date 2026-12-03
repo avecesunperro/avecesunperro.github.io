@@ -34,3 +34,17 @@ export function pienso(id) {
 export function porSlug(slug) {
   return piensos().find(p => p.slug === slug);
 }
+
+import criteriosCalidad from '../../data/calidad-minima.json';
+export { criteriosCalidad };
+
+/** Media de proteína y kcal por tipo de pienso (para los avisos de «lo que dice la bolsa»). */
+export function medias() {
+  const m = {};
+  for (const p of piensos()) {
+    const x = (m[p.tipo] ||= { n: 0, proteina: 0, kcal100: 0 });
+    x.n++; x.proteina += p.proteina; x.kcal100 += p.kcal100;
+  }
+  for (const x of Object.values(m)) { x.proteina /= x.n; x.kcal100 /= x.n; }
+  return m;
+}

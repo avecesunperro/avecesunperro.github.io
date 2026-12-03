@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 import { tablaComparador, tarjeta, LEYENDA } from '../lib/html.js';
 import { PERFILES } from '../config.js';
+import { MODOS } from '../lib/calculos.js';
 
 const lista = piensos();
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -13,8 +14,17 @@ const POR_PAGINA = 48;
   <h1>Comparador de piensos</h1>
   <p class="entradilla">Ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Marca hasta 3 piensos para compararlos lado a lado.</p>
 
+  <div class="modos" role="group" aria-label="¿Qué buscas para tu perro?">
+    <span class="modos-titulo">¿Qué buscas para tu perro?</span>
+    <button type="button" data-modo="" aria-pressed="true">Ver todos</button>
+    {Object.entries(MODOS).map(([k, m]) => <button type="button" data-modo={k} aria-pressed="false" title={m.para}>{m.nombre}</button>)}
+  </div>
+  <p id="como-ordena" class="pequeno" hidden></p>
+
   <div class="con-lateral">
     <form class="lateral" id="filtros" onsubmit="return false" aria-label="Filtros">
+      <input type="hidden" name="modo" />
+      <label class="casilla" id="campo-incompletos" hidden><input type="checkbox" name="incompletos" value="1" /> Incluir piensos con datos incompletos</label>
       <label>Buscar<input name="q" type="search" placeholder="marca o nombre" autocomplete="off" /></label>
       <label>Tipo
         <select name="tipo">
@@ -92,6 +102,11 @@ const POR_PAGINA = 48;
   <script>
     import { filas, preparar } from '../lib/datos.js';
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
+    import { calidadMinima, MODOS } from '../lib/calculos.js';
+    import { criteriosCalidad } from '../lib/datos.js';
+    const calidad = new Map<string, any>();
+    const cal = (p: any) => { if (!calidad.has(p.id)) calidad.set(p.id, calidadMinima(p, criteriosCalidad)); return calidad.get(p.id); };
+    const comoOrdena = document.getElementById('como-ordena')!;
 
     const POR_PAGINA = 48;
     let mostrar = POR_PAGINA;
@@ -118,8 +133,13 @@ const POR_PAGINA = 48;
       const todos = lista(sacos);
       const ref = todos.find((p: any) => p.id === f.ref) || null;
       if (ref) vista = 'tabla';
-      const tipo = ref ? ref.tipo : f.tipo;
-      el.tipo.disabled = !!ref;
+      const modo = (MODOS as any)[f.modo] || null;
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-modo]')) b.setAttribute('aria-pressed', String((b.dataset.modo || '') === (f.modo || '')));
+      document.getElementById('campo-incompletos')!.hidden = !modo;
+      if (modo?.tipo) el.tipo.value = modo.tipo;
+      el.tipo.disabled = !!modo?.tipo;
+      const tipo = ref ? ref.tipo : (modo?.tipo || f.tipo);
+      el.tipo.disabled = !!ref || !!modo?.tipo;
       if (ref) el.tipo.value = ref.tipo;
       const max = f.max ? Number(f.max) : null;
       const minProt = f.minProt ? Number(f.minProt) : null;
@@ -131,9 +151,18 @@ const POR_PAGINA = 48;
         (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
         (minProt == null || p.pct.proteina >= minProt) &&
         (!f.saco || (p.formato_kg != null && (f.saco === 'grande' ? p.formato_kg >= 10 : f.saco === 'mediano' ? p.formato_kg >= 3 && p.formato_kg < 10 : p.formato_kg < 3))) &&
-        (!q || p.nombre.toLowerCase().includes(q))));
-      const clave = vista === 'tabla' && ordenTabla ? ordenTabla : f.orden;
-      const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(f.orden);
+        (!q || p.nombre.toLowerCase().includes(q)) &&
+        (!modo || ((cal(p).pasa || (f.incompletos && cal(p).incompleto)) &&
+          (!modo.minKcal || p.kcal100 >= modo.minKcal) && (!modo.maxKcal || p.kcal100 < modo.maxKcal)))));
+      if (modo) {
+        const fuera = todos.filter((p: any) => (!tipo || p.tipo === tipo) && cal(p).incompleto).length;
+        comoOrdena.hidden = false;
+        comoOrdena.innerHTML = `<strong>${modo.nombre}.</strong> ${modo.ordena}${f.modo === 'esfuerzo' && !f.perfil ? ' Elige el perfil de trabajo en los filtros.' : ''}${!f.incompletos && fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${document.documentElement.dataset.base || ''}/metodo#calidad-minima">Qué es la calidad mínima</a>.`;
+      } else comoOrdena.hidden = true;
+      const ordenBase = modo ? 'eur1000' : (f.orden || 'eur1000');
+      const clave = vista === 'tabla' && ordenTabla ? ordenTabla : ordenBase;
+      const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(ordenBase);
+      el.orden.disabled = !!modo;
       res2 = ordenar(res2, clave, asc);
       const visibles = res2.slice(0, mostrar);
       mas.hidden = res2.length <= mostrar;
@@ -170,6 +199,11 @@ const POR_PAGINA = 48;
     }
 
     form.addEventListener('input', () => { mostrar = POR_PAGINA; pintar(); });
+    document.querySelectorAll<HTMLButtonElement>('[data-modo]').forEach(b => b.addEventListener('click', () => {
+      el.modo.value = b.dataset.modo || '';
+      if (!el.modo.value) { el.tipo.disabled = false; el.orden.disabled = false; if (el.tipo.value && !new URLSearchParams(location.search).get('tipo')) el.tipo.value = ''; }
+      mostrar = POR_PAGINA; ordenTabla = null; pintar();
+    }));
     mas.addEventListener('click', () => { mostrar += POR_PAGINA; pintar(); });
     form.addEventListener('reset', () => setTimeout(() => { ordenTabla = null; pintar(); }));
     document.querySelectorAll<HTMLButtonElement>('[data-vista]').forEach(b => b.addEventListener('click', () => {

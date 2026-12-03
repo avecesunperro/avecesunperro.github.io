@@ -1,0 +1,11 @@
+{
+  "_nota": "Calidad mínima que deben pasar los piensos en los modos de búsqueda. Mínimos de proteína y grasa en materia seca (g por 100 g de materia seca), según las guías nutricionales de FEDIAF. PENDIENTE: comprobar las cifras con la edición vigente de la tabla oficial antes de publicar.",
+  "fuente": "FEDIAF, Nutritional Guidelines for Complete and Complementary Pet Food for Cats and Dogs",
+  "url": "https://www.ukpetfood.org/asset/D84E62A5%2DB026%2D4AF8%2D88DFC86E2AB9664E",
+  "verificado": false,
+  "minimos": {
+    "adulto": { "proteina_ms": 18, "grasa_ms": 5.5, "etiqueta": "perro adulto" },
+    "cachorro": { "proteina_ms": 25, "grasa_ms": 8.5, "etiqueta": "cachorro en crecimiento temprano" }
+  },
+  "ingrediente_generico": "^\\s*(carnes? y (sub)?productos|carnes? y derivados|productos? de origen animal|subproductos)"
+}

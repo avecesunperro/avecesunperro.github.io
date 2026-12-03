@@ -1,13 +1,13 @@
 ---
 import enRevision from '../../../data/precios-en-revision.json';
 import Base from '../../layouts/Base.astro';
-import { piensos } from '../../lib/datos.js';
+import { piensos, medias, criteriosCalidad } from '../../lib/datos.js';
 import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
 import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES } from '../../config.js';
 import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
-import { racion, gramosDia } from '../../lib/calculos.js';
+import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
 
 export function getStaticPaths() {
   return piensos().map(p => ({ params: { slug: p.slug } }));
@@ -22,7 +22,8 @@ const vs = pares(todos).filter(x => x.a.id === p.id || x.b.id === p.id).map(x =>
 const nd = (v, sufijo = ' %') => (v == null || v === '' ? 'No declarado' : `${num(Number(v), Number.isInteger(Number(v)) ? 0 : 1)}${sufijo}`);
 const txt = v => (v ? v : 'No declarado');
 const reclamos = reclamosDe(p);
-const avisos = avisosEtiqueta(p);
+const avisos = avisosEtiqueta(p, medias());
+const calidad = calidadMinima(p, criteriosCalidad);
 const PESO_INICIAL = 25;
 const gramosIniciales = gramosDia(racion({ peso: PESO_INICIAL, actividad: 'moderado' }).mer, p.kcal100);
 const datosDosis = JSON.stringify({ kcal100: p.kcal100, epa_pct: p.epa_pct, dha_pct: p.dha_pct, glucosamina_mg_kg: p.glucosamina_mg_kg, condroitina_mg_kg: p.condroitina_mg_kg, condroprotectores: p.condroprotectores, omega3: p.omega3, producto: p.producto, nombre: p.nombre });
@@ -99,6 +100,13 @@ const jsonld = {
       <div class="pequeno">Perfil {PERFILES[p.perfil].nombre.toLowerCase()}: {PERFILES[p.perfil].regla}</div>
     </div>
   </div>
+
+  <p class={calidad.pasa ? 'pequeno' : 'nota'} style="margin-top:1rem">
+    <strong>Calidad mínima:</strong> {calidad.pasa
+      ? `pasa (proteína ${num(calidad.protMS)} % y grasa ${num(calidad.grasaMS)} % en materia seca, análisis completo).`
+      : calidad.incompleto ? `datos incompletos: ${calidad.motivos.join('; ')}.` : `no pasa: ${calidad.motivos.join('; ')}.`}
+    {' '}<a href="/metodo#calidad-minima">Qué miramos</a>
+  </p>
 
   {p.avisoEM && (
     <p class="nota" style="margin-top:1rem"><strong>Aviso:</strong> la energía que declara la marca ({num(p.em_declarada, 0)} kcal/kg) se aparta un {num(Math.abs(p.emDiferencia), 0)} % de la que calculamos con el protocolo de la web ({num(p.kcal100 * 10, 0)} kcal/kg). Las fórmulas de cada fabricante pueden ser distintas; para comparar entre piensos usamos siempre el mismo cálculo.</p>
@@ -203,7 +211,7 @@ const jsonld = {
         {parecidosTodos.length > parecidos.length && <p><a href={`/comparador-piensos?vista=tabla&tipo=${p.tipo}&perfil=${p.perfil}`}>Ver los {parecidosTodos.length} piensos con perfil parecido →</a></p>}
       </>}
   <script>
-    import { racion, gramosDia } from '../../lib/calculos.js';
+    import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
     import { dosis, htmlDosis } from '../../lib/evidencia.js';
     import { B } from '../../lib/html.js';
     const caja = document.getElementById('dosis-calc');

@@ -7,6 +7,8 @@ import { PERFILES, SITIO, RELACIONES_COMERCIALES } from '../config.js';
 import cambios from '../../data/cambios.json';
 import metodo from '../../data/metodo.json';
 import { evidencia } from '../lib/evidencia.js';
+import calidadMin from '../../data/calidad-minima.json';
+import { MODOS } from '../lib/calculos.js';
 
 const todos = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
@@ -65,6 +67,19 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <h2>Afiliación y relaciones comerciales</h2>
   <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, esta web recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
   <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
+
+  <h2 id="calidad-minima">Calidad mínima y modos de búsqueda</h2>
+  <p>En los modos de búsqueda del comparador solo salen los piensos que pasan una calidad mínima:</p>
+  <ul>
+    <li>Análisis completo en la ficha: si falta la humedad o las cenizas, el pienso sale aparte como «datos incompletos».</li>
+    <li>Proteína y grasa en materia seca por encima de los mínimos de FEDIAF: {Object.values(calidadMin.minimos).map(m => `${m.etiqueta}, proteína ${m.proteina_ms} % y grasa ${m.grasa_ms} %`).join('; ')} (<a href={calidadMin.url} rel="nofollow noopener">guías de FEDIAF</a>).</li>
+    <li>Si conocemos los ingredientes, el primero debe nombrar la especie animal («pollo», no «carnes y derivados»).</li>
+  </ul>
+  <div class="pasos">{`Materia seca = 100 − humedad
+Proteína en materia seca = proteína ÷ materia seca × 100`}</div>
+  <p>Cada modo dice en una línea cómo ordena:</p>
+  <ul>{Object.values(MODOS).map(m => <li><strong>{m.nombre}</strong> ({m.para.toLowerCase()}): {m.ordena}</li>)}</ul>
+  <p>Ninguna posición se puede pagar. Aún no publicamos una nota de calidad sobre 100, así que no hay modo «máxima calidad» ni «calidad-precio»: llegarán cuando el criterio esté publicado.</p>
 
   <h2 id="evidencia">Semáforo de la evidencia y «¿Llega a la dosis?»</h2>
   <p>Cada reclamo de la etiqueta (condroprotectores, omega-3, «sin cereales») lleva un color según lo que dicen los estudios: <strong>verde</strong>, evidencia clínica sólida en perros; <strong>ámbar</strong>, resultados mixtos o solo a dosis altas; <strong>rojo</strong>, sin evidencia o solo marketing. Cada ficha enlaza sus fuentes (<a href="/evidencia">ver todas</a>).</p>

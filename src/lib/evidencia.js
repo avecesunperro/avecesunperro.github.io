@@ -20,8 +20,16 @@ export function reclamosDe(p) {
 }
 
 /** «Lo que dice la bolsa» frente a «lo que lleva»: avisos en forma de hecho, nunca de juicio. */
-export function avisosEtiqueta(p) {
+export function avisosEtiqueta(p, medias = null) {
   const r = reclamosDe(p), avisos = [];
+  const nombre = `${p.producto} ${p.nombre || ''}`;
+  if (medias?.[p.tipo]) {
+    const m = medias[p.tipo];
+    if (/alto en prote|alta prote|high protein|rich in protein|rico en prote/i.test(nombre) && p.proteina < m.proteina)
+      avisos.push(`Se anuncia alto en proteína, pero su proteína (${num(p.proteina)} %) está por debajo de la media de los piensos ${p.tipo === 'cachorro' ? 'de cachorro' : p.tipo + 's'} de nuestra base (${num(m.proteina)} %).`);
+  }
+  if (medias?.mantenimiento && p.tipo !== 'mantenimiento' && /activ|energ|sport|work|trabajo|rendimiento|performance|agility/i.test(nombre) && p.kcal100 != null && p.kcal100 <= medias.mantenimiento.kcal100)
+    avisos.push(`Se anuncia para perros activos, pero su energía (${num(p.kcal100, 0)} kcal por 100 g) no supera la media de los piensos de mantenimiento (${num(medias.mantenimiento.kcal100, 0)} kcal).`);
   if (r.includes('omega-3') && p.epa_pct == null && p.dha_pct == null)
     avisos.push('Declara omega-3 o aceite de pescado, pero no da la cifra de EPA y DHA. Con la etiqueta no se puede saber cuánto recibe el perro.');
   if (r.includes('condroprotectores') && p.glucosamina_mg_kg == null && p.condroitina_mg_kg == null)
