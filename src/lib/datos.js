@@ -3,6 +3,7 @@ import csv from '../../data/piensos.csv?raw';
 import csvPrecios from '../../data/precios.csv?raw';
 import ofertas from '../../data/ofertas.json';
 import csvImagenes from '../../data/imagenes.csv?raw';
+import enRevision from '../../data/precios-en-revision.json';
 import { leerCSV, calcular, ordenarPorEur1000, anadirIndice, asignarSlugs } from './calculos.js';
 
 export const filas = leerCSV(csv);
@@ -16,7 +17,7 @@ export const imagenes = Object.fromEntries(leerCSV(csvImagenes)
 
 /** Prepara una lista de piensos calculados (también se usa en el navegador). */
 export function preparar(filasDatos, { sacos = 1, ofertas: of = ofertas, precios: pr = precios } = {}) {
-  return asignarSlugs(anadirIndice(filasDatos.map(f => ({ ...calcular(f, { sacos, ofertas: of, precios: pr }), imagen: imagenes[f.id] || null })))).sort(ordenarPorEur1000);
+  return asignarSlugs(anadirIndice(filasDatos.map(f => enRevision[f.id] ? { ...f, precio_eur: '', precioEnRevision: enRevision[f.id] } : f).map(f => ({ ...calcular(f, { sacos, ofertas: of, precios: pr }), imagen: imagenes[f.id] || null })))).sort(ordenarPorEur1000);
 }
 
 const cache = new Map();

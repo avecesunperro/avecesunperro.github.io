@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { piensos } from '../lib/datos.js';
+import { num, eur, ordenarPorEur1000 } from '../lib/calculos.js';
+import { tablaComparador, LEYENDA, kcalPerroTipo, PERRO_TIPO } from '../lib/html.js';
+
+const todos = piensos().filter(p => p.eur1000 != null);
+const orijen = todos.filter(p => p.marca === 'Orijen').sort(ordenarPorEur1000);
+const kcal = kcalPerroTipo();
+const mes = e => kcal / 1000 * e * 30.4;
+const lista = tipo => todos.filter(p => p.tipo === tipo).sort(ordenarPorEur1000);
+const puesto = p => lista(p.tipo).indexOf(p) + 1;
+const mediana = tipo => { const l = lista(tipo); return l[Math.floor(l.length / 2)].eur1000; };
+// Alternativas con tanta proteína como Orijen (por energía) y que cuestan menos por 1000 kcal.
+const protMin = Math.min(...orijen.map(p => p.pct.proteina)) - 2;
+const altas = todos.filter(p => p.marca !== 'Orijen' && p.tipo !== 'cachorro' && p.pct.proteina >= protMin).sort(ordenarPorEur1000);
+const masBarataOrijen = orijen.filter(p => p.tipo !== 'cachorro')[0];
+const altasBaratas = altas.filter(p => p.eur1000 < masBarataOrijen.eur1000).slice(0, 12);
+const nMant = lista('mantenimiento').length;
+---
+<Base titulo="¿Es Orijen el mejor pienso? Lo que dicen los datos | A veces un perro"
+      descripcion={`Orijen aparece en muchos rankings como el mejor pienso. Comparamos su precio real (€ por 1000 kcal) y su proteína con ${nMant} piensos de mantenimiento, con datos de etiqueta y precio.`}>
+  <h1>¿Es Orijen el mejor pienso?</h1>
+  <p class="entradilla">Orijen sale el primero o el segundo en muchas listas de «mejores piensos». Es un pienso con mucha proteína animal, y eso es real. Pero «el mejor» depende de lo que necesite tu perro y de lo que pagas por cada caloría. Esto es lo que dicen los datos.</p>
+
+  <h2>Lo que tiene a favor</h2>
+  <p>Entre el {num(Math.min(...orijen.map(p => p.pct.proteina)), 0)} % y el {num(Math.max(...orijen.map(p => p.pct.proteina)), 0)} % de su energía viene de la proteína, por encima de la referencia de {24} % que usamos para un perro activo. Sus hidratos son bajos ({num(Math.min(...orijen.map(p => p.pct.cho)), 0)}–{num(Math.max(...orijen.map(p => p.pct.cho)), 0)} % de la energía). Si buscas mucha proteína animal, cumple.</p>
+
+  <h2>Lo que cuesta: su energía es de las más caras</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Pienso</th><th class="n">€ / 1000 kcal</th><th class="n">Puesto por precio de la energía</th><th class="n">€ al mes*</th><th class="n">Pienso típico de su tipo, € al mes*</th></tr></thead>
+    <tbody>{orijen.map(p => (
+      <tr><td><a href={`/pienso/${p.slug}`}>{p.nombre}</a> <span class="pequeno">({p.tipo})</span></td>
+        <td class="n"><strong>{eur(p.eur1000)}</strong></td>
+        <td class="n">{puesto(p)} de {lista(p.tipo).length}</td>
+        <td class="n">{eur(mes(p.eur1000), 0)}</td>
+        <td class="n">{eur(mes(mediana(p.tipo)), 0)}</td></tr>
+    ))}</tbody>
+  </table></div>
+  <p class="pequeno">* {PERRO_TIPO.texto} ({num(kcal, 0)} kcal al día). «Pienso típico» = el que queda en medio (mediana) si ordenas todos los de su tipo por € / 1000 kcal. Puesto 1 = energía más barata.</p>
+
+  <h2>Con tanta proteína como Orijen, y más baratos</h2>
+  <p>Piensos adultos con al menos un {num(protMin, 0)} % de la energía en proteína, ordenados por € / 1000 kcal, que cuestan menos que el Orijen más barato ({eur(masBarataOrijen.eur1000)}).</p>
+  {altasBaratas.length
+    ? <><Fragment set:html={LEYENDA} /><div class="tabla-envoltura"><Fragment set:html={tablaComparador([masBarataOrijen, ...altasBaratas], { ref: masBarataOrijen })} /></div></>
+    : <p>No hay en la base de datos piensos con tanta proteína y más baratos.</p>}
+
+  <h2>Entonces, ¿por qué sale el primero en tantas listas?</h2>
+  <p>Muchas listas de «mejores piensos» no explican con qué criterio ordenan ni comparan el precio de la energía. Algunas cobran comisión por cada venta, y un pienso caro deja más comisión. Eso no hace mala la lista, pero conviene saberlo. Aquí cobramos también comisión de algunas tiendas (lo explicamos en el pie de página), y por eso publicamos el método y los datos: puedes comprobarlo todo.</p>
+  <p>Nuestra respuesta: Orijen es un buen pienso si quieres mucha proteína y puedes pagarla. No es el mejor para todos los perros, y hay piensos con un reparto de energía parecido que cuestan bastante menos. Para un perro de trabajo, lo importante es que el reparto de la energía encaje con su esfuerzo (<a href="/pienso-perro-de-trabajo">mira los perfiles</a>) y que le siente bien.</p>
+  <p class="pequeno">Comparamos datos de etiqueta y precio. No valoramos la calidad de fabricación ni los ingredientes uno a uno, ni cómo le sienta cada pienso a cada perro. Kcal calculadas con el protocolo de la web.</p>
+  <p><a class="boton" href="/comparador-piensos?q=orijen">Ver Orijen en el comparador</a> <a class="boton secundario" href="/precio-real-del-pienso">Por qué el precio por kilo engaña</a></p>
+</Base>
