@@ -30,7 +30,7 @@ const costeTipo = r.slug === 'sin-cereales' ? tipos.map(t => ({
 })).filter(x => x.n >= 3) : [];
 const estadoTxt = { debajo: 'por debajo', dentro: 'dentro', encima: 'por encima' };
 ---
-<Base titulo={`${r.titulo} | A veces un perro`} descripcion={r.descripcion}>
+<Base titulo={`${r.titulo} | Piensa en su pienso`} descripcion={r.descripcion}>
   <p class="pequeno"><a href="/evidencia">← Semáforo de la evidencia</a></p>
   <h1>{r.titulo}</h1>
   <p><span class={`semaforo ${r.color}`}>{r.corto}</span> <strong>{r.semaforo}</strong></p>

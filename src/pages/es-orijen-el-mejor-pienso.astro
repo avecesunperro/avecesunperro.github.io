@@ -18,7 +18,7 @@ const masBarataOrijen = orijen.filter(p => p.tipo !== 'cachorro')[0];
 const altasBaratas = altas.filter(p => p.eur1000 < masBarataOrijen.eur1000).slice(0, 12);
 const nMant = lista('mantenimiento').length;
 ---
-<Base titulo="¿Es Orijen el mejor pienso? Lo que dicen los datos | A veces un perro"
+<Base titulo="¿Es Orijen el mejor pienso? Lo que dicen los datos | Piensa en su pienso"
       descripcion={`Orijen aparece en muchos rankings como el mejor pienso. Comparamos su precio real (€ por 1000 kcal) y su proteína con ${nMant} piensos de mantenimiento, con datos de etiqueta y precio.`}>
   <h1>¿Es Orijen el mejor pienso?</h1>
   <p class="entradilla">Orijen sale el primero o el segundo en muchas listas de «mejores piensos». Es un pienso con mucha proteína animal, y eso es real. Pero «el mejor» depende de lo que necesite tu perro y de lo que pagas por cada caloría. Esto es lo que dicen los datos.</p>

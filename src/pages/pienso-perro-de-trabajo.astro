@@ -8,7 +8,7 @@ import { PERFILES, DEPORTES } from '../config.js';
 const deportivos = piensos().filter(p => p.tipo === 'deportivo');
 const grupos = Object.keys(PERFILES).map(k => ({ k, lista: deportivos.filter(p => p.perfil === k) }));
 ---
-<Base titulo="Pienso para perro de trabajo: alta energía al mejor precio | A veces un perro"
+<Base titulo="Pienso para perro de trabajo: alta energía al mejor precio | Piensa en su pienso"
       descripcion="Qué pienso necesita un perro de trabajo según su esfuerzo (resistencia, explosivo o mixto) y cuánto cuesta cada opción por cada 1000 kcal.">
   <h1>Pienso para perros de trabajo</h1>
   <p class="entradilla">Un perro de trabajo no necesita «un pienso caro»: necesita la energía adecuada para su esfuerzo y la proteína suficiente. Clasificamos cada pienso deportivo por <strong>de dónde saca la energía</strong> y lo ordenamos por lo que cuesta esa energía.</p>

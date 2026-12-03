@@ -1,6 +1,8 @@
 // Datos que debe completar el autor antes de publicar. Lo marcado como PENDIENTE se ve en la web.
 export const SITIO = {
-  marca: 'A veces un perro',
+  marca: 'A veces un perro', // la marca paraguas (libros, futura web de la marca)
+  web: 'A veces un perro piensa en su pienso', // el nombre de esta web
+  webCorta: 'Piensa en su pienso', // para el final de los títulos de página
   lema: 'A veces un perro piensa en su pienso',
   descripcion: 'Comparador de piensos para perros activos y de trabajo: cuánto cuesta de verdad cada pienso por la energía que da.',
   email: 'PENDIENTE@correo.es',

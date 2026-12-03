@@ -34,7 +34,8 @@ const barato = deportivos[0];
 const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null && x.a.formato_kg >= 10 && x.b.formato_kg >= 10)
   .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 6);
 ---
-<Base titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
+<Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
+      titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
       descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
   <section class="heroe">
     <div class="heroe-texto">

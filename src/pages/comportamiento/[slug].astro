@@ -7,7 +7,7 @@ export function getStaticPaths() {
 }
 const { p, anterior, siguiente } = Astro.props;
 ---
-<Base titulo={`${p.titulo} | A veces un perro`} descripcion={p.resumen}>
+<Base titulo={`${p.titulo} | Piensa en su pienso`} descripcion={p.resumen}>
   <p class="pequeno"><a href="/comportamiento">← Entender a tu perro</a></p>
   <h1>{p.titulo}</h1>
   <article style="max-width:46rem" set:html={p.cuerpo} />

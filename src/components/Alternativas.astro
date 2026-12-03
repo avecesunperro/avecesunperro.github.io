@@ -19,7 +19,7 @@ const primero = baratos[0];
 const primeroParecido = baratos.find(x => idsParecidos.has(x.p.id));
 const nombre = ref.nombre;
 ---
-<Base titulo={`Alternativas a ${nombre}: la misma energía por menos dinero | A veces un perro`}
+<Base titulo={`Alternativas a ${nombre}: la misma energía por menos dinero | Piensa en su pienso`}
       descripcion={`Un saco de ${nombre} cuesta ${eur(costeRef)}. Comparamos cuánto cuesta la misma energía con otros piensos ${ref.tipo}s y cuáles tienen un reparto de grasa y proteína parecido.`}>
   <h1>Alternativas a {nombre}</h1>
   <p class="entradilla">Un saco de {nombre} ({num(ref.formato_kg, 0)} kg, {eur(costeRef)} el {ref.fecha_precio.split('-').reverse().join('/')}) da <strong>{num(ref.kcalSaco, 0)} kcal</strong>. Su energía cuesta <strong>{eur(ref.eur1000)} por cada 1000 kcal</strong>. Esto es lo que cuesta esa misma energía con otros piensos {ref.tipo}s.</p>

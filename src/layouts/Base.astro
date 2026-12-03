@@ -34,6 +34,7 @@ const menu = [
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITIO.web} />
     <meta property="og:locale" content="es_ES" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -64,7 +65,7 @@ const menu = [
 
     <footer class="pie">
       <div class="envoltura">
-        <div class="pie-marca"><Logo tam={40} /><div><strong>{SITIO.marca}</strong><br /><span>Datos, no opiniones.</span></div></div>
+        <div class="pie-marca"><Logo tam={40} /><div><strong>{SITIO.web}</strong><br /><span>Un proyecto de {SITIO.marca} · Datos, no opiniones.</span></div></div>
         <p class="aviso"><strong>Aviso de afiliación:</strong> algunos enlaces de esta web son de afiliado. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. A ti no te cuesta más.
           {RELACIONES_COMERCIALES.length === 0
             ? ' Relación comercial con las marcas comparadas: ninguna declarada.'

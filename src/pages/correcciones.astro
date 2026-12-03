@@ -4,7 +4,7 @@ import { SITIO } from '../config.js';
 import { piensos } from '../lib/datos.js';
 const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 ---
-<Base titulo="Pedir una corrección | A veces un perro" descripcion="Formulario para que marcas y lectores pidan corregir un dato del comparador de piensos.">
+<Base titulo="Pedir una corrección | Piensa en su pienso" descripcion="Formulario para que marcas y lectores pidan corregir un dato del comparador de piensos.">
   <h1>Pedir una corrección</h1>
   <p class="entradilla">¿Eres de una marca o has visto un dato que no coincide con la etiqueta o el precio actual? Cuéntanoslo. Lo comprobamos, lo corregimos rápido y lo dejamos anotado en el <a href="/metodo#registro">registro de cambios</a>.</p>
   <form class="tarjeta" name="correcciones" method="POST" action="/gracias" data-netlify="true" netlify-honeypot="web">

@@ -11,7 +11,7 @@ import { evidencia } from '../lib/evidencia.js';
 const todos = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 ---
-<Base titulo="Método y fuentes: cómo calculamos el precio real del pienso | A veces un perro"
+<Base titulo="Método y fuentes: cómo calculamos el precio real del pienso | Piensa en su pienso"
       descripcion="Fórmulas, fuentes y fecha de cada dato del comparador de piensos, y aviso de afiliación.">
   <h1>Método y fuentes</h1>
   <p class="pequeno"><strong>Versión {metodo.version}</strong> del método, del {fecha(metodo.fecha)}. <a href="#versiones">Ver versiones anteriores</a>.</p>
@@ -63,7 +63,7 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <p>Solo mostramos fotos que podemos usar: hechas por nosotros, cedidas por la marca o con licencia libre. Las que llevan «Open Pet Food Facts» vienen de <a href="https://world.openpetfoodfacts.org/" rel="nofollow noopener">Open Pet Food Facts</a>, una base de datos abierta hecha por voluntarios, con licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="nofollow noopener">CC BY-SA 3.0</a>. Cada ficha enlaza a la página original de su foto. Si una foto no corresponde al pienso, <a href="/correcciones">avísanos</a>. Sin foto, mostramos un saco dibujado.</p>
 
   <h2>Afiliación y relaciones comerciales</h2>
-  <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, {SITIO.marca} recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
+  <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, esta web recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
   <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
 
   <h2 id="evidencia">Semáforo de la evidencia y «¿Llega a la dosis?»</h2>

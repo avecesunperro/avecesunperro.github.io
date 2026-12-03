@@ -9,7 +9,7 @@ const grupos = Object.entries(Object.groupBy ? Object.groupBy(conRegistro, p => 
   .filter(([, ps]) => new Set(ps.map(p => p.marca)).size > 1)
   .sort((a, b) => b[1].length - a[1].length);
 ---
-<Base titulo="Piensos fabricados en el mismo establecimiento | A veces un perro"
+<Base titulo="Piensos fabricados en el mismo establecimiento | Piensa en su pienso"
       descripcion="Piensos de marcas distintas que salen del mismo establecimiento, según el número de registro que obliga a poner la etiqueta europea.">
   <h1>Fabricados en el mismo establecimiento</h1>
   <p class="entradilla">Toda bolsa de pienso vendida en la UE lleva el número de registro o autorización del establecimiento que la fabrica. Agrupamos los piensos por ese número: es un dato oficial de la etiqueta, no una opinión.</p>

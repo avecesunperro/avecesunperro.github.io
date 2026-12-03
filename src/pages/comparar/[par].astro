@@ -15,7 +15,7 @@ const [barato, caro] = [a, b].sort((x, y) => (x.eur1000 ?? Infinity) - (y.eur100
 const otros = pares(todos).filter(x => x.slug !== `${a.id}-vs-${b.id}` && [x.a.id, x.b.id].some(id => id === a.id || id === b.id)).slice(0, 8);
 const ambosConPrecio = a.eur1000 != null && b.eur1000 != null;
 ---
-<Base titulo={`${a.nombre} vs ${b.nombre}: comparativa de energía y precio | A veces un perro`}
+<Base titulo={`${a.nombre} vs ${b.nombre}: comparativa de energía y precio | Piensa en su pienso`}
       descripcion={`${a.nombre} frente a ${b.nombre}: reparto de proteína, grasa e hidratos, kcal por 100 g y coste por cada 1000 kcal${ambosConPrecio ? ` (${eur(a.eur1000)} frente a ${eur(b.eur1000)})` : ''}.`}>
   <p class="pequeno"><a href="/comparar">← Comparar piensos</a></p>
   <h1>{a.nombre} <span style="color:var(--suave)">vs</span> {b.nombre}</h1>

@@ -8,7 +8,7 @@ const lista = piensos();
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 const POR_PAGINA = 48;
 ---
-<Base titulo="Comparador de piensos para perros: calidad-precio por energía | A veces un perro"
+<Base titulo="Comparador de piensos para perros: calidad-precio por energía | Piensa en su pienso"
       descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
   <h1>Comparador de piensos</h1>
   <p class="entradilla">Ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Marca hasta 3 piensos para compararlos lado a lado.</p>

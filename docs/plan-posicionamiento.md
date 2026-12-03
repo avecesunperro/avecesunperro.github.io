@@ -2,11 +2,15 @@
 
 ## 1. Dominio y publicación (lo primero)
 
-**Qué comprar:** un dominio corto, fácil de decir en voz alta y sin guiones. Opciones (hay que comprobar si están libres al comprarlo):
+**Nombres:** la marca es **A veces un perro** (libros, redes, futura web de la marca). Esta web se llama **A veces un perro piensa en su pienso**.
 
-1. `avecesunperro.es` (recomendado: tu marca y público español)
-2. `avecesunperro.com` (cómpralo también si está libre, para que nadie lo use)
-3. `piensaensupienso.es` (alternativa si los anteriores están cogidos)
+**Qué comprar (comprobar si están libres al comprarlo):**
+
+1. `piensaensupienso.es` para esta web (recomendado: corto, se recuerda y es el juego de palabras del nombre).
+2. `avecesunperro.es` para la marca: guárdalo ya aunque aún no tenga web, para que nadie lo use. Más adelante será la web de la marca y enlazará a esta.
+3. Opcional: las versiones `.com` de los dos, si están libres.
+
+Evita `avecesunperropiensaensupienso.es`: es demasiado largo para decirlo o escribirlo.
 
 **Dónde comprarlo:** cualquier registrador vale. Precio orientativo: un `.es` cuesta unos 8–15 € al año y un `.com`, unos 10–15 € al año. Algunos registradores conocidos son Dinahosting, Cloudflare y Namecheap. Elige uno que no te obligue a contratar alojamiento: **no necesitas hosting**, la web se sirve gratis desde GitHub Pages.
 

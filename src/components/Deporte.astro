@@ -10,7 +10,7 @@ const d = DEPORTES[Astro.props.clave];
 const deportivos = piensos().filter(p => p.tipo === 'deportivo');
 const porPerfil = d.perfiles.map(perfil => ({ perfil, lista: deportivos.filter(p => p.perfil === perfil) }));
 ---
-<Base titulo={`Pienso para perro de ${d.nombre}: comparativa por energía y precio | A veces un perro`}
+<Base titulo={`Pienso para perro de ${d.nombre}: comparativa por energía y precio | Piensa en su pienso`}
       descripcion={`Qué tipo de pienso encaja con un perro de ${d.nombre} según el reparto de energía, y cuánto cuesta cada opción por cada 1000 kcal.`}>
   <h1>Pienso para perro de {d.nombre}</h1>
   <p class="entradilla">El {d.nombre} son {d.esfuerzo}. Por eso, en esta web lo asociamos sobre todo al perfil <strong>{PERFILES[d.perfiles[0]].nombre.toLowerCase()}</strong>{d.perfiles[1] && <> y, como segunda opción, al <strong>{PERFILES[d.perfiles[1]].nombre.toLowerCase()}</strong></>}.</p>
