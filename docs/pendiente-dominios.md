@@ -4,7 +4,7 @@
 - [x] Parking apagado, ANAME del parking borrado
 - [x] 4 registros A: 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153
 - [x] CNAME www → avecesunperro.github.io
-- [ ] Borrar el registro `*` (CNAME → parkingsrv0.dondominio.com)
+- [x] Borrar el registro `*` (CNAME → parkingsrv0.dondominio.com)
 - [ ] Resumen → Ajustes → Método de renovación: automático
 
 ## avecesunperro.es (lo mismo)
