@@ -24,7 +24,13 @@ export function barra(pct) {
     + `<i class="ref" style="left:${r1}%"></i><i class="ref" style="left:${r2}%"></i></div>`;
 }
 
-export const LEYENDA = `<div class="leyenda"><span><i style="background:var(--proteina)"></i>Proteína</span><span><i style="background:var(--grasa)"></i>Grasa</span><span><i style="background:var(--cho)"></i>Hidratos (CHO)</span><span>│ Líneas negras: referencia ${REFERENCIA_KCAL.proteina} / ${REFERENCIA_KCAL.grasa} / ${REFERENCIA_KCAL.cho}</span></div>`;
+/** Tres barras horizontales (proteína, grasa, hidratos), cada una con su línea de referencia. */
+export function barrasReparto(pct) {
+  const filas = [['p', 'Proteína', pct.proteina, REFERENCIA_KCAL.proteina], ['g', 'Grasa', pct.grasa, REFERENCIA_KCAL.grasa], ['c', 'Hidratos', pct.cho, REFERENCIA_KCAL.cho]];
+  return `<div class="barras-reparto">${filas.map(([k, n, v, r]) => `<div class="br-fila ${k}"><span>${n}</span><span class="br-pista" role="img" aria-label="${n}: ${num(v)} % de la energía; referencia ${r} %"><i style="width:${Math.min(100, Math.max(0, v))}%"></i><b style="left:${r}%" title="Referencia ${r} %"></b></span><span>${num(v)} %</span></div>`).join('')}</div>`;
+}
+
+export const LEYENDA = `<div class="leyenda"><span><i style="background:var(--proteina)"></i>Proteína</span><span><i style="background:var(--grasa)"></i>Grasa</span><span><i style="background:var(--cho)"></i>Hidratos (CHO)</span><span>│ Líneas blancas: referencia ${REFERENCIA_KCAL.proteina} / ${REFERENCIA_KCAL.grasa} / ${REFERENCIA_KCAL.cho}</span></div>`;
 
 const COLUMNAS = [
   ['nombre', 'Pienso', false],

@@ -26,6 +26,8 @@ const POR_PAGINA = 48;
       <input type="hidden" name="modo" />
       <label class="casilla" id="campo-incompletos" hidden><input type="checkbox" name="incompletos" value="1" /> Incluir piensos con datos incompletos</label>
       <label>Buscar<input name="q" type="search" placeholder="marca o nombre" autocomplete="off" /></label>
+      <details class="mas-filtros" id="mas-filtros" open>
+      <summary>Filtros y orden</summary>
       <label>Tipo
         <select name="tipo">
           <option value="">Todos</option>
@@ -76,6 +78,7 @@ const POR_PAGINA = 48;
         </select>
       </label>
       <button class="boton secundario" type="reset">Quitar filtros</button>
+          </details>
     </form>
 
     <section aria-label="Resultados">
@@ -124,6 +127,7 @@ const POR_PAGINA = 48;
     const el = form.elements as any;
 
     const params = new URLSearchParams(location.search);
+    if (matchMedia('(max-width: 800px)').matches && ![...params.keys()].some(k => k !== 'q' && k !== 'modo')) (document.getElementById('mas-filtros') as HTMLDetailsElement).open = false;
     for (const [k, v] of params) if (el[k]) el[k].value = v;
     if (params.get('vista') === 'tabla' || params.get('ref')) vista = 'tabla';
 

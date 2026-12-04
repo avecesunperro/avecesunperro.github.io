@@ -2,9 +2,9 @@
 import enRevision from '../../../data/precios-en-revision.json';
 import Base from '../../layouts/Base.astro';
 import { piensos, medias, criteriosCalidad } from '../../lib/datos.js';
-import { similares, num, eur, HUMEDAD_ASUMIDA } from '../../lib/calculos.js';
+import { similares, num, eur, HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
-import { barra, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
+import { barra, barrasReparto, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES } from '../../config.js';
 import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
 import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
@@ -85,18 +85,18 @@ const jsonld = {
   <div class="rejilla">
     <div class="tarjeta">
       <div class="pequeno">€ por 1000 kcal</div>
-      <div style="font-size:1.8rem;font-weight:700">{p.eur1000 == null ? '—' : eur(p.eur1000)}</div>
+      <div class="ficha-cifra">{p.eur1000 == null ? '—' : eur(p.eur1000)}</div>
       <div class="pequeno">{p.precio_eur == null ? (enRevision[p.id] ? `Precio en revisión: ${enRevision[p.id]}` : 'Precio no encontrado') : `${eur(p.precio_eur)} el saco · ${eur(p.eurKgSaco)}/kg · precio del ${fecha(p.fecha_precio)}`}</div>
     </div>
     <div class="tarjeta">
       <div class="pequeno">Energía calculada</div>
-      <div style="font-size:1.8rem;font-weight:700">{num(p.kcal100, 0)} kcal/100 g</div>
+      <div class="ficha-cifra">{num(p.kcal100, 0)} kcal/100 g</div>
       <div class="pequeno">EM declarada: {p.em_declarada ? `${num(p.em_declarada, 0)} kcal/kg` : 'No declarado'}</div>
     </div>
     <div class="tarjeta">
       <div class="pequeno">Reparto de la energía</div>
-      <Fragment set:html={barra(p.pct)} />
-      <div class="pequeno" style="margin-top:.4rem">Proteína {num(p.pct.proteina)} % · Grasa {num(p.pct.grasa)} % · CHO {num(p.pct.cho)} %</div>
+      <Fragment set:html={barrasReparto(p.pct)} />
+      <div class="pequeno">Línea blanca: referencia {REFERENCIA_KCAL.proteina} / {REFERENCIA_KCAL.grasa} / {REFERENCIA_KCAL.cho} %</div>
       <div class="pequeno">Perfil {PERFILES[p.perfil].nombre.toLowerCase()}: {PERFILES[p.perfil].regla}</div>
     </div>
   </div>

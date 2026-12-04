@@ -7,7 +7,7 @@ import Ilustracion from '../components/Ilustracion.astro';
 import { barf } from '../lib/barf.js';
 import { piensos } from '../lib/datos.js';
 import { pares } from '../lib/pares.js';
-import { eur, num } from '../lib/calculos.js';
+import { eur, num, MODOS } from '../lib/calculos.js';
 import { tarjeta } from '../lib/html.js';
 import { SITIO, ALTERNATIVAS, PERFILES } from '../config.js';
 
@@ -38,17 +38,39 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
       titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
       descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
   <section class="heroe">
+    <Ilustracion nombre="portada" alt="Perro pensando en su pienso junto a su comedero" clase="heroe-ilustracion">
+      <Fragment set:html={logoGrande} />
+    </Ilustracion>
     <div class="heroe-texto">
       <p class="antetitulo">{SITIO.lema}</p>
-      <h1>¿Cuánto cuesta de verdad el pienso de tu perro?</h1>
+      <h1>¿Estás pagando pienso o marketing?</h1>
       <p>Tu perro no come kilos: come energía. Comparamos {todos.length} piensos por lo que pagas por cada <strong>1000 kcal</strong>, con datos de la etiqueta y el método a la vista. En los deportivos, la energía del más caro cuesta <strong>{num(caro.eur1000 / barato.eur1000)} veces</strong> la del más barato.</p>
       <Buscador id="buscar-portada" grande />
       <p class="heroe-enlaces"><a href="/comparador-piensos">Ver todos los piensos</a><a href="/calculadora-racion-perro">Calcular la ración</a><a href="/comparar">Comparar lado a lado</a></p>
     </div>
-    <Ilustracion nombre="portada" alt="Perro pensando en su pienso junto a su comedero" clase="heroe-ilustracion">
-      <Fragment set:html={logoGrande} />
-    </Ilustracion>
   </section>
+
+  <h2 class="saltar">Modos de búsqueda</h2>
+  <div class="modos-portada">
+    <a class="modo-tarjeta" href="/comparador-piensos?modo=economico">
+      <span class="modo-icono" aria-hidden="true">€</span>
+      <strong>{MODOS.economico.nombre}</strong>
+      <span>{MODOS.economico.para}.</span>
+      <span class="modo-ir">Ver piensos →</span>
+    </a>
+    <div class="modo-tarjeta pronto">
+      <span class="modo-icono" aria-hidden="true">⚖</span>
+      <strong>Mejor calidad-precio</strong>
+      <span>Necesita una nota de calidad con método publicado. Aún no la tenemos, y no la vamos a inventar.</span>
+      <span class="modo-ir pronto">En preparación</span>
+    </div>
+    <a class="modo-tarjeta" href="/comparador-piensos?modo=energia">
+      <span class="modo-icono" aria-hidden="true">⚡</span>
+      <strong>{MODOS.energia.nombre}</strong>
+      <span>{MODOS.energia.para}.</span>
+      <span class="modo-ir">Ver piensos →</span>
+    </a>
+  </div>
 
   <ul class="cifras">
     <li><strong>{todos.length}</strong><span>piensos comparados</span></li>
