@@ -30,7 +30,7 @@ export function barrasReparto(pct) {
   return `<div class="barras-reparto">${filas.map(([k, n, v, r]) => `<div class="br-fila ${k}"><span>${n}</span><span class="br-pista" role="img" aria-label="${n}: ${num(v)} % de la energía; referencia ${r} %"><i style="width:${Math.min(100, Math.max(0, v))}%"></i><b style="left:${r}%" title="Referencia ${r} %"></b></span><span>${num(v)} %</span></div>`).join('')}</div>`;
 }
 
-export const LEYENDA = `<div class="leyenda"><span><i style="background:var(--proteina)"></i>Proteína</span><span><i style="background:var(--grasa)"></i>Grasa</span><span><i style="background:var(--cho)"></i>Hidratos (CHO)</span><span>│ Líneas blancas: referencia ${REFERENCIA_KCAL.proteina} / ${REFERENCIA_KCAL.grasa} / ${REFERENCIA_KCAL.cho}</span></div>`;
+export const LEYENDA = `<div class="leyenda"><span><i style="background:var(--proteina)"></i>Proteína</span><span><i style="background:var(--grasa)"></i>Grasa</span><span><i style="background:var(--cho)"></i>Hidratos (CHO)</span><span>│ Líneas verticales: referencia ${REFERENCIA_KCAL.proteina} / ${REFERENCIA_KCAL.grasa} / ${REFERENCIA_KCAL.cho}</span></div>`;
 
 const COLUMNAS = [
   ['nombre', 'Pienso', false],
