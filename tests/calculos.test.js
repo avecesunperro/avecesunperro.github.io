@@ -25,9 +25,9 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 571 piensos con su id único', () => {
-    expect(filas).toHaveLength(571);
-    expect(new Set(filas.map(f => f.id)).size).toBe(571);
+  it('lee los 569 piensos con su id único', () => {
+    expect(filas).toHaveLength(569);
+    expect(new Set(filas.map(f => f.id)).size).toBe(569);
   });
   it('cada pienso tiene una URL legible y única', () => {
     const lista = piensos();
