@@ -5,5 +5,5 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: process.env.SITE_URL || 'https://piensaensupienso.es',
   trailingSlash: 'ignore',
-  integrations: [sitemap({ filter: page => !page.includes('/gracias') })],
+  integrations: [sitemap({ filter: page => !page.includes('/gracias') && !page.includes('/portada-b') })],
 });

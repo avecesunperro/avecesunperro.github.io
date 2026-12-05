@@ -1,0 +1,325 @@
+---
+// PROPUESTA B de portada (no enlazada, fuera del mapa del sitio y con noindex).
+// Idea: el «ticket de compra». Sin vídeo: la cabecera enseña lo que de verdad compras en un saco,
+// luego una calculadora de cuánto te cuesta tu perro al mes y una sola tabla de la energía más barata.
+// Todos los números salen de los datos en cada compilación.
+import Base from '../layouts/Base.astro';
+import Buscador from '../components/Buscador.astro';
+import { piensos } from '../lib/datos.js';
+import { barf } from '../lib/barf.js';
+import { eur, num, gramosDia, coste } from '../lib/calculos.js';
+import { PERRO_TIPO, kcalPerroTipo } from '../lib/html.js';
+
+const todos = piensos();
+const conPrecio = todos.filter(p => p.eur1000 != null);
+const porTipo = t => conPrecio.filter(p => p.tipo === t);
+const deportivos = porTipo('deportivo');
+const casa = porTipo('mantenimiento');
+const cachorros = porTipo('cachorro');
+const mer = kcalPerroTipo();
+
+// Ticket: el deportivo con la energía más barata en saco grande (≥ 10 kg)
+const t = deportivos.find(p => p.formato_kg >= 10 && p.precio?.total != null) ?? deportivos[0];
+const kcalSaco = t.formato_kg * t.kcal100 * 10;
+const diasSaco = kcalSaco / mer;
+
+// La cifra grande: cuántas veces cuesta la energía del deportivo más caro frente al más barato (sacos ≥ 10 kg: lo justo)
+const grandes = deportivos.filter(p => p.formato_kg >= 10);
+const veces = grandes.at(-1).eur1000 / grandes[0].eur1000;
+
+// Calculadora: el más barato, la mitad de la tabla y el más caro de cada tipo
+const resumen = lista => {
+  const m = lista[Math.floor(lista.length / 2)];
+  return { barato: { n: lista[0].nombre, e: lista[0].eur1000 }, medio: { e: m.eur1000 }, caro: { n: lista.at(-1).nombre, e: lista.at(-1).eur1000 }, total: lista.length };
+};
+// Solo sacos de 10 kg o más: un saco pequeño (o un pienso para razas mini) no es justo para un perro de 25 kg.
+const saco10 = l => l.filter(p => p.formato_kg >= 10);
+const CALC = { casa: resumen(saco10(casa)), deporte: resumen(saco10(deportivos)) };
+
+const tablas = [
+  { id: 'deportivo', nombre: 'Deportivo', lista: deportivos.slice(0, 8), href: '/comparador-piensos?tipo=deportivo' },
+  { id: 'mantenimiento', nombre: 'Perro de casa', lista: casa.slice(0, 8), href: '/comparador-piensos?tipo=mantenimiento' },
+  { id: 'cachorro', nombre: 'Cachorro', lista: cachorros.slice(0, 8), href: '/comparador-piensos?tipo=cachorro' },
+];
+const ultima = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaLarga = iso => { const [a, m, d] = iso.split('-'); return `${Number(d)} de ${MESES[Number(m) - 1]} de ${a}`; };
+---
+<Base noindex titulo="Propuesta B · A veces un perro piensa en su pienso" descripcion="Propuesta de portada: el ticket del pienso.">
+  <p class="pb-borrador">Propuesta B de portada. No está publicada ni enlazada.</p>
+
+  <!-- 1. Cabecera: el ticket -->
+  <section class="pb-heroe">
+    <div class="pb-heroe-texto">
+      <p class="antetitulo">Comparador de piensos sin publicidad</p>
+      <h1>Tu perro no come kilos. <span>Come energía.</span></h1>
+      <p class="pb-entradilla">El precio del saco no dice cuánto te cuesta alimentarle. Lo que importa es cuánto pagas por cada 1000 kcal. Lo calculamos para {todos.length} piensos con los datos de su etiqueta.</p>
+      <Buscador id="buscar-b" grande />
+      <p class="pb-enlaces"><a href="/comparador-piensos">Ver todos los piensos</a><a href="/calculadora-racion-perro">Calcular su ración</a></p>
+    </div>
+
+    <figure class="pb-ticket" aria-labelledby="pb-ticket-pie">
+      <div class="pb-ticket-papel">
+        <p class="pb-ticket-cab">TICKET DE TU SACO</p>
+        <p class="pb-ticket-prod">{t.nombre}</p>
+        <p class="pb-ticket-sub">{t.precio.tienda} · {fechaLarga(t.fecha_precio || ultima)}</p>
+        <dl>
+          <div><dt>1 saco de {num(t.formato_kg, 0)} kg</dt><dd>{eur(t.precio.total)}</dd></div>
+          <div><dt>Precio por kilo</dt><dd>{eur(t.eurKg)}</dd></div>
+          <div class="pb-raya"><dt>Energía dentro del saco</dt><dd>{num(kcalSaco / 1000, 0)} mil kcal</dd></div>
+          <div><dt>Le dura a un perro de {PERRO_TIPO.peso} kg*</dt><dd>{num(diasSaco, 0)} días</dd></div>
+          <div class="pb-total"><dt>Lo que pagas de verdad</dt><dd>{eur(t.eur1000)}<small>por 1000 kcal</small></dd></div>
+        </dl>
+        <p class="pb-ticket-gracias">Es la energía deportiva más barata de nuestra tabla en saco grande</p>
+      </div>
+      <figcaption id="pb-ticket-pie" class="pequeno">* {PERRO_TIPO.texto}. Precio de tienda sin envío. <a href={`/pienso/${t.slug}`}>Ver la ficha</a></figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. La cifra -->
+  <section class="pb-cifra" aria-label="La diferencia de precio">
+    <p class="pb-cifra-num">×{num(veces)}</p>
+    <p class="pb-cifra-texto">Entre los {grandes.length} piensos deportivos en saco de 10 kg o más, la energía del más caro (<a href={`/pienso/${grandes.at(-1).slug}`}>{grandes.at(-1).nombre}</a>) cuesta <strong>{num(veces)} veces</strong> la del más barato (<a href={`/pienso/${grandes[0].slug}`}>{grandes[0].nombre}</a>).</p>
+  </section>
+
+  <!-- 3. Calculadora -->
+  <section class="pb-calc" aria-labelledby="pb-calc-titulo">
+    <h2 id="pb-calc-titulo">¿Cuánto te cuesta tu perro al mes?</h2>
+    <form class="pb-calc-form" data-calc={JSON.stringify(CALC)} onsubmit="return false">
+      <label for="pb-peso">Peso de tu perro: <output id="pb-peso-txt" for="pb-peso">25 kg</output></label>
+      <input id="pb-peso" type="range" min="3" max="50" step="1" value="25" />
+      <fieldset>
+        <legend>Qué hace</legend>
+        <label><input type="radio" name="pb-act" value="casa" checked /> Vida de casa</label>
+        <label><input type="radio" name="pb-act" value="deporte" /> Deporte o trabajo</label>
+      </fieldset>
+    </form>
+    <div class="pb-calc-res" aria-live="polite">
+      <div><span class="pb-r-et">Con el más barato</span><strong id="pb-r-barato">—</strong><span class="pequeno" id="pb-n-barato"></span></div>
+      <div><span class="pb-r-et">Con uno del montón</span><strong id="pb-r-medio">—</strong><span class="pequeno">el de la mitad de la tabla</span></div>
+      <div><span class="pb-r-et">Con el más caro</span><strong id="pb-r-caro">—</strong><span class="pequeno" id="pb-n-caro"></span></div>
+    </div>
+    <p class="pequeno">Piensos en saco de 10 kg o más. Cálculo orientativo: 70 × peso<sup>0,75</sup> × 1,6 para vida de casa y × 2 para deporte o trabajo moderado. Cada perro es distinto: para su ración exacta, <a href="/calculadora-racion-perro">usa la calculadora</a>.</p>
+  </section>
+
+  <!-- 4. Tabla única -->
+  <section class="pb-tabla" aria-labelledby="pb-tabla-titulo">
+    <div class="pb-tabla-cab">
+      <h2 id="pb-tabla-titulo">La energía más barata</h2>
+      <div class="pb-tipos" role="group" aria-label="Tipo de pienso">
+        {tablas.map((x, i) => <button type="button" data-tipo={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.nombre}</button>)}
+      </div>
+    </div>
+    {tablas.map((x, i) => (
+      <div class="pb-panel" data-panel={x.id}>
+        <h3 class="pb-panel-titulo">{x.nombre}</h3>
+        <div class="tabla-envoltura">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">Pienso</th><th scope="col" class="n">€ / kg</th><th scope="col" class="n">kcal / 100 g</th><th scope="col" class="n">€ / 1000 kcal</th></tr></thead>
+            <tbody>
+              {x.lista.map((p, j) => (
+                <tr>
+                  <td class="n">{j + 1}</td>
+                  <td><a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a></td>
+                  <td class="n">{eur(p.eurKg)}</td>
+                  <td class="n">{num(p.kcal100, 0)}</td>
+                  <td class="n"><strong>{eur(p.eur1000)}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="pequeno"><a href={x.href}>Ver los {(x.id === 'deportivo' ? deportivos : x.id === 'mantenimiento' ? casa : cachorros).length} de {x.nombre.toLowerCase()} →</a></p>
+      </div>
+    ))}
+    <p class="pequeno">Ordenados solo por lo que cuesta su energía. Que un pienso esté arriba no dice que sea mejor: dice que es más barato alimentar con él.</p>
+  </section>
+
+  <!-- 5. Honestidad -->
+  <section class="pb-honesto" aria-labelledby="pb-honesto-titulo">
+    <h2 id="pb-honesto-titulo">Lo que sabemos y lo que no</h2>
+    <div class="pb-col">
+      <div>
+        <h3>Lo que sí</h3>
+        <ul>
+          <li>Proteína, grasa, humedad, cenizas y fibra de la etiqueta.</li>
+          <li>Las kcal que salen de ahí, con el método a la vista.</li>
+          <li>Precios revisados cada semana. Última revisión: {fechaLarga(ultima)}.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lo que no</h3>
+        <ul>
+          <li>La calidad de la proteína ni cuánto digiere tu perro.</li>
+          <li>Si a tu perro en concreto le sienta bien.</li>
+          <li>Por eso no damos «nota de calidad»: no la vamos a inventar.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lo que nunca</h3>
+        <ul>
+          <li>Publicidad, enlaces de afiliado ni dinero de marcas.</li>
+          <li>Esconder un error: si ves uno, <a href="/correcciones">avísanos</a> y se corrige a la vista.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Accesos compactos -->
+  <nav class="pb-accesos" aria-label="Según tu perro">
+    <a href="/pienso-perro-de-trabajo"><strong>De trabajo o deporte</strong><span>{deportivos.length} piensos</span></a>
+    <a href="/comparador-piensos?tipo=mantenimiento"><strong>De casa</strong><span>{casa.length} piensos</span></a>
+    <a href="/comparador-piensos?tipo=cachorro"><strong>Cachorro</strong><span>{cachorros.length} piensos</span></a>
+    <a href="/comparador-barf"><strong>BARF</strong><span>{barf().length} menús</span></a>
+    <a href="/precio-real-del-pienso"><strong>Por qué el precio por kilo engaña</strong><span>La explicación</span></a>
+  </nav>
+</Base>
+
+<script>
+  // Calculadora
+  const form = document.querySelector<HTMLFormElement>('.pb-calc-form')!;
+  const D = JSON.parse(form.dataset.calc!);
+  const peso = form.querySelector<HTMLInputElement>('#pb-peso')!;
+  const txt = document.getElementById('pb-peso-txt')!;
+  const fmt = (x: number) => x.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
+  function calcular() {
+    const act = (form.querySelector<HTMLInputElement>('input[name="pb-act"]:checked')!).value;
+    const factor = act === 'casa' ? 1.6 : 2;
+    const kcal = 70 * Math.pow(Number(peso.value), 0.75) * factor;
+    const mes = (e: number) => kcal / 1000 * e * 30.4;
+    const r = D[act];
+    txt.textContent = `${peso.value} kg`;
+    document.getElementById('pb-r-barato')!.textContent = `${fmt(mes(r.barato.e))} al mes`;
+    document.getElementById('pb-r-medio')!.textContent = `${fmt(mes(r.medio.e))} al mes`;
+    document.getElementById('pb-r-caro')!.textContent = `${fmt(mes(r.caro.e))} al mes`;
+    document.getElementById('pb-n-barato')!.textContent = r.barato.n;
+    document.getElementById('pb-n-caro')!.textContent = r.caro.n;
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+
+  // Tabla: un tipo cada vez (sin JavaScript se ven los tres)
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('.pb-tipos button')];
+  const paneles = [...document.querySelectorAll<HTMLElement>('.pb-panel')];
+  document.querySelector('.pb-tabla')!.classList.add('pb-js');
+  function mostrar(id: string) {
+    botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tipo === id)));
+    paneles.forEach(p => { p.hidden = p.dataset.panel !== id; });
+  }
+  botones.forEach(b => b.addEventListener('click', () => mostrar(b.dataset.tipo!)));
+  mostrar(botones[0].dataset.tipo!);
+</script>
+
+<style>
+  .pb-borrador { margin: 1rem 0 0; padding: .4rem .8rem; border: 2px dashed var(--marron); color: var(--marron); font-size: .85rem; font-weight: 600; display: inline-block; }
+
+  /* 1. Cabecera con ticket */
+  .pb-heroe { display: grid; grid-template-columns: 1.15fr .85fr; gap: 3.5rem; align-items: center; padding: 2.5rem 0 3rem; }
+  .pb-heroe > * { min-width: 0; }
+  .pb-heroe h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); line-height: .98; letter-spacing: -.035em; margin: .8rem 0 1rem; }
+  .pb-heroe h1 span { display: block; color: var(--acento); }
+  .pb-entradilla { font-size: 1.15rem; color: var(--suave); max-width: 34rem; }
+  .pb-heroe :global(.buscador) { margin-top: 1.4rem; }
+  .pb-enlaces { display: flex; gap: .4rem 1.4rem; flex-wrap: wrap; font-weight: 600; margin-top: .9rem; }
+
+  .pb-ticket { margin: 0; justify-self: center; width: 100%; max-width: 380px; }
+  .pb-ticket-papel {
+    background: var(--tarjeta); border: var(--borde); box-shadow: 8px 8px 0 var(--bosque);
+    padding: 1.4rem 1.4rem 1.6rem; transform: rotate(1.5deg);
+    font-variant-numeric: tabular-nums;
+    /* borde de abajo dentado, como un ticket cortado */
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 10px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 10px repeat-x;
+    padding-bottom: 2rem;
+  }
+  .pb-ticket-cab { margin: 0; text-align: center; font-family: var(--titular); font-weight: 800; letter-spacing: .2em; font-size: .8rem; border-bottom: 2px dashed var(--bosque); padding-bottom: .6rem; }
+  .pb-ticket-prod { margin: .9rem 0 0; font-family: var(--titular); font-weight: 800; font-size: 1.2rem; line-height: 1.2; }
+  .pb-ticket-sub { margin: .1rem 0 .8rem; font-size: .82rem; color: var(--suave); }
+  .pb-ticket dl { margin: 0; }
+  .pb-ticket dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; font-size: .93rem; }
+  .pb-ticket dt { color: var(--suave); }
+  .pb-ticket dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; }
+  .pb-ticket .pb-raya { border-top: 1px dashed var(--bosque); margin-top: .3rem; padding-top: .6rem; }
+  .pb-ticket .pb-total { border-top: 3px double var(--bosque); border-bottom: 3px double var(--bosque); margin-top: .6rem; padding: .7rem 0; align-items: center; }
+  .pb-ticket .pb-total dt { color: var(--tinta); font-weight: 700; }
+  .pb-ticket .pb-total dd { font-family: var(--titular); font-size: 1.9rem; font-weight: 800; line-height: 1; background: var(--naranja); padding: .25rem .45rem; }
+  .pb-ticket .pb-total small { display: block; font-family: var(--texto); font-size: .68rem; font-weight: 600; }
+  .pb-ticket-gracias { margin: .9rem 0 0; text-align: center; font-size: .8rem; color: var(--suave); }
+  .pb-ticket figcaption { margin-top: 1rem; text-align: center; }
+
+  /* 2. La cifra */
+  .pb-cifra { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; background: var(--bosque); color: #EDE9DA; padding: 2rem 2.2rem; margin: 1rem calc(50% - 50vw) 0; padding-left: max(2.2rem, calc(50vw - 560px + 1rem)); padding-right: max(2.2rem, calc(50vw - 560px + 1rem)); }
+  .pb-cifra-num { margin: 0; font-family: var(--titular); font-weight: 800; font-size: clamp(4rem, 11vw, 8rem); line-height: .9; color: var(--naranja); letter-spacing: -.04em; }
+  .pb-cifra-texto { margin: 0; font-size: 1.25rem; max-width: 36rem; }
+  .pb-cifra-texto strong, .pb-cifra-texto a { color: #fff; }
+
+  /* 3. Calculadora */
+  .pb-calc { margin-top: 3.5rem; }
+  .pb-calc-form { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2.5rem; align-items: end; background: var(--tarjeta); border: var(--borde); padding: 1.2rem 1.4rem; }
+  .pb-calc-form > label { grid-column: 1; font-weight: 700; }
+  .pb-calc-form output { font-family: var(--titular); font-size: 1.4rem; margin-left: .3rem; }
+  .pb-calc-form input[type="range"] { grid-column: 1; width: 100%; accent-color: var(--bosque); height: 2rem; }
+  .pb-calc-form fieldset { grid-column: 2; grid-row: 1 / span 2; border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .pb-calc-form legend { font-weight: 700; margin-bottom: .3rem; padding: 0; }
+  .pb-calc-form fieldset label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+  .pb-calc-form input[type="radio"] { accent-color: var(--bosque); width: 1.1rem; height: 1.1rem; }
+  .pb-calc-res { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--borde); border-top: 0; }
+  .pb-calc-res > div { padding: 1.1rem 1.4rem; display: flex; flex-direction: column; gap: .2rem; }
+  .pb-calc-res > div + div { border-left: var(--borde); }
+  .pb-calc-res > div:first-child { background: var(--ocre-claro); }
+  .pb-r-et { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--suave); }
+  .pb-calc-res strong { font-family: var(--titular); font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+  /* 4. Tabla */
+  .pb-tabla { margin-top: 3.5rem; }
+  .pb-tabla-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; border-top: 4px solid var(--bosque); padding-top: .7rem; margin-bottom: 1rem; }
+  .pb-tabla-cab h2 { margin: 0; border: 0; padding: 0; }
+  .pb-tipos { display: none; border: var(--borde); background: var(--tarjeta); }
+  .pb-js .pb-tipos { display: flex; }
+  .pb-tipos button { font: 700 .92rem/1 var(--titular); color: var(--tinta); background: transparent; border: 0; padding: .65rem 1rem; cursor: pointer; }
+  .pb-tipos button + button { border-left: var(--borde); }
+  .pb-tipos button:hover { background: var(--elevado); }
+  .pb-tipos button[aria-pressed="true"] { background: var(--naranja); }
+  .pb-panel-titulo { margin: 1.2rem 0 .5rem; }
+  .pb-js .pb-panel-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pb-tabla table { width: 100%; }
+  .pb-tabla td a { color: var(--tinta); }
+  .pb-tabla tbody tr:first-child { background: var(--ocre-claro); }
+
+  /* 5. Honestidad */
+  .pb-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: var(--borde); background: var(--tarjeta); }
+  .pb-col > div { padding: 1rem 1.3rem; }
+  .pb-col > div + div { border-left: var(--borde); }
+  .pb-col h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+  .pb-col > div:last-child h3 { color: var(--marron); }
+  .pb-col ul { margin: 0; padding-left: 1.1rem; }
+  .pb-col li { margin: .3rem 0; }
+
+  /* 6. Accesos */
+  .pb-accesos { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 3rem; border: var(--borde); }
+  .pb-accesos a { display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--tinta); background: var(--tarjeta); transition: background .15s; }
+  .pb-accesos a + a { border-left: var(--borde); }
+  .pb-accesos a:hover { background: var(--naranja); color: var(--tinta); }
+  .pb-accesos strong { font-family: var(--titular); font-size: 1.05rem; line-height: 1.2; }
+  .pb-accesos span { font-size: .85rem; color: var(--suave); }
+
+  @media (max-width: 900px) {
+    .pb-heroe { grid-template-columns: 1fr; gap: 2.5rem; }
+    .pb-accesos { grid-template-columns: repeat(2, 1fr); }
+    .pb-accesos a { border-left: 0 !important; border-top: var(--borde); }
+    .pb-accesos a:nth-child(-n+2) { border-top: 0; }
+    .pb-accesos a:nth-child(even) { border-left: var(--borde) !important; }
+    .pb-accesos a:last-child { grid-column: 1 / -1; border-left: 0 !important; }
+  }
+  @media (max-width: 760px) {
+    .pb-cifra { grid-template-columns: 1fr; gap: .6rem; padding: 1.6rem 1rem; }
+    .pb-calc-form { grid-template-columns: 1fr; }
+    .pb-calc-form fieldset { grid-column: 1; grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: .4rem 1.2rem; }
+    .pb-calc-res { grid-template-columns: 1fr; }
+    .pb-calc-res > div + div { border-left: 0; border-top: var(--borde); }
+    .pb-col { grid-template-columns: 1fr; }
+    .pb-col > div + div { border-left: 0; border-top: var(--borde); }
+    .pb-tabla th:nth-child(1), .pb-tabla td:nth-child(1), .pb-tabla th:nth-child(4), .pb-tabla td:nth-child(4) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pb-ticket-papel { transform: none; } }
+</style>

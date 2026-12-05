@@ -35,8 +35,10 @@ if (ejemplo) ejemplo.slug = pares(todos).find(x => (x.a.id === ejemplo.a.id && x
 const ultimaRevision = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaLarga = (iso) => { if (!iso) return '—'; const [a, m, d] = iso.split('-'); return `${Number(d)} ${MESES[Number(m) - 1]} ${a}`; };
-const caro = [...deportivos].sort((a, b) => b.eur1000 - a.eur1000)[0];
-const barato = deportivos[0];
+// Solo sacos de 10 kg o más: un saco pequeño siempre sale más caro y la cifra no sería justa.
+const grandes = deportivos.filter(p => p.formato_kg >= 10);
+const caro = grandes.at(-1);
+const barato = grandes[0];
 // Solo sacos grandes (≥ 10 kg): un saco de 1,5 kg siempre sale más caro por kilo y la comparación no sería justa.
 const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null && x.a.formato_kg >= 10 && x.b.formato_kg >= 10)
   .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 4);
@@ -51,7 +53,7 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
     <div class="heroe-texto">
       <p class="antetitulo">{SITIO.lema}</p>
       <h1>¿Estás pagando pienso o marketing?</h1>
-      <p>Tu perro no come kilos: come energía. Comparamos {todos.length} piensos por lo que pagas por cada <strong>1000 kcal</strong>, con datos de la etiqueta y el método a la vista. En los deportivos, la energía del más caro cuesta <strong>{num(caro.eur1000 / barato.eur1000)} veces</strong> la del más barato.</p>
+      <p>Tu perro no come kilos: come energía. Comparamos {todos.length} piensos por lo que pagas por cada <strong>1000 kcal</strong>, con datos de la etiqueta y el método a la vista. En los deportivos de saco grande, la energía del más caro cuesta <strong>{num(caro.eur1000 / barato.eur1000)} veces</strong> la del más barato.</p>
       <Buscador id="buscar-portada" grande />
       <p class="heroe-enlaces"><a href="/comparador-piensos">Ver todos los piensos</a><a href="/calculadora-racion-perro">Calcular la ración</a><a href="/comparar">Comparar lado a lado</a></p>
     </div>

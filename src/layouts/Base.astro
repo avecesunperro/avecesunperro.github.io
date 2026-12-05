@@ -4,8 +4,8 @@ import { SITIO, RELACIONES_COMERCIALES, CON_INGRESOS } from '../config.js';
 import Buscador from '../components/Buscador.astro';
 import Logo from '../components/Logo.astro';
 
-interface Props { titulo: string; descripcion?: string; jsonld?: object | null; }
-const { titulo, descripcion = SITIO.descripcion, jsonld = null } = Astro.props;
+interface Props { titulo: string; descripcion?: string; jsonld?: object | null; noindex?: boolean; }
+const { titulo, descripcion = SITIO.descripcion, jsonld = null, noindex = false } = Astro.props;
 // BASE_PATH: subcarpeta cuando la web se sirve en GitHub Pages (los enlaces los ajusta scripts/aplicar-base.mjs).
 const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const canonica = `${String(Astro.site).replace(/\/$/, '')}${BASE}${Astro.url.pathname}`;
@@ -28,6 +28,7 @@ const menu = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
