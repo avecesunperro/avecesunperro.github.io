@@ -1,203 +1,266 @@
 ---
-import Anuncio from '../components/Anuncio.astro';
+// PORTADA · «El semanario».
+// Idea de la web: que la gente entienda lo que come su perro mirando tres cosas a la vez:
+// lo que necesita según su actividad, lo que cuesta de verdad y la calidad que se puede comprobar.
+// La portada es la primera página de un periódico que cambia cada semana con la revisión de precios.
+// Todos los números salen de los datos en cada compilación; nada está escrito a mano.
+import '@fontsource-variable/fraunces';
 import Base from '../layouts/Base.astro';
 import Buscador from '../components/Buscador.astro';
-import HeroeVideo from '../components/HeroeVideo.astro';
-import Ilustracion from '../components/Ilustracion.astro';
+import { piensos, retirados, criteriosCalidad } from '../lib/datos.js';
 import { barf } from '../lib/barf.js';
-import { piensos } from '../lib/datos.js';
-import { pares } from '../lib/pares.js';
-import { eur, num, MODOS, gramosDia, coste } from '../lib/calculos.js';
-import { tarjeta, PERRO_TIPO, kcalPerroTipo } from '../lib/html.js';
-import { SITIO, ALTERNATIVAS, PERFILES } from '../config.js';
+import { calidadMinima, gramosDia, coste } from '../lib/calculos.js';
+import { PERRO_TIPO, kcalPerroTipo } from '../lib/html.js';
+import { PERFILES, SITIO } from '../config.js';
+import cambios from '../../data/cambios.json';
 
 const todos = piensos();
 const conPrecio = todos.filter(p => p.eur1000 != null);
-const deportivos = conPrecio.filter(p => p.tipo === 'deportivo');
-const rankings = [
-  { id: 'deportivo', nombre: 'Deportivo', lista: deportivos.slice(0, 4), enlace: '/comparador-piensos?tipo=deportivo' },
-  { id: 'mantenimiento', nombre: 'Perro de casa', lista: conPrecio.filter(p => p.tipo === 'mantenimiento').slice(0, 4), enlace: '/comparador-piensos?tipo=mantenimiento' },
-  { id: 'cachorro', nombre: 'Cachorro', lista: conPrecio.filter(p => p.tipo === 'cachorro').slice(0, 4), enlace: '/comparador-piensos?tipo=cachorro' },
-].filter(r => r.lista.length);
-const nBarf = barf().length;
+const pasa = (p: any) => calidadMinima(p, criteriosCalidad).pasa;
+const dep = conPrecio.filter(p => p.tipo === 'deportivo');
+const grandes = dep.filter(p => p.formato_kg >= 10);
+const caro = grandes.at(-1), barato = grandes[0];
+const veces = caro.eur1000 / barato.eur1000;
 const mer = kcalPerroTipo();
-// Ejemplo real: dos deportivos en sacos de 10 kg o más donde el más barato por kilo es el más caro por energía.
-// Se eligen de los datos en cada compilación (los precios cambian cada semana). Fuera los light y dietas,
-// que tienen menos energía a propósito. Si no hay un caso claro (≥ 4 % en las dos cosas), no se muestra.
-const candidatos = deportivos.filter(p => p.formato_kg >= 10 && p.eurKg != null && !/light|reduc|renal|weight|diet|obes|senior|steril|castr/i.test(p.nombre));
-let ejemplo = null, mejor = 0.04;
+
+// Listas por actividad: los más baratos por energía entre los que pasan la calidad mínima
+const listas = [
+  { titulo: 'Deporte y trabajo', sub: 'Pasan la calidad mínima. € por 1000 kcal', l: dep.filter(pasa).slice(0, 5), href: '/comparador-piensos?tipo=deportivo&modo=economico' },
+  { titulo: 'Perro de casa', sub: 'Saco de 10 kg o más, pasan la calidad mínima', l: conPrecio.filter(p => p.tipo === 'mantenimiento' && p.formato_kg >= 10).filter(pasa).slice(0, 4), href: '/comparador-piensos?tipo=mantenimiento&modo=economico' },
+  { titulo: 'Cachorro', sub: 'Pasan la calidad mínima de crecimiento', l: conPrecio.filter(p => p.tipo === 'cachorro').filter(pasa).slice(0, 4), href: '/comparador-piensos?tipo=cachorro&modo=economico' },
+];
+
+// Calidad: lo que se puede comprobar en la etiqueta
+const evaluados = todos.map(p => calidadMinima(p, criteriosCalidad));
+const nPasan = evaluados.filter(c => c.pasa).length;
+const nNoLlegan = evaluados.filter(c => !c.pasa && !c.incompleto).length;
+const nIncompletos = evaluados.filter(c => c.incompleto).length;
+
+// Precio: un caso real de la tabla donde el precio por kilo engaña (sacos ≥ 10 kg, fuera light y dietas)
+const candidatos = grandes.filter(p => p.eurKg != null && !/light|reduc|renal|weight|diet|obes|senior|steril|castr/i.test(p.nombre));
+let ejemplo: any = null, mejor = 0.04;
 for (const a of candidatos) for (const b of candidatos) {
   if (!(a.eurKg < b.eurKg && a.eur1000 > b.eur1000)) continue;
-  const fuerza = Math.min((b.eurKg - a.eurKg) / a.eurKg, (a.eur1000 - b.eur1000) / b.eur1000);
-  if (fuerza >= mejor) { mejor = fuerza; ejemplo = { a, b }; }
+  const f = Math.min((b.eurKg - a.eurKg) / a.eurKg, (a.eur1000 - b.eur1000) / b.eur1000);
+  if (f >= mejor) { mejor = f; ejemplo = { a, b }; }
 }
-if (ejemplo) ejemplo.slug = pares(todos).find(x => (x.a.id === ejemplo.a.id && x.b.id === ejemplo.b.id) || (x.a.id === ejemplo.b.id && x.b.id === ejemplo.a.id))?.slug;
-const ultimaRevision = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const fechaLarga = (iso) => { if (!iso) return '—'; const [a, m, d] = iso.split('-'); return `${Number(d)} ${MESES[Number(m) - 1]} ${a}`; };
-// Solo sacos de 10 kg o más: un saco pequeño siempre sale más caro y la cifra no sería justa.
-const grandes = deportivos.filter(p => p.formato_kg >= 10);
-const caro = grandes.at(-1);
-const barato = grandes[0];
-// Solo sacos grandes (≥ 10 kg): un saco de 1,5 kg siempre sale más caro por kilo y la comparación no sería justa.
-const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null && x.a.formato_kg >= 10 && x.b.formato_kg >= 10)
-  .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 4);
+
+const ultima = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
+const fechaTxt = new Date(ultima + 'T12:00:00Z').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const erratas = [...cambios].reverse().slice(0, 4);
+const nRetirados = Object.keys(retirados).length;
+const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 ---
 <Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
-      titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
-      descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
-  <HeroeVideo video="pienso" textos={[
-    { rotulo: 'Lo que cae en el plato', texto: 'El saco se vende con fotos. Tu perro come lo que va dentro.' },
-    { rotulo: 'Lo que comparamos', texto: 'Lo que cuesta de verdad su energía: € por cada 1000 kcal.', enlace: { href: '/comparador-piensos', texto: 'Ver el comparador →' } },
-  ]}>
-    <div class="heroe-texto">
-      <p class="antetitulo">{SITIO.lema}</p>
-      <h1>¿Estás pagando pienso o marketing?</h1>
-      <p>Tu perro no come kilos: come energía. Comparamos {todos.length} piensos por lo que pagas por cada <strong>1000 kcal</strong>, con datos de la etiqueta y el método a la vista. En los deportivos de saco grande, la energía del más caro cuesta <strong>{num(caro.eur1000 / barato.eur1000)} veces</strong> la del más barato.</p>
+      titulo="A veces un perro piensa en su pienso: entiende lo que come tu perro"
+      descripcion="Lo que come tu perro, explicado: lo que necesita según su actividad, lo que cuesta de verdad (€ por cada 1000 kcal) y la calidad que se puede comprobar en la etiqueta. Sin publicidad.">
+  <div class="pe">
+    <header class="pe-cab">
+      <p class="pe-titulo">Piensa en su Pienso</p>
+      <p class="pe-lema">Para entender lo que come tu perro: lo que necesita, lo que cuesta y lo que lleva.</p>
+      <p class="pe-fecha"><span>Edición semanal de precios · {todos.length} piensos</span><span>{fechaTxt}</span><span>Sin publicidad · Gratis</span></p>
+    </header>
+
+    <section class="pe-consulta" aria-labelledby="consulta-titulo">
+      <h1 id="consulta-titulo">¿Qué come tu perro?</h1>
+      <p>Escribe su pienso y te lo explicamos: para qué perro sirve, cuánto te cuesta de verdad y qué calidad se puede comprobar.</p>
       <Buscador id="buscar-portada" grande />
-      <p class="heroe-enlaces"><a href="/comparador-piensos">Ver todos los piensos</a><a href="/calculadora-racion-perro">Calcular la ración</a><a href="/comparar">Comparar lado a lado</a></p>
-    </div>
-  </HeroeVideo>
-
-  <h2>¿Qué perro tienes?</h2>
-  <div class="accesos">
-    <a class="acceso" href="/pienso-perro-de-trabajo">
-      <Ilustracion nombre="perro-trabajo" alt="" />
-      <strong>De trabajo o deporte</strong><span>Caza, IGP, detección, agility, canicross</span>
-    </a>
-    <a class="acceso" href="/comparador-piensos?tipo=mantenimiento">
-      <Ilustracion nombre="perro-casa" alt="" />
-      <strong>De casa</strong><span>Adulto con actividad normal</span>
-    </a>
-    <a class="acceso" href="/comparador-piensos?tipo=cachorro">
-      <Ilustracion nombre="cachorro" alt="" />
-      <strong>Cachorro</strong><span>Piensos de crecimiento</span>
-    </a>
-    <a class="acceso" href="/comparador-barf">
-      <Ilustracion nombre="barf" alt="" />
-      <strong>BARF</strong><span>Comida cruda: lo que cuesta de verdad</span>
-    </a>
-  </div>
-  <p class="modos-linea">O busca por objetivo:
-    <a href="/comparador-piensos?modo=economico">{MODOS.economico.nombre}</a>
-    <a href="/comparador-piensos?modo=energia">{MODOS.energia.nombre}</a>
-    <span title="Necesita una nota de calidad con método publicado. Aún no la tenemos, y no la vamos a inventar.">Mejor calidad-precio <em>(en preparación)</em></span>
-  </p>
-
-  {ejemplo && (
-    <section class="ejemplo-real" aria-labelledby="ejemplo-titulo">
-      <h2 id="ejemplo-titulo">El precio por kilo engaña: un caso de nuestra tabla</h2>
-      <p class="entradilla">Dos piensos deportivos en sacos grandes. Mirando el precio por kilo, ganaría el primero. Mirando lo que tu perro necesita, la energía, gana el segundo.</p>
-      <div class="ej-pares">
-        {[ejemplo.a, ejemplo.b].map((p, i) => (
-          <article class:list={['ej-pienso', { 'ej-gana': i === 1 }]}>
-            <p class="ej-veredicto">{i === 0 ? 'Parece más barato' : 'Es más barato de verdad'}</p>
-            <h3><a href={`/pienso/${p.slug}`}>{p.nombre}</a></h3>
-            <dl>
-              <div><dt>Precio por kilo</dt><dd>{eur(p.eurKg)}</dd></div>
-              <div><dt>Energía</dt><dd>{num(p.kcal100, 0)} kcal / 100 g</dd></div>
-              <div class="ej-clave"><dt>€ por cada 1000 kcal</dt><dd>{eur(p.eur1000)}</dd></div>
-              <div><dt>Ración al día*</dt><dd>{num(gramosDia(mer, p.kcal100), 0)} g</dd></div>
-              <div><dt>Al mes*</dt><dd>{eur(coste(mer, p).mes)}</dd></div>
-            </dl>
-          </article>
-        ))}
-      </div>
-      <p class="pequeno">* Para un {PERRO_TIPO.texto}. Con el segundo come menos gramos, el saco le dura más y al mes pagas {eur(coste(mer, ejemplo.a).mes - coste(mer, ejemplo.b).mes)} menos. No es una fortuna; es lo contrario de lo que decía el precio por kilo. Precios de tienda, sin envío ni ofertas. <a href={ejemplo.slug ? `/comparar/${ejemplo.slug}` : `/comparar?ids=${ejemplo.a.id},${ejemplo.b.id}`}>Verlos lado a lado →</a></p>
     </section>
-  )}
 
-  <h2>Cómo funciona</h2>
-  <ol class="pasos-portada">
-    <li><strong>Leemos la etiqueta</strong><span>Proteína, grasa, humedad, cenizas y fibra de cada pienso, con su fuente.</span></li>
-    <li><strong>Calculamos la energía</strong><span>Las kcal por 100 g y de dónde vienen: proteína, grasa o hidratos.</span></li>
-    <li><strong>Dividimos el precio</strong><span>€ por cada 1000 kcal: lo que te cuesta de verdad alimentar a tu perro.</span></li>
-  </ol>
-  <p class="pequeno"><a href="/precio-real-del-pienso">Por qué el precio por kilo engaña</a> · <a href="/metodo">El método completo</a></p>
+    <div class="pe-rejilla">
+      <article class="pe-portada">
+        <p class="pe-cintillo">Precios de esta semana</p>
+        <h2 class="pe-h1">La energía del pienso deportivo más caro cuesta {fmt(veces, 1)} veces la del más barato</h2>
+        <p class="pe-subtitulo">Los dos sacos prometen «alto rendimiento». Lo que cambia es lo que pagas por cada 1000 kcal.</p>
+        <div class="pe-dos">
+          <p><span class="pe-num pe-num-marca">{fmt(barato.eur1000)} €</span><a href={`/pienso/${barato.slug}`}>{barato.nombre}</a>Saco de {fmt(barato.formato_kg, 0)} kg</p>
+          <p><span class="pe-num">{fmt(caro.eur1000)} €</span><a href={`/pienso/${caro.slug}`}>{caro.nombre}</a>Saco de {fmt(caro.formato_kg, 0)} kg</p>
+        </div>
+        <p class="pe-cuerpo"><span class="pe-capital">C</span>omparamos {conPrecio.length} piensos con precio. Entre los {grandes.length} deportivos en saco de 10 kg o más, la energía del más caro cuesta {fmt(veces, 1)} veces la del más barato. No decimos cuál es mejor para tu perro: eso depende de lo que hace y de lo que le sienta bien. Decimos lo que cuesta y lo que se puede comprobar en la etiqueta. <a href="/comparador-piensos?tipo=deportivo">Ver todos los deportivos →</a></p>
+        <aside class="pe-asi" aria-labelledby="asi-titulo">
+          <h2 id="asi-titulo">Así se hace este periódico</h2>
+          <ol>
+            <li><strong>Leemos la etiqueta</strong> de cada pienso: proteína, grasa, humedad, cenizas, fibra e ingredientes, con su fuente.</li>
+            <li><strong>Calculamos su energía</strong> y de dónde sale: proteína, grasa o hidratos.</li>
+            <li><strong>Comprobamos la calidad mínima</strong> con las guías de FEDIAF de 2024.</li>
+            <li><strong>Dividimos el precio</strong> de la tienda entre la energía. Cada semana, con los precios nuevos.</li>
+          </ol>
+          <p>Sin publicidad, sin afiliados y sin dinero de marcas. <a href="/metodo">El método completo →</a></p>
+        </aside>
+      </article>
 
-  <section class="ranking-portada" aria-labelledby="ranking-titulo">
-    <div class="ranking-cab"><h2 id="ranking-titulo">La energía más barata, por tipo</h2><a href="/comparador-piensos">Ver todos →</a></div>
-    <div class="pestanas" role="tablist" aria-label="Tipo de pienso" hidden>
-      {rankings.map((r, i) => <button type="button" role="tab" id={`pest-${r.id}`} aria-controls={`panel-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{r.nombre}</button>)}
+      <aside class="pe-lateral" aria-label="Los más baratos por energía">
+        {listas.map(x => (
+          <section>
+            <h2>{x.titulo}</h2>
+            <p class="pe-mini">{x.sub}</p>
+            <ol class="pe-lista">
+              {x.l.map(p => <li><a href={`/pienso/${p.slug}`}>{p.nombre}</a><span>{fmt(p.eur1000)}</span></li>)}
+            </ol>
+            <p class="pe-mas"><a href={x.href}>Ver más →</a></p>
+          </section>
+        ))}
+      </aside>
     </div>
-    {rankings.map(r => (
-      <div class="panel-ranking" id={`panel-${r.id}`} role="tabpanel" aria-labelledby={`pest-${r.id}`} data-nombre={r.nombre}>
-        <h3 class="panel-titulo">{r.nombre}</h3>
-        {r.id === 'deportivo' && <p class="chips">Por perfil: {Object.entries(PERFILES).map(([k, v]) => <a class={`etiqueta ${k}`} href={`/comparador-piensos?tipo=deportivo&perfil=${k}`}>{v.nombre}</a>)}</p>}
-        <div class="ranking"><Fragment set:html={r.lista.map(tarjeta).join('')} /></div>
-        <p class="pequeno"><a href={r.enlace}>Ver todos los de {r.nombre.toLowerCase()} →</a></p>
+
+    <section class="pe-claves" aria-labelledby="claves-titulo">
+      <h2 id="claves-titulo" class="pe-seccion">Cómo leer un pienso: tres preguntas</h2>
+      <div class="pe-tres">
+        <article>
+          <p class="pe-n">1</p>
+          <h3>¿Qué necesita tu perro?</h3>
+          <p>Depende de lo que hace. Un perro de casa necesita menos energía que uno de trabajo, y un cachorro necesita más proteína para crecer. En los de deporte también importa de dónde sale la energía:</p>
+          <ul>
+            {Object.values(PERFILES).map(v => <li><strong>{v.nombre}:</strong> {v.regla}.</li>)}
+          </ul>
+          <p><a href="/calculadora-racion-perro">Calcula su ración y su energía →</a></p>
+        </article>
+        <article>
+          <p class="pe-n">2</p>
+          <h3>¿Cuánto cuesta de verdad?</h3>
+          <p>No mires el precio por kilo: mira el <strong>€ por cada 1000 kcal</strong>. Un pienso con menos energía parece más barato y te dura menos.</p>
+          {ejemplo && (
+            <p class="pe-caso">Caso real de la tabla: <a href={`/pienso/${ejemplo.a.slug}`}>{ejemplo.a.nombre}</a> cuesta {fmt(ejemplo.a.eurKg)} €/kg y <a href={`/pienso/${ejemplo.b.slug}`}>{ejemplo.b.nombre}</a>, {fmt(ejemplo.b.eurKg)} €/kg. Pero por energía el segundo sale más barato: {fmt(ejemplo.b.eur1000)} € frente a {fmt(ejemplo.a.eur1000)} € por 1000 kcal. A un {PERRO_TIPO.texto} le das {fmt(gramosDia(mer, ejemplo.a.kcal100), 0)} g al día del primero y {fmt(gramosDia(mer, ejemplo.b.kcal100), 0)} g del segundo.</p>
+          )}
+          <p><a href="/precio-real-del-pienso">Por qué el precio por kilo engaña →</a></p>
+        </article>
+        <article>
+          <p class="pe-n">3</p>
+          <h3>¿Qué calidad tiene?</h3>
+          <p>De la etiqueta se puede comprobar si llega a los mínimos de proteína y grasa de FEDIAF, y si el primer ingrediente dice de qué animal es. Para comprobarlo hacen falta todos los datos de la etiqueta.</p>
+          <ul class="pe-calidad">
+            <li><strong>{nPasan}</strong> pasan la calidad mínima</li>
+            <li><strong>{nNoLlegan}</strong> no llegan</li>
+            <li><strong>{nIncompletos}</strong> sin comprobar: la ficha de la tienda no trae humedad o cenizas</li>
+          </ul>
+          <p>Lo que <strong>no</strong> se puede saber por la etiqueta: cuánto digiere tu perro y la calidad real de la proteína. Por eso no damos «notas»: no las vamos a inventar.</p>
+          <p><a href="/evidencia">¿Sirve lo que promete el saco? El semáforo →</a></p>
+        </article>
       </div>
-    ))}
-    <p class="pequeno">El número del círculo es el índice precio-energía: 10 para el pienso con la energía más barata de su tipo. Mide el coste, no la calidad. <a href="/metodo">Cómo se calcula</a>.</p>
-  </section>
+    </section>
 
-  <section class="confianza" aria-labelledby="confianza-titulo">
-    <h2 id="confianza-titulo">Por qué fiarte (y cuándo no)</h2>
-    <ul class="cifras">
-      <li><strong>{todos.length}</strong><span>piensos comparados</span></li>
-      <li><strong>{fechaLarga(ultimaRevision)}</strong><span>última revisión de precios</span></li>
-      <li><strong>{nBarf}</strong><span>menús BARF</span></li>
-      <li><strong>0 €</strong><span>pagados por las marcas por salir</span></li>
-    </ul>
-    <ul class="confianza-lista">
-      <li><strong>Sin ingresos.</strong> No hay publicidad ni enlaces de afiliado: no ganamos nada con lo que compres.</li>
-      <li><strong>Precios cada semana.</strong> Los de Kiwoko y Tiendanimal se revisan solos; los demás, a mano. Si un precio no se puede comprobar, lo decimos.</li>
-      <li><strong>Lo que no sabemos.</strong> La etiqueta no dice la calidad de la proteína ni la digestibilidad. Por eso no ponemos «nota de calidad».</li>
-      <li><strong>Si ves un error,</strong> <a href="/correcciones">avísanos y lo corregimos a la vista</a>.</li>
-    </ul>
-  </section>
-
-  <h2>¿El «mejor pienso»? Lo comprobamos con datos</h2>
-  <div class="rejilla">
-    <a class="tarjeta destacada" href="/es-orijen-el-mejor-pienso"><strong>¿Es Orijen el mejor pienso?</strong><p class="pequeno">Mucha proteína, sí. Pero su energía está entre las más caras.</p></a>
-    {Object.entries(ALTERNATIVAS).map(([slug, id]) => {
-      const p = todos.find(x => x.id === id);
-      return <a class="tarjeta destacada" href={`/${slug}`}><strong>Alternativas a {p.nombre}</strong><p class="pequeno">{eur(p.eur1000)} por cada 1000 kcal. ¿Hay algo parecido más barato?</p></a>;
-    })}
-    {comparaciones.map(x => (
-      <a class="tarjeta destacada" href={`/comparar/${x.slug}`}>
-        <strong>{x.a.nombre}</strong> <span class="pequeno">vs</span> <strong>{x.b.nombre}</strong>
-        <p class="pequeno">{eur(x.a.eur1000)} frente a {eur(x.b.eur1000)} por cada 1000 kcal</p>
-      </a>
-    ))}
+    <div class="pe-abajo">
+      <section class="pe-col">
+        <h2>Fe de erratas</h2>
+        <p class="pe-mini">Lo que hemos corregido o cambiado, a la vista</p>
+        {erratas.map(c => <p class="pe-errata"><time datetime={c.fecha}>{c.fecha.split('-').reverse().join('/')}</time> {c.cambio}</p>)}
+        <p><a href="/correcciones">¿Ves un error? Avísanos →</a></p>
+      </section>
+      <section class="pe-col">
+        <h2>Retirados</h2>
+        <p class="pe-grande">{nRetirados}</p>
+        <p>piensos que la tienda ya no vende. No se publican hasta que vuelvan. Si sigue a la venta con otro código, avísanos.</p>
+        <h2 class="pe-h2-sep">BARF</h2>
+        <p>{barf().length} menús de comida cruda, comparados con la misma regla. <a href="/comparador-barf">Ver →</a></p>
+      </section>
+      <section class="pe-col">
+        <h2>Quién lo hace</h2>
+        <p class="pe-cita">«Lo caro no siempre es lo que tu perro necesita.»</p>
+        <p>Empecé con un perro de perrera y hoy trabajo con perros de trabajo. Esta web no tiene publicidad ni enlaces de afiliado: no gana nada con lo que compres.</p>
+        <p><a href="/quien-soy">Leer más →</a> · <a href="/metodo">El método</a></p>
+        <p class="pe-firma">A veces un perro</p>
+      </section>
+    </div>
   </div>
-
-  <Anuncio ubicacion="portada" />
-
-  <section class="tarjeta quien-portada">
-    <h2 style="margin-top:0">Quién está detrás</h2>
-    <p>Empecé con un perro de perrera y hoy trabajo con perros de trabajo. He pasado por el BARF casero, el comprado, el pienso «mejor» y el más práctico. Aprendí que lo caro no siempre es lo que tu perro necesita, y que todos los excesos son malos. Por eso esta web compara con datos.</p>
-    <p style="margin-bottom:0"><a href="/quien-soy">Leer mi historia →</a> · <a href={`${SITIO.webMarca}/la-cruda-realidad`}>La cruda realidad: lo que pienso del pienso →</a></p>
-  </section>
-
-  <section class="cierre" aria-labelledby="cierre-titulo">
-    <h2 id="cierre-titulo">Busca el pienso de tu perro</h2>
-    <p>Escribe la marca o el nombre y mira cuánto te cuesta de verdad su energía.</p>
-    <Buscador id="buscar-cierre" grande />
-    <p class="cierre-enlace"><a href="/comparador-piensos">O mira el comparador completo →</a></p>
-  </section>
 </Base>
 
-<script>
-  // Pestañas del ranking: sin JavaScript se ven las tres listas seguidas.
-  const lista = document.querySelector<HTMLElement>('.pestanas');
-  if (lista) {
-    const pest = [...lista.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const paneles = pest.map(p => document.getElementById(p.getAttribute('aria-controls')!)!);
-    const elegir = (i: number, foco = false) => {
-      pest.forEach((p, j) => { p.setAttribute('aria-selected', String(i === j)); p.tabIndex = i === j ? 0 : -1; paneles[j].hidden = i !== j; });
-      if (foco) pest[i].focus();
-    };
-    lista.hidden = false;
-    document.querySelector('.ranking-portada')!.classList.add('con-pestanas');
-    pest.forEach((p, i) => {
-      p.addEventListener('click', () => elegir(i));
-      p.addEventListener('keydown', e => {
-        const n = pest.length;
-        const k = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-        if (k !== undefined) { e.preventDefault(); elegir(k, true); }
-      });
-    });
-    elegir(0);
+<style>
+  .pe { --serif: 'Fraunces Variable', Georgia, serif; background: #FBF8EE; border: 1px solid var(--bosque); padding: 1.2rem 2rem 2rem; margin: 1.5rem 0 0; box-shadow: 0 1px 0 var(--bosque), 0 6px 0 -3px #FBF8EE, 0 6px 0 -2px var(--bosque); }
+  .pe a { color: var(--tinta); }
+  .pe h2 { font-family: var(--serif); font-weight: 800; font-size: 1.5rem; margin: 0; border: 0; padding: 0; letter-spacing: -.01em; }
+
+  .pe-cab { border-bottom: 1px solid var(--bosque); text-align: center; }
+  .pe-titulo { margin: 0; font-family: var(--serif); font-size: clamp(2.6rem, 7.5vw, 6rem); font-weight: 900; letter-spacing: -.03em; line-height: 1; padding: .3rem 0 .2rem; font-variation-settings: 'opsz' 144, 'WONK' 1; }
+  .pe-lema { margin: 0 0 .6rem; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--suave); }
+  .pe-fecha { display: flex; justify-content: space-between; gap: .2rem 1rem; margin: 0; padding: .35rem 0; border-top: 3px double var(--bosque); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .pe-fecha span:nth-child(2) { text-transform: none; font-family: var(--serif); font-style: italic; font-size: .95rem; letter-spacing: 0; }
+
+  /* Consulta: el buscador como recuadro de periódico */
+  .pe-consulta { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 2rem; align-items: center; margin: 1.2rem 0; padding: 1.1rem 1.4rem; background: var(--bosque); color: #EDE9DA; }
+  .pe-consulta h1 { grid-row: span 2; margin: 0; color: #fff; font-family: var(--serif); font-weight: 900; font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1; letter-spacing: -.02em; max-width: 9ch; }
+  .pe-consulta p { margin: 0 0 .6rem; }
+  .pe-consulta > * { min-width: 0; }
+  .pe-consulta :global(.buscador) { max-width: none; min-width: 0; }
+  .pe-consulta :global(.buscador input) { min-width: 0; width: 100%; }
+  .pe-consulta :global(.buscador input) { border: 2px solid var(--crema); }
+  .pe-consulta :global(.buscador .boton) { border: 2px solid var(--crema); border-left: 0; }
+
+  .pe-rejilla { display: grid; grid-template-columns: 2.1fr 1fr; border-top: 1px solid var(--bosque); border-bottom: 1px solid var(--bosque); }
+  .pe-portada { padding: 1.4rem 1.8rem 1.6rem 0; border-right: 1px solid var(--bosque); }
+  .pe-cintillo { margin: 0; display: inline-block; background: var(--bosque); color: #fff; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .5rem; }
+  .pe .pe-h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.03; letter-spacing: -.02em; margin: .6rem 0; font-variation-settings: 'opsz' 144; }
+  .pe-subtitulo { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--suave); margin: 0 0 1.2rem; line-height: 1.3; }
+  .pe-dos { display: grid; grid-template-columns: 1fr 1fr; border-top: 4px solid var(--bosque); border-bottom: 1px solid var(--bosque); margin-bottom: 1.2rem; }
+  .pe-dos p { margin: 0; padding: .8rem 1rem .9rem 0; font-size: .95rem; }
+  .pe-dos p + p { padding-left: 1rem; border-left: 1px solid var(--bosque); }
+  .pe-dos a { display: block; font-weight: 700; }
+  .pe-num { white-space: nowrap; display: inline-block; font-family: var(--serif); font-weight: 900; font-size: 2.6rem; line-height: 1; margin-bottom: .3rem; padding: 0 .15rem; }
+  .pe-num-marca { background: var(--naranja); }
+  .pe-cuerpo { columns: 2; column-gap: 1.6rem; column-rule: 1px solid rgba(43,52,36,.3); line-height: 1.55; margin: 0; hyphens: auto; text-align: justify; }
+  .pe-asi { margin-top: 1.6rem; border: 1px solid var(--bosque); padding: 1rem 1.2rem; background: #fff; }
+  .pe .pe-asi h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+  .pe-asi ol { margin: 0; padding-left: 1.3rem; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.6rem; }
+  .pe-asi li { font-size: .9rem; line-height: 1.45; }
+  .pe-asi li::marker { font-family: var(--serif); font-weight: 900; }
+  .pe-asi > p { margin: .8rem 0 0; font-size: .88rem; border-top: 1px dotted rgba(43,52,36,.45); padding-top: .6rem; }
+  .pe-capital { float: left; font-family: var(--serif); font-weight: 900; font-size: 4.2rem; line-height: .8; padding: .3rem .4rem 0 0; }
+
+  .pe-lateral { padding: 1.4rem 0 1.2rem 1.6rem; }
+  .pe-lateral section + section { margin-top: 1.2rem; border-top: 1px solid var(--bosque); padding-top: 1rem; }
+  .pe-mini { margin: .1rem 0 .6rem; font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .pe-lista { counter-reset: n; list-style: none; padding: 0; margin: 0; }
+  .pe-lista li { counter-increment: n; display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .5rem; padding: .35rem 0; border-bottom: 1px dotted rgba(43,52,36,.45); font-size: .92rem; align-items: baseline; }
+  .pe-lista li::before { content: counter(n); font-family: var(--serif); font-weight: 900; font-size: 1.15rem; }
+  .pe-lista span { font-family: var(--serif); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pe-lista a { text-decoration: none; }
+  .pe-lista a:hover { text-decoration: underline; }
+  .pe-mas { margin: .4rem 0 0; font-size: .85rem; font-weight: 600; text-align: right; }
+
+  /* Tres preguntas */
+  .pe-claves { border-bottom: 1px solid var(--bosque); padding: 1.2rem 0 1.4rem; }
+  .pe .pe-seccion { text-align: center; font-size: 1.9rem; margin-bottom: 1rem; }
+  .pe-seccion::before, .pe-seccion::after { content: '—'; color: var(--naranja); margin: 0 .5rem; }
+  .pe-tres { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .pe-tres article { padding: 0 1.4rem; }
+  .pe-tres article:first-child { padding-left: 0; }
+  .pe-tres article:last-child { padding-right: 0; }
+  .pe-tres article + article { border-left: 1px solid var(--bosque); }
+  .pe-tres .pe-n { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 3.4rem; line-height: .9; color: var(--naranja); -webkit-text-stroke: 1px var(--bosque); }
+  .pe-tres h3 { font-family: var(--serif); font-weight: 800; font-size: 1.35rem; margin: .3rem 0 .5rem; }
+  .pe-tres p, .pe-tres li { font-size: .95rem; }
+  .pe-tres ul { padding-left: 1.1rem; margin: .4rem 0 .8rem; }
+  .pe-caso { background: var(--ocre-claro); padding: .6rem .8rem; border-left: 4px solid var(--naranja); }
+  .pe-calidad { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--bosque); }
+  .pe-calidad li { padding: .5rem .6rem; font-size: .8rem !important; line-height: 1.25; }
+  .pe-calidad li + li { border-left: 1px solid var(--bosque); }
+  .pe-calidad strong { display: block; font-family: var(--serif); font-size: 1.7rem; line-height: 1; }
+
+  .pe-abajo { display: grid; grid-template-columns: 1.4fr 1fr 1fr; }
+  .pe-col { padding: 1.2rem 1.4rem 0 0; }
+  .pe-col + .pe-col { padding-left: 1.4rem; border-left: 1px solid var(--bosque); }
+  .pe-errata { font-size: .88rem; margin: .5rem 0; line-height: 1.45; }
+  .pe-errata time { font-weight: 700; margin-right: .3rem; }
+  .pe-grande { font-family: var(--serif); font-weight: 900; font-size: 5rem; line-height: .9; margin: .4rem 0 .3rem; }
+  .pe .pe-h2-sep { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--bosque); }
+  .pe-cita { font-family: var(--serif); font-style: italic; font-size: 1.5rem; line-height: 1.15; margin: .5rem 0; }
+  .pe-firma { font-family: var(--serif); font-style: italic; text-align: right; margin: 0; }
+
+  @media (max-width: 960px) {
+    .pe-tres { grid-template-columns: 1fr; }
+    .pe-tres article, .pe-tres article:first-child, .pe-tres article:last-child { padding: 1rem 0; }
+    .pe-tres article + article { border-left: 0; border-top: 1px solid var(--bosque); }
   }
-</script>
+  @media (max-width: 860px) {
+    .pe { padding: 1rem 1rem 1.4rem; }
+    .pe-fecha { flex-wrap: wrap; justify-content: center; }
+    .pe-consulta { grid-template-columns: 1fr; }
+    .pe-consulta h1 { grid-row: auto; max-width: none; margin-bottom: .4rem; }
+    .pe-rejilla, .pe-abajo { grid-template-columns: 1fr; }
+    .pe-portada { padding-right: 0; border-right: 0; }
+    .pe-lateral { padding-left: 0; border-top: 1px solid var(--bosque); }
+    .pe-cuerpo { columns: 1; text-align: left; }
+    .pe-asi ol { grid-template-columns: 1fr; }
+    .pe-num { font-size: 2rem; }
+    .pe-col, .pe-col + .pe-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--bosque); margin-top: 1rem; }
+  }
+</style>

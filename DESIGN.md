@@ -62,3 +62,8 @@ Base 4 px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Ancho de contenido 1160 p
 ## Lo que no se hace
 
 Degradados por costumbre, texto con degradado, todo centrado, tres tarjetas iguales en fila, sombras difusas, esquinas redondeadas grandes.
+
+## Portada «El semanario» (diciembre de 2026)
+- La portada es la primera página de un periódico semanal: cabecera, fecha de la última revisión de precios, titular con un dato real, listas por actividad, «Cómo leer un pienso: tres preguntas» (actividad, precio, calidad), fe de erratas y retirados.
+- Tipografía de titulares solo en la portada: Fraunces (serifa, autoalojada con @fontsource-variable/fraunces). El resto de la web sigue con Outfit + Inter.
+- Todos los números se calculan al compilar; las listas solo incluyen piensos que pasan la calidad mínima y las cifras «× veces» comparan sacos de 10 kg o más.
