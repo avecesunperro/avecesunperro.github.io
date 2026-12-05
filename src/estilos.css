@@ -431,3 +431,32 @@ a.semaforo:hover { text-decoration: underline; }
 .lateral .boton { width: 100%; }
 .modo-tarjeta .modo-icono, .pasos-portada li::before { color: var(--bosque); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 var(--naranja); }
 .modo-tarjeta.pronto .modo-icono { color: var(--suave); text-shadow: none; }
+
+/* ---- heroe-video: portada con el pienso cayendo al hacer scroll ----
+   Las cinco condiciones de la portada fija son idénticas a las de HeroeVideo.astro. */
+body { overflow-x: clip; }
+.hv { position: relative; height: 400vh; margin: 0 calc(50% - 50vw); }
+.hv-escena { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #3a3420; }
+.hv-poster { position: absolute; inset: 0; background: url(/video/pienso-inicio.jpg) center / cover no-repeat; }
+.hv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; transform: translateZ(0); }
+.hv-listo .hv-video { opacity: 1; }
+.hv-capa { position: absolute; inset: 0; max-width: 1160px; margin: 0 auto; padding: 6.5rem 1rem 2.5rem; display: grid; align-items: center; }
+.hv-banda { grid-area: 1 / 1; will-change: opacity, transform; }
+.hv .heroe.hv-b1 { grid-template-columns: 1fr; max-width: 37rem; margin: 0; justify-self: start; }
+.hv-b2, .hv-b3 { max-width: 25rem; margin: 0; padding: 1.2rem 1.4rem 1.3rem; background: var(--crema); color: var(--bosque); border: var(--borde); box-shadow: 6px 6px 0 var(--naranja); font: 700 clamp(1.45rem, 2.4vw, 2rem)/1.15 var(--titular); letter-spacing: -.02em; opacity: 0; visibility: hidden; }
+.hv-b2 { justify-self: end; }
+.hv-b3 { justify-self: start; }
+.hv-b2 .rotulo, .hv-b3 .rotulo { display: block; margin-bottom: .6rem; font-size: .72rem; letter-spacing: .08em; color: var(--bosque); }
+.hv-b3 a { display: inline-block; margin-top: 1rem; padding: .55rem 1rem; font: 700 1rem var(--texto); letter-spacing: 0; color: var(--bosque); background: var(--naranja); border: var(--borde); text-decoration: none; }
+.hv-b3 a:hover { background: #fff; }
+@media (max-height: 640px) { .hv-capa { padding-top: 5rem; } .hv .heroe.hv-b1 p:not(.antetitulo):not(.heroe-enlaces) { display: none; } }
+
+@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce) {
+  .hv { height: auto; margin: 0; }
+  .hv-escena { position: static; height: auto; overflow: visible; background: none; }
+  .hv-poster { position: static; width: 100%; aspect-ratio: 16 / 9; max-height: 220px; margin-top: 1rem; background-image: url(/video/pienso-final.jpg); border: var(--borde); }
+  .hv-video, .hv-b2, .hv-b3 { display: none; }
+  .hv-capa { position: static; padding: 0; display: block; max-width: none; }
+  .hv .heroe.hv-b1 { max-width: none; margin-top: 1rem; }
+}
+.hv + * { margin-top: 2.5rem; }
