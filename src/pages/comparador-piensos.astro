@@ -63,12 +63,18 @@ const POR_PAGINA = 48;
       </label>
       <label>Orden
         <select name="orden">
-          <option value="eur1000">€ / 1000 kcal (menor primero)</option>
+          <option value="eur1000">€ / 1000 kcal</option>
           <option value="indice">Índice precio-energía</option>
           <option value="eurKg">€ / kg</option>
-          <option value="kcal100">kcal / 100 g (mayor primero)</option>
-          <option value="pct.grasa">% energía de grasa (mayor primero)</option>
-          <option value="pct.proteina">% energía de proteína (mayor primero)</option>
+          <option value="kcal100">kcal / 100 g</option>
+          <option value="pct.grasa">% energía de grasa</option>
+          <option value="pct.proteina">% energía de proteína</option>
+        </select>
+      </label>
+      <label>Sentido
+        <select name="dir">
+          <option value="asc">De menor a mayor</option>
+          <option value="desc">De mayor a menor</option>
         </select>
       </label>
       <label>Compara con… (vista tabla)
@@ -130,6 +136,8 @@ const POR_PAGINA = 48;
     if (matchMedia('(max-width: 800px)').matches && ![...params.keys()].some(k => k !== 'q' && k !== 'modo')) (document.getElementById('mas-filtros') as HTMLDetailsElement).open = false;
     for (const [k, v] of params) if (el[k]) el[k].value = v;
     if (params.get('vista') === 'tabla' || params.get('ref')) vista = 'tabla';
+    const dirNatural = () => DESC.includes(el.orden.value) ? 'desc' : 'asc';
+    if (!params.get('dir')) el.dir.value = dirNatural();
 
     function pintar() {
       const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
@@ -165,7 +173,8 @@ const POR_PAGINA = 48;
       } else comoOrdena.hidden = true;
       const ordenBase = modo ? 'eur1000' : (f.orden || 'eur1000');
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : ordenBase;
-      const asc = vista === 'tabla' && ordenTabla ? ascTabla : !DESC.includes(ordenBase);
+      const asc = vista === 'tabla' && ordenTabla ? ascTabla : f.dir ? f.dir === 'asc' : !DESC.includes(ordenBase);
+      if (vista === 'tabla' && ordenTabla) el.dir.value = ascTabla ? 'asc' : 'desc';
       el.orden.disabled = !!modo;
       res2 = ordenar(res2, clave, asc);
       const visibles = res2.slice(0, mostrar);
@@ -182,7 +191,7 @@ const POR_PAGINA = 48;
       contador.textContent = `${res2.length} piensos`;
       avisoRef.hidden = !ref;
       if (ref) avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
-      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'eur1000')));
+      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'eur1000') && !(k === 'dir' && v === (DESC.includes(f.orden || 'eur1000') ? 'desc' : 'asc'))));
       if (vista === 'tabla' && !ref) qs.set('vista', 'tabla');
       history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname);
       marcarSeleccion();
@@ -202,7 +211,12 @@ const POR_PAGINA = 48;
       sessionStorage.setItem('comparar', JSON.stringify(seleccion));
     }
 
-    form.addEventListener('input', () => { mostrar = POR_PAGINA; pintar(); });
+    form.addEventListener('input', e => {
+      const n = (e.target as HTMLElement).getAttribute('name');
+      if (n === 'orden') el.dir.value = dirNatural();
+      if (n === 'dir' || n === 'orden') ordenTabla = null;
+      mostrar = POR_PAGINA; pintar();
+    });
     document.querySelectorAll<HTMLButtonElement>('[data-modo]').forEach(b => b.addEventListener('click', () => {
       el.modo.value = b.dataset.modo || '';
       if (!el.modo.value) { el.tipo.disabled = false; el.orden.disabled = false; if (el.tipo.value && !new URLSearchParams(location.search).get('tipo')) el.tipo.value = ''; }
