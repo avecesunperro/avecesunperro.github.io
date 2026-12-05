@@ -36,7 +36,14 @@ const menu = [
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITIO.web} />
     <meta property="og:locale" content="es_ES" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F3EFE2" />
+    <meta property="og:image" content={`${String(Astro.site).replace(/\/$/, '')}${BASE}/marca/og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
   </head>
@@ -46,7 +53,7 @@ const menu = [
       <div class="envoltura cabecera-dentro">
         <a class="logo" href="/">
           <Logo tam={46} />
-          <span class="logo-texto"><strong>{SITIO.marca}</strong><span>piensa en su pienso</span></span>
+          <span class="logo-texto"><strong>piens<span class="marca-color">a</span> en su piens<span class="marca-color">o.</span></strong><span>{SITIO.marca}</span></span>
         </a>
         <Buscador id="buscar-cabecera" />
         <nav aria-label="Principal" class="menu">

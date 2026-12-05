@@ -1,9 +1,6 @@
 ---
-// Símbolo provisional: perro que piensa en su pienso. Si existe public/img/ilustraciones/logo.png, se usa esa.
-import fs from 'node:fs';
+// Símbolo de «piensa en su pienso.»: orejas con comas encima del cuenco (kit de marca, redibujado en vectorial).
 interface Props { tam?: number; }
 const { tam = 44 } = Astro.props;
-const png = fs.existsSync('public/img/ilustraciones/logo.png');
-const svg = fs.readFileSync('public/favicon.svg', 'utf8').replace('<svg', `<svg width="${tam}" height="${tam}" aria-hidden="true"`);
 ---
-{png ? <img src="/img/ilustraciones/logo.png" width={tam} height={tam} alt="" /> : <Fragment set:html={svg} />}
+<img class="simbolo" src="/marca/simbolo.svg" width={Math.round(tam * 200 / 236)} height={tam} alt="" />

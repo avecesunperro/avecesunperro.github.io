@@ -1,55 +1,55 @@
 /* =========================================================
    Piensa en su pienso · dirección «etiqueta de saco»
-   Ver DESIGN.md. Colores del logo de «A veces un perro».
+   Ver DESIGN.md. Paleta del kit de marca: crema, verdes oliva y mostaza.
    Recuadros rectos con borde grueso, sombra dura, cifras en celdas.
    Contraste AA comprobado para todos los pares de color de texto.
    ========================================================= */
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/outfit';
 
 :root {
   color-scheme: light;
-  --bosque: #123F1A;
-  --bosque-medio: #1F5A2C;
-  --naranja: #E39414;
-  --naranja-claro: #F0A52A;
-  --crema: #FCE9B4;
+  --bosque: #2B3424;
+  --bosque-medio: #3E4A2E;
+  --naranja: #C9A227;
+  --naranja-claro: #D6B23F;
+  --crema: #EFE6C8;
   --marron: #703A0C;
 
-  --fondo: #FBF6EA;
-  --seccion: #F4ECD6;
-  --tarjeta: #FFFFFF;
-  --elevado: #F7F1E3;
-  --tinta: #1B2A1F;
-  --fuerte: #123F1A;
-  --suave: #5A6257;
-  --linea: rgba(18, 63, 26, .18);
+  --fondo: #F3EFE2;
+  --seccion: #E9E3D0;
+  --tarjeta: #FDFCF8;
+  --elevado: #EEE9DA;
+  --tinta: #2B3424;
+  --fuerte: #2B3424;
+  --suave: #5C6352;
+  --linea: rgba(43, 52, 36, .18);
   --linea-fuerte: var(--bosque);
 
-  --acento: #1F6B34;
-  --acento-claro: rgba(31, 107, 52, .10);
+  --acento: #4A5A2A;
+  --acento-claro: rgba(74, 90, 42, .10);
   --ocre: var(--naranja);
-  --ocre-claro: rgba(227, 148, 20, .14);
+  --ocre-claro: rgba(201, 162, 39, .16);
 
   --bien: #17663A;
   --regular: #8A5A00;
   --mal: #B3261E;
 
   --proteina: #3B6FB6;
-  --grasa: #E39414;
+  --grasa: #C9A227;
   --cho: #A39E8E;
 
   --aviso: #FBF0D9;
   --aviso-borde: #8A5A00;
 
   --borde: 2px solid var(--bosque);
-  --puntos: 1px dashed rgba(18, 63, 26, .35);
+  --puntos: 1px dashed rgba(43, 52, 36, .35);
   --sombra: 4px 4px 0 var(--bosque);
   --sombra-alta: 6px 6px 0 var(--bosque);
   --radio: 0;
   --radio-peq: 0;
 
-  --titular: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --titular: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
   --texto: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   font-family: var(--texto);
@@ -93,7 +93,7 @@ main > h2, main > section > h2, .ranking-cab { border-top: 4px solid var(--bosqu
 .logo:hover { color: var(--tinta); }
 .logo-texto { display: flex; flex-direction: column; line-height: 1.1; }
 .logo strong { font-family: var(--titular); font-size: 1.25rem; color: var(--bosque); letter-spacing: -.02em; }
-.logo-texto span { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; font-family: var(--titular); }
+.logo-texto > span { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; font-family: var(--titular); }
 .logo img { display: block; }
 .menu { width: 100%; }
 nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: 0; padding: 0; }
@@ -185,7 +185,7 @@ dl.datos dd { margin: 0; }
 .pie-marca { display: flex; gap: .8rem; align-items: center; margin-bottom: 1rem; color: #fff; }
 .pie-marca strong { font-family: var(--titular); font-size: 1.1rem; }
 .pie-marca span { color: var(--naranja-claro); }
-.pie-marca img { background: #FBF6EA; padding: 4px; }
+.pie-marca img { background: var(--fondo); padding: 4px; }
 .pie .aviso { margin: .5rem 0; }
 .enlaces-pie { list-style: none; padding: 1rem 0 0; margin: 1rem 0; border-top: 1px dashed rgba(252, 233, 180, .35); display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; }
 
@@ -436,7 +436,7 @@ a.semaforo:hover { text-decoration: underline; }
    Las cinco condiciones de la portada fija son idénticas a las de HeroeVideo.astro. */
 body { overflow-x: clip; }
 .hv { position: relative; height: 400vh; margin: 0 calc(50% - 50vw); }
-.hv-escena { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #3a3420; }
+.hv-escena { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #3b3a24; }
 .hv-poster { position: absolute; inset: 0; background: url(/video/pienso-inicio.jpg) center / cover no-repeat; }
 .hv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; transform: translateZ(0); }
 .hv-listo .hv-video { opacity: 1; }
@@ -460,3 +460,5 @@ body { overflow-x: clip; }
   .hv .heroe.hv-b1 { max-width: none; margin-top: 1rem; }
 }
 .hv + * { margin-top: 2.5rem; }
+.marca-color { color: var(--naranja); }  /* logotipo: exento del contraste mínimo */
+.logo-texto > span { text-transform: lowercase; letter-spacing: .02em; }
