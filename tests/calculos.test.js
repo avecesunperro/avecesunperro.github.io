@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { piensos, pienso, filas, ofertas } from '../src/lib/datos.js';
+import { piensos, pienso, filas, todasLasFilas, retirados, ofertas } from '../src/lib/datos.js';
 import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia } from '../src/lib/calculos.js';
 
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
@@ -25,9 +25,11 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 569 piensos con su id único', () => {
-    expect(filas).toHaveLength(569);
-    expect(new Set(filas.map(f => f.id)).size).toBe(569);
+  it('lee los 569 piensos con su id único y no publica los retirados', () => {
+    expect(todasLasFilas).toHaveLength(569);
+    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(569);
+    expect(filas).toHaveLength(569 - Object.keys(retirados).length);
+    expect(filas.some(f => retirados[f.id])).toBe(false);
   });
   it('cada pienso tiene una URL legible y única', () => {
     const lista = piensos();
@@ -56,7 +58,7 @@ describe('datos', () => {
   });
   it('precio vacío = no encontrado, y va al final del orden', () => {
     const lista = piensos();
-    expect(piensos().filter(p => p.eur1000 == null).length).toBe(46 + 2); // 46 sin precio + 2 en revisión (data/precios-en-revision.json)
+    expect(piensos().filter(p => p.eur1000 == null).length).toBe(40 + 2); // 40 sin precio (46 menos 6 retirados) + 2 en revisión (data/precios-en-revision.json)
     expect(lista.at(-1).eur1000).toBeNull();
     expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
   });

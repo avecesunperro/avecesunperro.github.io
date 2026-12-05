@@ -8,13 +8,17 @@
 // - Si el formato no coincide o el producto ya no está, no toca el precio: lo apunta en el informe.
 // Va despacio (una petición por segundo) y solo lee fichas de producto, que el robots.txt de las tiendas permite.
 // Las demás tiendas (fabricantes, tiendas pequeñas) se revisan a mano.
+// Retirados: si la ficha da 404 o 410, la tienda ya no lo vende y el pienso deja de publicarse
+// (data/retirados.json). Si vuelve a aparecer, sale de la lista y se publica otra vez.
+// Freno: si más del 30 % de las fichas fallan a la vez, se supone un bloqueo o una caída de la tienda
+// y no se retira nada esa semana.
 import fs from 'node:fs';
 
 const TIENDAS = {
   Kiwoko: 'https://www.kiwoko.com',
   Tiendanimal: 'https://www.tiendanimal.es',
 };
-const PAUSA_MS = 1000;
+const PAUSA_MS = Number(process.env.PAUSA_MS ?? 1000);
 const hoy = new Date().toISOString().slice(0, 10);
 const prueba = process.argv.includes('--prueba') ? Number(process.argv[process.argv.indexOf('--prueba') + 1] || 10) : 0;
 
@@ -57,7 +61,7 @@ async function consultar(tienda, codigo, kgGuardado) {
   return { estado: 'ok', precio: elegido.precio, url: res.url };
 }
 
-async function procesar(ruta, cols) {
+async function procesar(ruta, cols, origen) {
   const filas = leer(fs.readFileSync(ruta, 'utf8'));
   const cab = filas[0]; const ix = Object.fromEntries(cab.map((c, i) => [c, i]));
   const informe = [];
@@ -82,6 +86,7 @@ async function procesar(ruta, cols) {
       f[ix[cols.url]] = r.url;
       informe.push({ id: f[ix.id], estado: antes === r.precio ? 'igual' : 'cambia', antes, ahora: r.precio });
     } else informe.push({ id: f[ix.id], ...r });
+    Object.assign(informe.at(-1), { origen, tienda });
     process.stdout.write(`\r${ruta}: ${hechas} consultados`);
     await espera(PAUSA_MS);
   }
@@ -90,12 +95,24 @@ async function procesar(ruta, cols) {
   return informe;
 }
 
+const retirados = JSON.parse(fs.readFileSync('data/retirados.json', 'utf8'));
 const informe = [
-  ...await procesar('data/piensos.csv', { url: 'url_ficha', precio: 'precio_eur', kg: 'formato_kg', fecha: 'fecha_precio' }),
-  ...await procesar('data/precios.csv', { url: 'url', precio: 'precio_eur', kg: 'formato_kg', fecha: 'fecha' }),
+  ...await procesar('data/piensos.csv', { url: 'url_ficha', precio: 'precio_eur', kg: 'formato_kg', fecha: 'fecha_precio' }, 'piensos'),
+  ...await procesar('data/precios.csv', { url: 'url', precio: 'precio_eur', kg: 'formato_kg', fecha: 'fecha' }, 'precios'),
 ];
 
 const n = e => informe.filter(x => x.estado === e);
+// --- Retirados: solo piensos de piensos.csv (los de precios.csv son precios extra de otro pienso)
+const idsPiensos = new Set(informe.filter(x => x.origen === 'piensos').map(x => x.id));
+const fuera = informe.filter(x => x.origen === 'piensos' && x.estado === 'no-disponible' && [404, 410].includes(x.http));
+const frenado = !prueba && fuera.length > 0.3 * idsPiensos.size;
+const nuevosRetirados = [], vuelven = [];
+if (!prueba && !frenado) {
+  for (const x of fuera) if (!retirados[x.id]) { retirados[x.id] = { desde: hoy, tienda: x.tienda }; nuevosRetirados.push(x.id); }
+  for (const x of informe) if (x.origen === 'piensos' && ['igual', 'cambia', 'formato-distinto', 'sin-precio'].includes(x.estado) && retirados[x.id]) { delete retirados[x.id]; vuelven.push(x.id); }
+  const ordenado = Object.fromEntries(Object.entries(retirados).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync('data/retirados.json', JSON.stringify(ordenado, null, 2) + '\n');
+}
 const cambia = n('cambia');
 const eur = x => x.toFixed(2).replace('.', ',') + ' €';
 const lineas = [
@@ -105,7 +122,13 @@ const lineas = [
   `- Precio cambiado: ${cambia.length} (suben ${cambia.filter(x => x.ahora > x.antes).length}, bajan ${cambia.filter(x => x.ahora < x.antes).length})`,
   `- Formato distinto en la tienda (no se toca, revisar): ${n('formato-distinto').length}`,
   `- Ya no está o no responde: ${n('no-disponible').length + n('error').length + n('sin-precio').length}`,
-  `- Sin código de tienda: ${n('sin-codigo').length}`, '',
+  `- Sin código de tienda: ${n('sin-codigo').length}`,
+  frenado ? `- ⚠️ FRENO: fallaron ${fuera.length} fichas a la vez. Parece un bloqueo o una caída de la tienda: no se ha retirado nada.` : `- Retirados nuevos (dejan de publicarse): ${nuevosRetirados.length} · Vuelven a publicarse: ${vuelven.length} · Total sin publicar: ${Object.keys(retirados).length}`, '',
+  '## Retirados nuevos (la tienda ya no los vende)', '',
+  'Puede que sigan a la venta con otro código: si encuentras la ficha nueva, pon su URL en url_ficha y vuelve a publicarse.', '',
+  ...nuevosRetirados.map(id => `- ${id}`), '',
+  '## Vuelven a publicarse', '',
+  ...vuelven.map(id => `- ${id}`), '',
   '## Cambios de precio', '',
   ...cambia.sort((a, b) => Math.abs(b.ahora - b.antes) - Math.abs(a.ahora - a.antes)).map(x => `- ${x.id}: ${x.antes != null ? eur(x.antes) : '—'} → ${eur(x.ahora)}`), '',
   '## Formato distinto (revisar a mano)', '',
@@ -116,9 +139,9 @@ const lineas = [
 fs.mkdirSync('informes', { recursive: true });
 fs.writeFileSync(`informes/precios-${hoy}.md`, lineas.join('\n'));
 
-if (!prueba && cambia.length) {
+if (!prueba && (cambia.length || nuevosRetirados.length || vuelven.length)) {
   const cambios = JSON.parse(fs.readFileSync('data/cambios.json', 'utf8'));
-  cambios.push({ fecha: hoy, cambio: `Revisión semanal de precios en Kiwoko y Tiendanimal: ${cambia.length} precios actualizados.` });
+  cambios.push({ fecha: hoy, cambio: `Revisión semanal de precios en Kiwoko y Tiendanimal: ${cambia.length} precios actualizados` + (nuevosRetirados.length ? `; ${nuevosRetirados.length} piensos dejan de publicarse porque la tienda ya no los vende` : '') + (vuelven.length ? `; ${vuelven.length} vuelven a publicarse` : '') + '.' });
   fs.writeFileSync('data/cambios.json', JSON.stringify(cambios, null, 2) + '\n');
 }
-console.log(lineas.slice(0, 8).join('\n'));
+console.log(lineas.slice(0, 10).join('\n'));

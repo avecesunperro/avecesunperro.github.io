@@ -4,9 +4,14 @@ import csvPrecios from '../../data/precios.csv?raw';
 import ofertas from '../../data/ofertas.json';
 import csvImagenes from '../../data/imagenes.csv?raw';
 import enRevision from '../../data/precios-en-revision.json';
+import retirados from '../../data/retirados.json';
 import { leerCSV, calcular, ordenarPorEur1000, anadirIndice, asignarSlugs } from './calculos.js';
 
-export const filas = leerCSV(csv);
+// Los piensos que la tienda ya no vende (su ficha da 404/410 en la revisión semanal) no se publican.
+// La lista la mantiene scripts/actualizar-precios.mjs: si el producto vuelve, sale solo de la lista.
+export const todasLasFilas = leerCSV(csv);
+export const filas = todasLasFilas.filter(f => !retirados[f.id]);
+export { retirados };
 export const precios = leerCSV(csvPrecios);
 export { ofertas };
 

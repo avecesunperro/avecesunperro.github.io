@@ -30,5 +30,9 @@
   {
     "fecha": "2026-12-05",
     "cambio": "Revisión semanal de precios en Kiwoko y Tiendanimal: 5 precios actualizados."
+  },
+  {
+    "fecha": "2026-12-05",
+    "cambio": "72 piensos dejan de publicarse: su ficha ya no existe en Kiwoko o Tiendanimal. Si vuelven a venderse, se publican otra vez."
   }
 ]
