@@ -24,6 +24,7 @@ const ACTIVIDADES = [
 ];
 const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 const reclamos = Object.fromEntries(Object.values(RECLAMOS).map((r: any) => [r.slug, { c: r.corto, col: r.color, s: r.semaforo }]));
+const mejoresJS = Object.fromEntries(ACTIVIDADES.map(a => [a.id, a.mejores.slice(0, 3).map(p => ({ n: p.nombre, s: p.slug, e: p.eur1000 }))]));
 const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k, { n: v.nombre, r: v.regla, t: v.texto }]));
 ---
 <Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
@@ -32,10 +33,10 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   <section class="qc-intro">
     <h1>¿Qué come tu perro?</h1>
-    <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong> en su etiqueta. Sin publicidad y sin vender nada.</p>
+    <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong>. Y qué puedes hacer: <strong>ahorrar, mejorar o cambiar</strong> lo que come, sabiendo por qué. Sin publicidad y sin vender nada.</p>
   </section>
 
-  <form class="qc" id="qc" onsubmit="return false" data-reclamos={JSON.stringify(reclamos)} data-perfiles={JSON.stringify(perfiles)}>
+  <form class="qc" id="qc" onsubmit="return false" data-reclamos={JSON.stringify(reclamos)} data-perfiles={JSON.stringify(perfiles)} data-mejores={JSON.stringify(mejoresJS)}>
     <fieldset class="qc-paso">
       <legend><span class="qc-num">1</span> ¿Qué hace tu perro?</legend>
       <div class="qc-actividades">
@@ -86,12 +87,14 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   </section>
 
   <section class="qc-como" aria-labelledby="como-titulo">
-    <h2 id="como-titulo">Cómo lo sabemos</h2>
-    <div class="qc-tres">
-      <div><h3>Lo que necesita</h3><p>Su energía diaria sale de su peso y su actividad (70 × peso<sup>0,75</sup> × un factor). Y de qué tipo es el pienso: mantenimiento, deportivo o de crecimiento.</p><a href="/calculadora-racion-perro">La calculadora →</a></div>
-      <div><h3>Lo que cuesta</h3><p>Leemos la etiqueta, calculamos las kcal y dividimos el precio de la tienda: <strong>€ por cada 1000 kcal</strong>. El precio por kilo engaña. Precios revisados cada semana.</p><a href="/precio-real-del-pienso">Por qué →</a></div>
-      <div><h3>Su calidad</h3><p>Comprobamos los mínimos de proteína y grasa de FEDIAF (2024) y si el primer ingrediente dice de qué animal es. Lo que la etiqueta no dice (cuánto digiere tu perro) no lo inventamos.</p><a href="/metodo">El método →</a></div>
+    <h2 id="como-titulo">Para qué te sirve</h2>
+    <div class="qc-cuatro">
+      <a href="/comparador-piensos?modo=economico"><strong>Ahorrar</strong><span>Los piensos con la energía más barata que pasan la calidad mínima. Se revisan los precios cada semana.</span></a>
+      <a href="/evidencia"><strong>Mejorar</strong><span>Qué hay de cierto en lo que promete el saco: condroprotectores, omega-3, sin cereales…</span></a>
+      <a href="/comparar"><strong>Cambiar</strong><span>Pon dos o más piensos lado a lado antes de decidir. Y cambia poco a poco, en unos 7 días.</span></a>
+      <a href="/precio-real-del-pienso"><strong>Aprender</strong><span>Por qué el precio por kilo engaña y cómo leer la etiqueta de un pienso.</span></a>
     </div>
+    <p class="pequeno qc-metodo">Cómo lo sabemos: su energía diaria sale de su peso y su actividad (70 × peso<sup>0,75</sup> × un factor); la del pienso, de su etiqueta; el precio, de la tienda; la calidad mínima, de las guías de FEDIAF de 2024. Lo que la etiqueta no dice (cuánto digiere tu perro) no lo inventamos. <a href="/metodo">El método completo →</a></p>
   </section>
 </Base>
 
@@ -101,7 +104,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     ing: string; rec: string[]; pos: number; de: number; alt: { n: string; s: string; e: number }[] };
   const B = document.documentElement.dataset.base || '';
   const form = document.getElementById('qc') as HTMLFormElement;
-  const RECL = JSON.parse(form.dataset.reclamos!), PERF = JSON.parse(form.dataset.perfiles!);
+  const RECL = JSON.parse(form.dataset.reclamos!), PERF = JSON.parse(form.dataset.perfiles!), MEJ = JSON.parse(form.dataset.mejores!);
   const res = document.getElementById('qc-res')!;
   const input = document.getElementById('qc-pienso') as HTMLInputElement;
   const datalist = document.getElementById('qc-lista')!;
@@ -187,12 +190,39 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
         ...p.rec.flatMap((r, i) => [i ? ' · ' : '', h('a', { href: `${B}/evidencia/${r}`, class: `semaforo ${RECL[r]?.col || ''}` }, RECL[r]?.c || r), ` ${RECL[r]?.s || ''}`])) : null,
       h('p', { class: 'qc-nosabe' }, 'Lo que la etiqueta no dice: cuánto digiere tu perro y la calidad real de la proteína.'));
 
+    // 4. ¿Qué puedes hacer? Ahorrar, mejorar, cambiar, aprender
+    const enlaces = (l: { n: string; s: string; e: number }[]) => l.flatMap((a, i) => [i ? ' · ' : '', h('a', { href: `${B}/pienso/${a.s}` }, a.n), ` (${f(a.e)} €/1000 kcal)`]);
+    // Si el pienso no es del tipo que pide su actividad, el ahorro se mide contra uno que sí lo sea
+    const encaja = c.ok === 'si';
+    const ref = encaja ? p.alt[0] : MEJ[act].find((x: any) => x.s !== p.s);
+    const ahorro = ref && p.e != null && kcal && ref.e < p.e ? kcal / 1000 * (p.e - ref.e) * 30.4 : null;
+    const queEs = encaja ? 'de perfil parecido y que pasa la calidad mínima' : `que sí es para ${PARA[act]} y pasa la calidad mínima`;
+    const ahorrar = h('div', {}, h('h4', {}, 'Ahorrar'),
+      ref && ahorro != null ? h('p', {}, 'Con ', h('a', { href: `${B}/pienso/${ref.s}` }, ref.n), `, ${queEs}, ahorrarías unos `, h('strong', {}, `${f(ahorro, 0)} € al mes`), ` (${f(ahorro * 12.17, 0)} € al año).`)
+      : ref && p.e != null && ref.e < p.e ? h('p', {}, 'Con ', h('a', { href: `${B}/pienso/${ref.s}` }, ref.n), `, ${queEs}, la energía sale más barata: ${f(ref.e)} € frente a ${f(p.e)} € por 1000 kcal.`)
+      : encaja && p.e != null && p.pos <= Math.max(3, Math.round(p.de * 0.1)) ? h('p', {}, 'Ya está entre los más baratos por energía de su tipo.')
+      : !encaja ? h('p', {}, `Los que sí son para ${PARA[act]} no salen más baratos que este. Aquí el cambio sería por lo que necesita, no por precio.`)
+      : h('p', {}, 'No hemos encontrado uno de perfil parecido, más barato, que pase la calidad mínima.'));
+    const bien = c.ok === 'si' && p.cal.pasa;
+    const otros = MEJ[act].filter((x: any) => x.s !== p.s).slice(0, 2);
+    const mejorar = h('div', {}, h('h4', {}, 'Mejorar'),
+      bien ? h('p', {}, 'Le cubre y pasa la calidad mínima. Lo que queda es ver cómo le sienta: heces, peso, pelo y energía. Si todo va bien, no hay por qué cambiar.')
+        : h('p', {}, c.ok !== 'si' ? `No es el tipo de pienso que pide ${PARA[act]}. ` : 'No podemos confirmar que pase la calidad mínima. ', 'Estos sí le cubren y pasan la calidad mínima: ', ...enlaces(otros), '.'));
+    const cambiar = h('div', {}, h('h4', {}, 'Cambiar'),
+      h('p', {}, 'Si cambias de pienso, hazlo poco a poco, en unos 7 días: mezcla cada día un poco más del nuevo y un poco menos del viejo. Así su tripa se acostumbra.'));
+    const aprender = h('div', {}, h('h4', {}, 'Aprender'),
+      h('p', {}, h('a', { href: `${B}/precio-real-del-pienso` }, 'Por qué el precio por kilo engaña'), ' · ',
+        h('a', { href: `${B}/evidencia` }, 'Qué hay de cierto en lo que promete el saco'), ' · ',
+        act === 'deporte' ? h('a', { href: `${B}/comparador-barf` }, 'Por qué el BARF de casa no basta a un perro de deporte') : h('a', { href: `${B}/metodo` }, 'Cómo lo calculamos')));
+    const b4 = h('div', { class: 'qc-hacer' }, h('h3', {}, '¿Qué puedes hacer?'), h('div', { class: 'qc-hacer-cols' }, ahorrar, mejorar, cambiar, aprender));
+
     res.replaceChildren(
       h('div', { class: 'qc-cab' },
         h('p', { class: 'qc-para' }, `Para ${PARA[act]}${kcal ? ` de ${kg} kg` : ''}`),
         h('h2', {}, p.n),
         h('p', {}, `Pienso ${TIPO[p.t]}`, p.kg ? ` · saco de ${f(p.kg, 0)} kg` : '')),
       h('div', { class: 'qc-tres-res' }, b1, b2, b3),
+      b4,
       h('p', { class: 'qc-pie' }, h('a', { href: `${B}/pienso/${p.s}` }, 'Ver su ficha completa →'), ' · ',
         h('a', { href: `${B}/comparador-piensos?tipo=${p.t}` }, 'Compararlo con otros →')));
     res.hidden = false;
@@ -277,6 +307,19 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   .qc-res ul { padding-left: 1.1rem; margin: .3rem 0; }
   .qc-res .qc-pie { margin: 0; padding: .8rem 1.3rem; border-top: 1px solid var(--bosque); font-weight: 600; }
 
+  .qc-res .qc-hacer { border-top: 6px solid var(--bosque); padding: 1rem 1.3rem 1.2rem; background: var(--ocre-claro); }
+  .qc-res .qc-hacer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; }
+  .qc-res .qc-hacer h4 { margin: 0; font-family: var(--titular); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; }
+  .qc-res .qc-hacer p { margin-top: .3rem; }
+
+  .qc-cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+  .qc-cuatro a { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; border: var(--borde); background: var(--tarjeta); box-shadow: var(--sombra); text-decoration: none; color: var(--tinta); transition: transform .12s, box-shadow .12s; }
+  .qc-cuatro a:hover { transform: translate(-2px, -2px); box-shadow: var(--sombra-alta); color: var(--tinta); }
+  .qc-cuatro strong { font-family: var(--titular); font-size: 1.4rem; }
+  .qc-cuatro strong::after { content: ' →'; color: var(--naranja); }
+  .qc-cuatro span { font-size: .92rem; color: var(--suave); }
+  .qc-metodo { margin-top: 1.2rem; }
+
   /* Lo que mejor sale */
   .qc-mejores { margin-top: 3rem; }
   .qc-js .qc-lista-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -299,11 +342,13 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   @media (max-width: 860px) {
     .qc-tres-res, .qc-tres { grid-template-columns: 1fr; }
+    .qc-res .qc-hacer-cols, .qc-cuatro { grid-template-columns: 1fr 1fr; }
     .qc-res .qc-bloque + .qc-bloque { border-left: 0; border-top: 1px solid var(--bosque); }
     .qc-tres > div + div { border-left: 0; border-top: var(--borde); }
   }
   @media (max-width: 600px) {
     .qc-actividades { grid-template-columns: 1fr; gap: .6rem; }
+    .qc-res .qc-hacer-cols, .qc-cuatro { grid-template-columns: 1fr; gap: .8rem; }
     .qc-act { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto auto; }
     .qc-act .ilustracion { grid-row: span 2; aspect-ratio: 1; border-bottom: 0; border-right: var(--borde); height: 100%; }
     .qc-act strong { padding-top: .7rem; }

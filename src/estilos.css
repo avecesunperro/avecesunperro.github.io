@@ -502,3 +502,9 @@ body { overflow-x: clip; }
 .cierre .buscador .boton { border: 2px solid var(--crema); border-left: 0; }
 .cierre-enlace { margin-bottom: 0; font-weight: 600; }
 .cierre-enlace a { color: #fff; }
+
+/* BARF: aviso para perros de deporte o trabajo */
+.barf-deporte { margin-top: 2rem; border: var(--borde); border-left: 10px solid var(--mal); background: var(--tarjeta); padding: 1.1rem 1.4rem; box-shadow: var(--sombra); }
+.barf-deporte h2 { margin-top: 0; border: 0; padding: 0; }
+.barf-razones { padding-left: 1.2rem; }
+.barf-razones li { margin: .5rem 0; }

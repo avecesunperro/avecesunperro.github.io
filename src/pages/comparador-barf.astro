@@ -17,6 +17,16 @@ const medBarf = mediana(conPrecio.filter(b => b.tipo === 'adulto'));
 const kcalDia = kcalPerroTipo();
 const mes = e => e == null ? null : kcalDia / 1000 * e * 30.4;
 const gDia = b => kcalDia / (b.kcal100 / 100);
+// Perro de deporte o trabajo: con un menú BARF de casa no basta (volumen por el agua, casi sin hidratos)
+const adultos = conPrecio.filter(b => b.tipo === 'adulto' && b.kcal100);
+const porKcal = [...adultos].sort((a, b) => a.kcal100 - b.kcal100);
+const kcalMedBarf = porKcal.length ? porKcal[Math.floor(porKcal.length / 2)].kcal100 : null;
+const deportivos = piensos().filter(p => p.tipo === 'deportivo').sort((a, b) => a.kcal100 - b.kcal100);
+const kcalMedDep = deportivos[Math.floor(deportivos.length / 2)].kcal100;
+const kcalIntenso = 70 * Math.pow(PERRO_TIPO.peso, 0.75) * 3; // trabajo intenso: factor 3 (el más bajo del rango 3-5)
+const gMin = kcalIntenso / (porKcal.at(-1)?.kcal100 / 100), gMax = kcalIntenso / (porKcal[0]?.kcal100 / 100);
+const gDep = kcalIntenso / (kcalMedDep / 100);
+const pocosHidratos = adultos.filter(b => b.pct.cho < 15).length;
 ---
 <Base titulo="Comparador de dieta BARF en España: precio real por energía | Piensa en su pienso"
       descripcion="Menús BARF congelados con envío a España, ordenados por € por cada 1000 kcal y comparados con el pienso. Datos de la etiqueta, con fuente y fecha.">
@@ -30,10 +40,23 @@ const gDia = b => kcalDia / (b.kcal100 / 100);
     </div>
   </HeroeVideo>
 
+  {adultos.length > 0 && (
+    <section class="barf-deporte" aria-labelledby="barf-deporte-titulo">
+      <h2 id="barf-deporte-titulo">¿Tu perro hace deporte o trabaja? Con un menú BARF de casa no basta</h2>
+      <p>Los menús BARF que se venden están pensados para un perro adulto con actividad normal. A un perro de deporte o trabajo no le basta con darle más cantidad del mismo menú. Los números de esta tabla lo explican:</p>
+      <ul class="barf-razones">
+        <li><strong>{num(gMin / 1000, 1)}–{num(gMax / 1000, 1)} kg al día.</strong> Es lo que tendría que comer un perro de {PERRO_TIPO.peso} kg con trabajo intenso ({num(kcalIntenso, 0)} kcal al día) solo con estos menús: entre el {num(gMin / PERRO_TIPO.peso / 10, 0)} % y el {num(gMax / PERRO_TIPO.peso / 10, 0)} % de su peso, cada día. Con un pienso deportivo serían unos {num(gDep, 0)} g.</li>
+        <li><strong>Mucha agua, poca energía.</strong> La mitad de los menús tiene {num(kcalMedBarf, 0)} kcal por 100 g o menos (llevan un 60–75 % de agua). Un pienso deportivo tiene unas {num(kcalMedDep, 0)}.</li>
+        <li><strong>Casi sin hidratos.</strong> En {pocosHidratos} de {adultos.length} menús, menos del 15 % de la energía sale de los hidratos. En esfuerzos cortos e intensos (agility, mordida, sprint) los hidratos ayudan a reponer el glucógeno.</li>
+      </ul>
+      <p><strong>Qué hacer:</strong> si quieres darle BARF a un perro de deporte, hay que ajustarlo (más grasa para los esfuerzos largos, hidratos para los explosivos) o combinarlo con un pienso deportivo. Hazlo con un veterinario que sepa de nutrición deportiva. <a href="/calculadora-racion-perro">Calcula la energía que necesita</a> · <a href="/comparador-piensos?tipo=deportivo">Piensos deportivos</a></p>
+    </section>
+  )}
+
   <p class="nota"><strong>Datos en revisión.</strong> Esta primera versión se ha montado con la analítica y los precios publicados por las marcas y por tiendas, tal como aparecen en los buscadores a fecha {lista[0]?.fecha}. Antes de darlos por buenos los comprobamos con la etiqueta de cada menú. ¿Ves un dato mal? <a href="/correcciones">Pide una corrección</a>.</p>
 
   <h2>Ordenados por € / 1000 kcal</h2>
-  {LEYENDA}
+  <Fragment set:html={LEYENDA} />
   <div class="tabla-envoltura"><table>
     <thead><tr><th>Menú</th><th class="n">€ / 1000 kcal</th><th class="n">€ / kg</th><th>Reparto de la energía</th><th class="n">kcal / 100 g</th><th class="n">g al día*</th><th class="n">€ al mes*</th><th>Perfil</th><th>Formato y precio</th></tr></thead>
     <tbody>
