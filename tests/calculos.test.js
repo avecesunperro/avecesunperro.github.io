@@ -56,7 +56,7 @@ describe('datos', () => {
   });
   it('precio vacío = no encontrado, y va al final del orden', () => {
     const lista = piensos();
-    expect(piensos().filter(p => p.eur1000 == null).length).toBe(46 + 4); // 46 sin precio + 4 en revisión (data/precios-en-revision.json)
+    expect(piensos().filter(p => p.eur1000 == null).length).toBe(46 + 2); // 46 sin precio + 2 en revisión (data/precios-en-revision.json)
     expect(lista.at(-1).eur1000).toBeNull();
     expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
   });
