@@ -299,23 +299,53 @@ tbody td.gana, td.gana { background: #E3F1E7; font-weight: 700; }
   .heroe-ilustracion { order: 0; width: 96px; justify-self: start; }
 }
 
-/* Modos de búsqueda: lista numerada, no tres tarjetas iguales */
-.modos-portada { display: grid; grid-template-columns: 1fr; margin-top: 2rem; border: var(--borde); background: var(--tarjeta); }
-.modo-tarjeta { display: grid; grid-template-columns: 4.5rem 1fr auto; grid-template-rows: auto auto; column-gap: 1.2rem; align-items: center; padding: 1rem 1.2rem; color: var(--tinta); text-decoration: none; border-bottom: var(--borde); transition: background .15s; }
-.modo-tarjeta:last-child { border-bottom: 0; }
-a.modo-tarjeta:hover { background: var(--crema); color: var(--tinta); text-decoration: none; }
-.modo-icono { grid-row: span 2; font-family: var(--titular); font-size: 2.4rem; font-weight: 700; color: var(--naranja); line-height: 1; -webkit-text-stroke: 1px var(--bosque); }
-.modo-tarjeta strong { font-family: var(--titular); font-size: 1.25rem; letter-spacing: -.01em; }
-.modo-tarjeta span { font-size: .92rem; color: var(--suave); }
-.modo-tarjeta .modo-ir { grid-column: 3; grid-row: 1 / span 2; color: var(--bosque); font-family: var(--titular); font-weight: 700; font-size: .9rem; white-space: nowrap; border: var(--borde); padding: .45rem .8rem; background: var(--naranja); }
-.modo-tarjeta.pronto { background: var(--elevado); }
-.modo-tarjeta.pronto .modo-icono { color: var(--seccion); }
-.modo-tarjeta .modo-ir.pronto { background: transparent; color: var(--marron); border-style: dashed; border-color: var(--marron); }
+/* Formas de buscar: una línea bajo los accesos */
+.modos-linea { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin: 1.2rem 0 0; font-size: .95rem; color: var(--suave); }
+.modos-linea a { font-weight: 600; }
+.modos-linea em { font-style: normal; color: var(--suave); }
+
+/* Ejemplo real: dos piensos frente a frente */
+.ej-pares { display: grid; grid-template-columns: 1fr 1fr; border: var(--borde); background: var(--tarjeta); margin: 1.2rem 0 .8rem; }
+.ej-pienso { padding: 1.1rem 1.3rem 1.2rem; }
+.ej-pienso + .ej-pienso { border-left: var(--borde); }
+.ej-gana { background: var(--ocre-claro); }
+.ej-veredicto { display: inline-block; margin: 0 0 .5rem; font-family: var(--titular); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; padding: .2rem .55rem; border: var(--borde); background: var(--fondo); }
+.ej-gana .ej-veredicto { background: var(--naranja); }
+.ej-pienso h3 { margin: 0 0 .8rem; font-size: 1.2rem; }
+.ej-pienso h3 a { color: var(--tinta); }
+.ej-pienso dl { margin: 0; display: grid; gap: 0; }
+.ej-pienso dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: var(--puntos); }
+.ej-pienso dt { color: var(--suave); font-size: .92rem; }
+.ej-pienso dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.ej-pienso .ej-clave { border-top: var(--borde); border-bottom: var(--borde); padding: .55rem 0; margin: .2rem 0; }
+.ej-pienso .ej-clave dt { color: var(--tinta); font-weight: 700; }
+.ej-pienso .ej-clave dd { font-family: var(--titular); font-size: 1.5rem; font-weight: 800; line-height: 1; }
 @media (max-width: 760px) {
-  .modo-tarjeta { grid-template-columns: 3rem 1fr; grid-template-rows: auto auto auto; row-gap: .2rem; padding: .9rem 1rem; }
-  .modo-icono { font-size: 1.8rem; grid-row: span 3; align-self: start; }
-  .modo-tarjeta .modo-ir { grid-column: 2; grid-row: auto; justify-self: start; margin-top: .4rem; padding: .3rem .7rem; }
+  .ej-pares { grid-template-columns: 1fr; }
+  .ej-pienso + .ej-pienso { border-left: 0; border-top: var(--borde); }
 }
+
+/* Ranking con pestañas (sin JS: las tres listas seguidas) */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 1rem; border: var(--borde); width: fit-content; max-width: 100%; background: var(--tarjeta); }
+.pestanas[hidden] { display: none; }
+.pestanas button { font: 700 .95rem/1 var(--titular); color: var(--tinta); background: transparent; border: 0; border-right: var(--borde); padding: .7rem 1.1rem; cursor: pointer; }
+.pestanas button:last-child { border-right: 0; }
+.pestanas button:hover { background: var(--elevado); }
+.pestanas button[aria-selected="true"] { background: var(--naranja); }
+.panel-titulo { margin: 1.4rem 0 .6rem; }
+.con-pestanas .panel-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panel-ranking > .pequeno { margin-top: .9rem; }
+
+/* Por qué fiarte */
+.confianza-lista { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem 2rem; }
+.confianza-lista li { padding-left: 1rem; border-left: 4px solid var(--naranja); }
+@media (max-width: 760px) { .confianza-lista { grid-template-columns: 1fr; } }
+
+/* Cierre */
+.cierre { margin-top: 3.5rem; padding: 2rem 1.5rem; background: var(--bosque); color: #EDE9DA; border-top: 8px solid var(--naranja); }
+.cierre h2 { color: #fff; border: 0; padding: 0; margin: 0 0 .4rem; }
+.cierre p { max-width: 40rem; }
+.cierre .boton { margin-top: .6rem; }
 
 /* Cifras: una sola banda con celdas, como una tabla nutricional */
 .cifras { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); border: var(--borde); background: var(--tarjeta); }
@@ -463,3 +493,12 @@ body { overflow-x: clip; }
 .marca-color { color: var(--naranja); }  /* logotipo: exento del contraste mínimo */
 .logo-texto > span { text-transform: lowercase; letter-spacing: .02em; }
 .hv-arriba .hv-texto { align-self: start; margin-top: 1rem; }
+
+/* Portada: retoques del ranking, la línea de objetivos y el cierre */
+@media (min-width: 700px) and (max-width: 1100px) { .ranking-portada .ranking { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .modos-linea { flex-direction: column; align-items: flex-start; gap: .3rem; } }
+.cierre .buscador { align-items: stretch; }
+.cierre .buscador input { border: 2px solid var(--crema); }
+.cierre .buscador .boton { border: 2px solid var(--crema); border-left: 0; }
+.cierre-enlace { margin-bottom: 0; font-weight: 600; }
+.cierre-enlace a { color: #fff; }

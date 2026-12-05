@@ -7,31 +7,39 @@ import Ilustracion from '../components/Ilustracion.astro';
 import { barf } from '../lib/barf.js';
 import { piensos } from '../lib/datos.js';
 import { pares } from '../lib/pares.js';
-import { eur, num, MODOS } from '../lib/calculos.js';
-import { tarjeta } from '../lib/html.js';
+import { eur, num, MODOS, gramosDia, coste } from '../lib/calculos.js';
+import { tarjeta, PERRO_TIPO, kcalPerroTipo } from '../lib/html.js';
 import { SITIO, ALTERNATIVAS, PERFILES } from '../config.js';
 
 const todos = piensos();
 const conPrecio = todos.filter(p => p.eur1000 != null);
 const deportivos = conPrecio.filter(p => p.tipo === 'deportivo');
 const rankings = [
-  { titulo: 'Energía más barata: piensos deportivos', enlace: '/comparador-piensos?tipo=deportivo', lista: deportivos.slice(0, 4) },
-  ...Object.entries(PERFILES).map(([k, v]) => ({
-    titulo: `Perfil ${v.nombre.toLowerCase()} (${v.regla})`, enlace: `/comparador-piensos?tipo=deportivo&perfil=${k}`,
-    lista: deportivos.filter(p => p.perfil === k).slice(0, 4),
-  })),
-  { titulo: 'Energía más barata: mantenimiento', enlace: '/comparador-piensos?tipo=mantenimiento', lista: conPrecio.filter(p => p.tipo === 'mantenimiento').slice(0, 4) },
-  { titulo: 'Energía más barata: cachorro', enlace: '/comparador-piensos?tipo=cachorro', lista: conPrecio.filter(p => p.tipo === 'cachorro').slice(0, 4) },
+  { id: 'deportivo', nombre: 'Deportivo', lista: deportivos.slice(0, 4), enlace: '/comparador-piensos?tipo=deportivo' },
+  { id: 'mantenimiento', nombre: 'Perro de casa', lista: conPrecio.filter(p => p.tipo === 'mantenimiento').slice(0, 4), enlace: '/comparador-piensos?tipo=mantenimiento' },
+  { id: 'cachorro', nombre: 'Cachorro', lista: conPrecio.filter(p => p.tipo === 'cachorro').slice(0, 4), enlace: '/comparador-piensos?tipo=cachorro' },
 ].filter(r => r.lista.length);
-const mantenimiento = conPrecio.filter(p => p.tipo === 'mantenimiento');
-const cachorros = conPrecio.filter(p => p.tipo === 'cachorro');
 const nBarf = barf().length;
-const nPares = pares(todos).length;
+const mer = kcalPerroTipo();
+// Ejemplo real: dos deportivos en sacos de 10 kg o más donde el más barato por kilo es el más caro por energía.
+// Se eligen de los datos en cada compilación (los precios cambian cada semana). Fuera los light y dietas,
+// que tienen menos energía a propósito. Si no hay un caso claro (≥ 4 % en las dos cosas), no se muestra.
+const candidatos = deportivos.filter(p => p.formato_kg >= 10 && p.eurKg != null && !/light|reduc|renal|weight|diet|obes|senior|steril|castr/i.test(p.nombre));
+let ejemplo = null, mejor = 0.04;
+for (const a of candidatos) for (const b of candidatos) {
+  if (!(a.eurKg < b.eurKg && a.eur1000 > b.eur1000)) continue;
+  const fuerza = Math.min((b.eurKg - a.eurKg) / a.eurKg, (a.eur1000 - b.eur1000) / b.eur1000);
+  if (fuerza >= mejor) { mejor = fuerza; ejemplo = { a, b }; }
+}
+if (ejemplo) ejemplo.slug = pares(todos).find(x => (x.a.id === ejemplo.a.id && x.b.id === ejemplo.b.id) || (x.a.id === ejemplo.b.id && x.b.id === ejemplo.a.id))?.slug;
+const ultimaRevision = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaLarga = (iso) => { if (!iso) return '—'; const [a, m, d] = iso.split('-'); return `${Number(d)} ${MESES[Number(m) - 1]} ${a}`; };
 const caro = [...deportivos].sort((a, b) => b.eur1000 - a.eur1000)[0];
 const barato = deportivos[0];
 // Solo sacos grandes (≥ 10 kg): un saco de 1,5 kg siempre sale más caro por kilo y la comparación no sería justa.
 const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur1000 != null && x.a.formato_kg >= 10 && x.b.formato_kg >= 10)
-  .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 6);
+  .sort((x, y) => Math.abs(y.a.eur1000 - y.b.eur1000) - Math.abs(x.a.eur1000 - x.b.eur1000)).slice(0, 4);
 ---
 <Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
       titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
@@ -49,54 +57,53 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
     </div>
   </HeroeVideo>
 
-  <h2 class="saltar">Modos de búsqueda</h2>
-  <div class="modos-portada">
-    <a class="modo-tarjeta" href="/comparador-piensos?modo=economico">
-      <span class="modo-icono" aria-hidden="true">01</span>
-      <strong>{MODOS.economico.nombre}</strong>
-      <span>{MODOS.economico.para}.</span>
-      <span class="modo-ir">Ver piensos →</span>
-    </a>
-    <div class="modo-tarjeta pronto">
-      <span class="modo-icono" aria-hidden="true">02</span>
-      <strong>Mejor calidad-precio</strong>
-      <span>Necesita una nota de calidad con método publicado. Aún no la tenemos, y no la vamos a inventar.</span>
-      <span class="modo-ir pronto">En preparación</span>
-    </div>
-    <a class="modo-tarjeta" href="/comparador-piensos?modo=energia">
-      <span class="modo-icono" aria-hidden="true">03</span>
-      <strong>{MODOS.energia.nombre}</strong>
-      <span>{MODOS.energia.para}.</span>
-      <span class="modo-ir">Ver piensos →</span>
-    </a>
-  </div>
-
-  <ul class="cifras">
-    <li><strong>{todos.length}</strong><span>piensos comparados</span></li>
-    <li><strong>{nBarf}</strong><span>menús BARF</span></li>
-    <li><strong>{num(nPares, 0)}</strong><span>comparaciones lado a lado</span></li>
-    <li><strong>0 €</strong><span>pagados por las marcas por salir</span></li>
-  </ul>
-
   <h2>¿Qué perro tienes?</h2>
   <div class="accesos">
     <a class="acceso" href="/pienso-perro-de-trabajo">
-      <Ilustracion nombre="perro-trabajo" alt="Perro de trabajo saltando"><span class="icono">⚡</span></Ilustracion>
+      <Ilustracion nombre="perro-trabajo" alt="" />
       <strong>De trabajo o deporte</strong><span>Caza, IGP, detección, agility, canicross</span>
     </a>
     <a class="acceso" href="/comparador-piensos?tipo=mantenimiento">
-      <Ilustracion nombre="perro-casa" alt="Perro de casa tumbado"><span class="icono">🏠</span></Ilustracion>
+      <Ilustracion nombre="perro-casa" alt="" />
       <strong>De casa</strong><span>Adulto con actividad normal</span>
     </a>
     <a class="acceso" href="/comparador-piensos?tipo=cachorro">
-      <Ilustracion nombre="cachorro" alt="Cachorro mirando su comedero"><span class="icono">🐾</span></Ilustracion>
+      <Ilustracion nombre="cachorro" alt="" />
       <strong>Cachorro</strong><span>Piensos de crecimiento</span>
     </a>
     <a class="acceso" href="/comparador-barf">
-      <Ilustracion nombre="barf" alt="Comida cruda y pienso con un perro indeciso"><span class="icono">🥩</span></Ilustracion>
+      <Ilustracion nombre="barf" alt="" />
       <strong>BARF</strong><span>Comida cruda: lo que cuesta de verdad</span>
     </a>
   </div>
+  <p class="modos-linea">O busca por objetivo:
+    <a href="/comparador-piensos?modo=economico">{MODOS.economico.nombre}</a>
+    <a href="/comparador-piensos?modo=energia">{MODOS.energia.nombre}</a>
+    <span title="Necesita una nota de calidad con método publicado. Aún no la tenemos, y no la vamos a inventar.">Mejor calidad-precio <em>(en preparación)</em></span>
+  </p>
+
+  {ejemplo && (
+    <section class="ejemplo-real" aria-labelledby="ejemplo-titulo">
+      <h2 id="ejemplo-titulo">El precio por kilo engaña: un caso de nuestra tabla</h2>
+      <p class="entradilla">Dos piensos deportivos en sacos grandes. Mirando el precio por kilo, ganaría el primero. Mirando lo que tu perro necesita, la energía, gana el segundo.</p>
+      <div class="ej-pares">
+        {[ejemplo.a, ejemplo.b].map((p, i) => (
+          <article class:list={['ej-pienso', { 'ej-gana': i === 1 }]}>
+            <p class="ej-veredicto">{i === 0 ? 'Parece más barato' : 'Es más barato de verdad'}</p>
+            <h3><a href={`/pienso/${p.slug}`}>{p.nombre}</a></h3>
+            <dl>
+              <div><dt>Precio por kilo</dt><dd>{eur(p.eurKg)}</dd></div>
+              <div><dt>Energía</dt><dd>{num(p.kcal100, 0)} kcal / 100 g</dd></div>
+              <div class="ej-clave"><dt>€ por cada 1000 kcal</dt><dd>{eur(p.eur1000)}</dd></div>
+              <div><dt>Ración al día*</dt><dd>{num(gramosDia(mer, p.kcal100), 0)} g</dd></div>
+              <div><dt>Al mes*</dt><dd>{eur(coste(mer, p).mes)}</dd></div>
+            </dl>
+          </article>
+        ))}
+      </div>
+      <p class="pequeno">* Para un {PERRO_TIPO.texto}. Con el segundo come menos gramos, el saco le dura más y al mes pagas {eur(coste(mer, ejemplo.a).mes - coste(mer, ejemplo.b).mes)} menos. No es una fortuna; es lo contrario de lo que decía el precio por kilo. Precios de tienda, sin envío ni ofertas. <a href={ejemplo.slug ? `/comparar/${ejemplo.slug}` : `/comparar?ids=${ejemplo.a.id},${ejemplo.b.id}`}>Verlos lado a lado →</a></p>
+    </section>
+  )}
 
   <h2>Cómo funciona</h2>
   <ol class="pasos-portada">
@@ -106,21 +113,37 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
   </ol>
   <p class="pequeno"><a href="/precio-real-del-pienso">Por qué el precio por kilo engaña</a> · <a href="/metodo">El método completo</a></p>
 
-  <section>
-    <div class="ranking-cab"><h2>Energía más barata: piensos deportivos</h2><a href="/comparador-piensos?tipo=deportivo">Ver todos →</a></div>
-    <p class="chips">Por perfil: {Object.entries(PERFILES).map(([k, v]) => <a class={`etiqueta ${k}`} href={`/comparador-piensos?tipo=deportivo&perfil=${k}`}>{v.nombre}</a>)}</p>
-    <div class="ranking"><Fragment set:html={deportivos.slice(0, 4).map(tarjeta).join('')} /></div>
-  </section>
-  <section>
-    <div class="ranking-cab"><h2>Energía más barata: perro de casa</h2><a href="/comparador-piensos?tipo=mantenimiento">Ver todos →</a></div>
-    <div class="ranking"><Fragment set:html={mantenimiento.slice(0, 4).map(tarjeta).join('')} /></div>
-  </section>
-  <section>
-    <div class="ranking-cab"><h2>Energía más barata: cachorro</h2><a href="/comparador-piensos?tipo=cachorro">Ver todos →</a></div>
-    <div class="ranking"><Fragment set:html={cachorros.slice(0, 4).map(tarjeta).join('')} /></div>
+  <section class="ranking-portada" aria-labelledby="ranking-titulo">
+    <div class="ranking-cab"><h2 id="ranking-titulo">La energía más barata, por tipo</h2><a href="/comparador-piensos">Ver todos →</a></div>
+    <div class="pestanas" role="tablist" aria-label="Tipo de pienso" hidden>
+      {rankings.map((r, i) => <button type="button" role="tab" id={`pest-${r.id}`} aria-controls={`panel-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{r.nombre}</button>)}
+    </div>
+    {rankings.map(r => (
+      <div class="panel-ranking" id={`panel-${r.id}`} role="tabpanel" aria-labelledby={`pest-${r.id}`} data-nombre={r.nombre}>
+        <h3 class="panel-titulo">{r.nombre}</h3>
+        {r.id === 'deportivo' && <p class="chips">Por perfil: {Object.entries(PERFILES).map(([k, v]) => <a class={`etiqueta ${k}`} href={`/comparador-piensos?tipo=deportivo&perfil=${k}`}>{v.nombre}</a>)}</p>}
+        <div class="ranking"><Fragment set:html={r.lista.map(tarjeta).join('')} /></div>
+        <p class="pequeno"><a href={r.enlace}>Ver todos los de {r.nombre.toLowerCase()} →</a></p>
+      </div>
+    ))}
+    <p class="pequeno">El número del círculo es el índice precio-energía: 10 para el pienso con la energía más barata de su tipo. Mide el coste, no la calidad. <a href="/metodo">Cómo se calcula</a>.</p>
   </section>
 
-  <Anuncio ubicacion="portada" />
+  <section class="confianza" aria-labelledby="confianza-titulo">
+    <h2 id="confianza-titulo">Por qué fiarte (y cuándo no)</h2>
+    <ul class="cifras">
+      <li><strong>{todos.length}</strong><span>piensos comparados</span></li>
+      <li><strong>{fechaLarga(ultimaRevision)}</strong><span>última revisión de precios</span></li>
+      <li><strong>{nBarf}</strong><span>menús BARF</span></li>
+      <li><strong>0 €</strong><span>pagados por las marcas por salir</span></li>
+    </ul>
+    <ul class="confianza-lista">
+      <li><strong>Sin ingresos.</strong> No hay publicidad ni enlaces de afiliado: no ganamos nada con lo que compres.</li>
+      <li><strong>Precios cada semana.</strong> Los de Kiwoko y Tiendanimal se revisan solos; los demás, a mano. Si un precio no se puede comprobar, lo decimos.</li>
+      <li><strong>Lo que no sabemos.</strong> La etiqueta no dice la calidad de la proteína ni la digestibilidad. Por eso no ponemos «nota de calidad».</li>
+      <li><strong>Si ves un error,</strong> <a href="/correcciones">avísanos y lo corregimos a la vista</a>.</li>
+    </ul>
+  </section>
 
   <h2>¿El «mejor pienso»? Lo comprobamos con datos</h2>
   <div class="rejilla">
@@ -129,17 +152,15 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
       const p = todos.find(x => x.id === id);
       return <a class="tarjeta destacada" href={`/${slug}`}><strong>Alternativas a {p.nombre}</strong><p class="pequeno">{eur(p.eur1000)} por cada 1000 kcal. ¿Hay algo parecido más barato?</p></a>;
     })}
-  </div>
-
-  <h2>Comparaciones con más diferencia de precio <span class="pequeno">(sacos de 10 kg o más)</span></h2>
-  <div class="rejilla">
     {comparaciones.map(x => (
       <a class="tarjeta destacada" href={`/comparar/${x.slug}`}>
         <strong>{x.a.nombre}</strong> <span class="pequeno">vs</span> <strong>{x.b.nombre}</strong>
-        <div class="pequeno">{eur(x.a.eur1000)} frente a {eur(x.b.eur1000)} por cada 1000 kcal</div>
+        <p class="pequeno">{eur(x.a.eur1000)} frente a {eur(x.b.eur1000)} por cada 1000 kcal</p>
       </a>
     ))}
   </div>
+
+  <Anuncio ubicacion="portada" />
 
   <section class="tarjeta quien-portada">
     <h2 style="margin-top:0">Quién está detrás</h2>
@@ -147,12 +168,34 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
     <p style="margin-bottom:0"><a href="/quien-soy">Leer mi historia →</a> · <a href={`${SITIO.webMarca}/la-cruda-realidad`}>La cruda realidad: lo que pienso del pienso →</a></p>
   </section>
 
-  <h2>Aprende a elegir</h2>
-  <div class="rejilla">
-    <a class="tarjeta destacada" href="/pienso-perro-de-trabajo"><strong>Pienso para perros de trabajo</strong><p class="pequeno">Resistencia, explosivo o mixto.</p></a>
-    <a class="tarjeta destacada" href="/aprende"><strong>Nutrición del perro activo</strong><p class="pequeno">Energía, etiquetas, ración y agua.</p></a>
-    <a class="tarjeta destacada" href="/comportamiento"><strong>Entender a tu perro</strong><p class="pequeno">Comida, aprendizaje y comportamiento.</p></a>
-    <a class="tarjeta destacada" href="/libros"><strong>Mis libros</strong><p class="pequeno">El cachorro y el Malinois.</p></a>
-  </div>
-  <p class="pequeno" style="margin-top:1.5rem">El número del círculo es el índice precio-energía: 10 para el pienso con la energía más barata de su tipo. Mide el coste, no la calidad. <a href="/metodo">Cómo se calcula</a>.</p>
+  <section class="cierre" aria-labelledby="cierre-titulo">
+    <h2 id="cierre-titulo">Busca el pienso de tu perro</h2>
+    <p>Escribe la marca o el nombre y mira cuánto te cuesta de verdad su energía.</p>
+    <Buscador id="buscar-cierre" grande />
+    <p class="cierre-enlace"><a href="/comparador-piensos">O mira el comparador completo →</a></p>
+  </section>
 </Base>
+
+<script>
+  // Pestañas del ranking: sin JavaScript se ven las tres listas seguidas.
+  const lista = document.querySelector<HTMLElement>('.pestanas');
+  if (lista) {
+    const pest = [...lista.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const paneles = pest.map(p => document.getElementById(p.getAttribute('aria-controls')!)!);
+    const elegir = (i: number, foco = false) => {
+      pest.forEach((p, j) => { p.setAttribute('aria-selected', String(i === j)); p.tabIndex = i === j ? 0 : -1; paneles[j].hidden = i !== j; });
+      if (foco) pest[i].focus();
+    };
+    lista.hidden = false;
+    document.querySelector('.ranking-portada')!.classList.add('con-pestanas');
+    pest.forEach((p, i) => {
+      p.addEventListener('click', () => elegir(i));
+      p.addEventListener('keydown', e => {
+        const n = pest.length;
+        const k = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (k !== undefined) { e.preventDefault(); elegir(k, true); }
+      });
+    });
+    elegir(0);
+  }
+</script>
