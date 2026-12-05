@@ -1,0 +1,143 @@
+---
+// PROPUESTA 3 · «El semanario».
+// La portada es la primera página de un periódico que sale cada semana con la revisión de precios.
+// Titulares con serifa (Fraunces), columnas, fe de erratas. Todo sale de los datos y de data/cambios.json.
+// Página de prueba: sin enlazar, fuera del mapa del sitio y con noindex.
+import '@fontsource-variable/fraunces';
+import Base from '../layouts/Base.astro';
+import { piensos, retirados } from '../lib/datos.js';
+import cambios from '../../data/cambios.json';
+
+const todos = piensos();
+const conPrecio = todos.filter(p => p.eur1000 != null);
+const dep = conPrecio.filter(p => p.tipo === 'deportivo');
+const grandes = dep.filter(p => p.formato_kg >= 10);
+const caro = grandes.at(-1), barato = grandes[0];
+const veces = caro.eur1000 / barato.eur1000;
+const casa = conPrecio.filter(p => p.tipo === 'mantenimiento' && p.formato_kg >= 10);
+const ultima = todos.map(p => p.fecha_precio).filter(Boolean).sort().at(-1);
+const fecha = new Date(ultima + 'T12:00:00Z');
+const fechaTxt = fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const erratas = [...cambios].reverse().slice(0, 4);
+const nRetirados = Object.keys(retirados).length;
+const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+---
+<Base noindex titulo="Propuesta 3 · El semanario" descripcion="Propuesta de portada.">
+  <p class="pe-borrador">Propuesta 3 · El semanario. No publicada.</p>
+  <div class="pe">
+    <header class="pe-cab">
+      <p class="pe-titulo">Piensa en su Pienso</p>
+      <p class="pe-fecha"><span>Edición semanal de precios · {todos.length} piensos</span><span>{fechaTxt}</span><span>Sin publicidad · Gratis</span></p>
+    </header>
+
+    <div class="pe-rejilla">
+      <article class="pe-portada">
+        <p class="pe-cintillo">Precios de esta semana</p>
+        <h1>La energía del pienso deportivo más caro cuesta {fmt(veces, 1)} veces la del más barato</h1>
+        <p class="pe-subtitulo">Los dos sacos prometen «alto rendimiento». Lo que cambia es lo que pagas por cada 1000 kcal.</p>
+        <div class="pe-dos">
+          <p><span class="pe-num">{fmt(barato.eur1000)} €</span><a href={`/pienso/${barato.slug}`}>{barato.nombre}</a>Saco de {fmt(barato.formato_kg, 0)} kg</p>
+          <p><span class="pe-num">{fmt(caro.eur1000)} €</span><a href={`/pienso/${caro.slug}`}>{caro.nombre}</a>Saco de {fmt(caro.formato_kg, 0)} kg</p>
+        </div>
+        <p class="pe-cuerpo"><span class="pe-capital">C</span>omparamos {conPrecio.length} piensos con precio por lo único que tu perro aprovecha del saco: la energía. Leemos la etiqueta, calculamos las kcal y dividimos el precio de la tienda. Entre los {grandes.length} deportivos en saco de 10 kg o más, la diferencia entre el más barato y el más caro es de {fmt(veces, 1)} veces. No decimos cuál es mejor: la etiqueta no lo dice. Decimos cuánto cuesta. <a href="/comparador-piensos?tipo=deportivo">Ver la tabla completa →</a></p>
+      </article>
+
+      <aside class="pe-lateral">
+        <section>
+          <h2>La lista</h2>
+          <p class="pe-mini">Energía deportiva más barata, € por 1000 kcal</p>
+          <ol class="pe-lista">
+            {dep.slice(0, 6).map(p => <li><a href={`/pienso/${p.slug}`}>{p.nombre}</a><span>{fmt(p.eur1000)}</span></li>)}
+          </ol>
+        </section>
+        <section>
+          <h2>De casa</h2>
+          <p class="pe-mini">Saco de 10 kg o más, más barato por energía</p>
+          <ol class="pe-lista">
+            {casa.slice(0, 4).map(p => <li><a href={`/pienso/${p.slug}`}>{p.nombre}</a><span>{fmt(p.eur1000)}</span></li>)}
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <div class="pe-abajo">
+      <section class="pe-col">
+        <h2>Fe de erratas</h2>
+        <p class="pe-mini">Lo que hemos corregido o cambiado, a la vista</p>
+        {erratas.map(c => <p class="pe-errata"><time datetime={c.fecha}>{c.fecha.split('-').reverse().join('/')}</time> {c.cambio}</p>)}
+        <p><a href="/correcciones">¿Ves un error? Avísanos →</a></p>
+      </section>
+      <section class="pe-col">
+        <h2>Retirados</h2>
+        <p class="pe-grande">{nRetirados}</p>
+        <p>piensos que la tienda ya no vende. Dejan de salir hasta que vuelvan. Si sigue a la venta con otro código, avísanos.</p>
+      </section>
+      <section class="pe-col pe-opinion">
+        <h2>Opinión</h2>
+        <p class="pe-cita">«Tu perro no come kilos. Come energía.»</p>
+        <p>Por eso el precio por kilo engaña: un pienso con menos kcal parece más barato y te dura menos. <a href="/precio-real-del-pienso">Leer →</a></p>
+        <p class="pe-firma">A veces un perro</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .pe-borrador { margin: 1rem 0 0; font-size: .8rem; font-weight: 700; color: var(--marron); }
+  .pe { --serif: 'Fraunces Variable', Georgia, serif; background: #FBF8EE; border: 1px solid var(--bosque); padding: 1.2rem 2rem 2rem; margin: 1rem 0 0; box-shadow: 0 1px 0 var(--bosque), 0 6px 0 -3px #FBF8EE, 0 6px 0 -2px var(--bosque); }
+  .pe a { color: var(--tinta); }
+  .pe-cab { border-bottom: 1px solid var(--bosque); }
+  .pe-cab-l, .pe-cab-r { margin: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); font-weight: 600; }
+  .pe-cab-r { text-align: right; }
+  .pe-titulo { margin: 0; font-family: var(--serif); font-size: clamp(2.6rem, 7.5vw, 6rem); font-weight: 900; letter-spacing: -.03em; line-height: 1; padding: .3rem 1rem .5rem; text-align: center; font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 1; }
+  .pe-fecha { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0; padding: .35rem 0; border-top: 3px double var(--bosque); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .pe-fecha span:nth-child(2) { text-transform: none; font-family: var(--serif); font-style: italic; font-size: .95rem; letter-spacing: 0; }
+
+  .pe-rejilla { display: grid; grid-template-columns: 2.1fr 1fr; gap: 0; border-bottom: 1px solid var(--bosque); }
+  .pe-portada { padding: 1.4rem 1.8rem 1.6rem 0; border-right: 1px solid var(--bosque); }
+  .pe-cintillo { margin: 0; display: inline-block; background: var(--bosque); color: #fff; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .5rem; }
+  .pe-portada h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.02; letter-spacing: -.02em; margin: .6rem 0 .6rem; color: var(--tinta); font-variation-settings: 'opsz' 144; }
+  .pe-subtitulo { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--suave); margin: 0 0 1.2rem; line-height: 1.3; }
+  .pe-dos { display: grid; grid-template-columns: 1fr 1fr; border-top: 4px solid var(--bosque); border-bottom: 1px solid var(--bosque); margin-bottom: 1.2rem; }
+  .pe-dos p { margin: 0; padding: .8rem 1rem .9rem 0; font-size: .95rem; }
+  .pe-dos p + p { padding-left: 1rem; border-left: 1px solid var(--bosque); }
+  .pe-dos p:first-child .pe-num { background: var(--naranja); }
+  .pe-num { white-space: nowrap; display: inline-block; font-family: var(--serif); font-weight: 900; font-size: 2.6rem; line-height: 1; margin-bottom: .3rem; padding: 0 .15rem; font-variant-numeric: lining-nums; }
+  .pe-dos a { display: block; font-weight: 700; }
+  .pe-cuerpo { columns: 2; column-gap: 1.6rem; column-rule: 1px solid rgba(43,52,36,.3); font-size: 1rem; line-height: 1.55; margin: 0; hyphens: auto; text-align: justify; }
+  .pe-capital { float: left; font-family: var(--serif); font-weight: 900; font-size: 4.2rem; line-height: .8; padding: .3rem .4rem 0 0; }
+
+  .pe-lateral { padding: 1.4rem 0 1.4rem 1.6rem; }
+  .pe-lateral section + section { margin-top: 1.4rem; border-top: 1px solid var(--bosque); padding-top: 1rem; }
+  .pe h2 { font-family: var(--serif); font-weight: 800; font-size: 1.5rem; margin: 0; border: 0; padding: 0; letter-spacing: -.01em; }
+  .pe-mini { margin: .1rem 0 .6rem; font-size: .8rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .pe-lista { counter-reset: n; list-style: none; padding: 0; margin: 0; }
+  .pe-lista li { counter-increment: n; display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .5rem; padding: .4rem 0; border-bottom: 1px dotted rgba(43,52,36,.45); font-size: .93rem; align-items: baseline; }
+  .pe-lista li::before { content: counter(n); font-family: var(--serif); font-weight: 900; font-size: 1.2rem; }
+  .pe-lista span { font-family: var(--serif); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pe-lista a { text-decoration: none; }
+  .pe-lista a:hover { text-decoration: underline; }
+
+  .pe-abajo { display: grid; grid-template-columns: 1.4fr 1fr 1fr; }
+  .pe-col { padding: 1.2rem 1.4rem 0 0; }
+  .pe-col + .pe-col { padding-left: 1.4rem; border-left: 1px solid var(--bosque); }
+  .pe-errata { font-size: .88rem; margin: .5rem 0; line-height: 1.45; }
+  .pe-errata time { font-weight: 700; margin-right: .3rem; }
+  .pe-grande { font-family: var(--serif); font-weight: 900; font-size: 5rem; line-height: .9; margin: .4rem 0 .3rem; }
+  .pe-cita { font-family: var(--serif); font-style: italic; font-size: 1.6rem; line-height: 1.15; margin: .5rem 0; }
+  .pe-firma { font-family: var(--serif); font-style: italic; text-align: right; margin: 0; }
+
+  @media (max-width: 860px) {
+    .pe { padding: 1rem 1rem 1.4rem; }
+    .pe-cab { grid-template-columns: 1fr; text-align: center; }
+    .pe-cab-l, .pe-cab-r { text-align: center; }
+    .pe-cab-r { display: none; }
+    .pe-fecha { flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; }
+    .pe-rejilla, .pe-abajo { grid-template-columns: 1fr; }
+    .pe-portada { padding-right: 0; border-right: 0; }
+    .pe-lateral { padding-left: 0; border-top: 1px solid var(--bosque); }
+    .pe-cuerpo { columns: 1; text-align: left; }
+    .pe-num { font-size: 2rem; }
+    .pe-col, .pe-col + .pe-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--bosque); margin-top: 1rem; }
+  }
+</style>
