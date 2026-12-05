@@ -74,7 +74,7 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <p>En los modos de búsqueda del comparador solo salen los piensos que pasan una calidad mínima:</p>
   <ul>
     <li>Análisis completo en la ficha: si falta la humedad o las cenizas, el pienso sale aparte como «datos incompletos».</li>
-    <li>Proteína y grasa en materia seca por encima de los mínimos de FEDIAF: {Object.values(calidadMin.minimos).map(m => `${m.etiqueta}, proteína ${m.proteina_ms} % y grasa ${m.grasa_ms} %`).join('; ')} (<a href={calidadMin.url} rel="nofollow noopener">guías de FEDIAF</a>).</li>
+    <li>Proteína y grasa en materia seca por encima de los mínimos de FEDIAF: {Object.values(calidadMin.minimos).map(m => `${m.etiqueta}, proteína ${m.proteina_ms} % y grasa ${m.grasa_ms} %`).join('; ')} (tabla III-3a de las <a href={calidadMin.url} rel="nofollow noopener">guías de FEDIAF de julio de 2024</a>; en perro adulto, la columna de perro activo).</li>
     <li>Si conocemos los ingredientes, el primero debe nombrar la especie animal («pollo», no «carnes y derivados»).</li>
   </ul>
   <div class="pasos">{`Materia seca = 100 − humedad

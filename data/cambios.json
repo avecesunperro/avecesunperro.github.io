@@ -22,5 +22,9 @@
   {
     "fecha": "2026-12-03",
     "cambio": "Modos de búsqueda en el comparador («Lo más económico», «Máxima energía», «Por tipo de esfuerzo», «Mantenimiento») con un filtro de calidad mínima (análisis completo y mínimos de proteína y grasa en materia seca). Los piensos con datos incompletos salen aparte. Nuevos avisos en las fichas cuando el nombre promete «alto en proteína» o «para perros activos» y los datos no lo respaldan."
+  },
+  {
+    "fecha": "2026-12-05",
+    "cambio": "Corregido Happy Dog Adult Mini Canada: grasa 14 % (no 3 %), cenizas 8 % y fibra 3,5 %, según los componentes analíticos publicados por zooplus. Unificados dos piensos que estaban repetidos (Acana Sport & Agility y Dogxtreme Adult High Energy): el precio de Kiwoko del Acana pasa a ser otra tienda del mismo pienso."
   }
 ]

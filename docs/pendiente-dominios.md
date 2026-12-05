@@ -22,5 +22,5 @@
 - [ ] Libros: título, enlace, portada y descripción
 - [x] Modo sin ingresos (CON_INGRESOS = false en src/config.js de las dos webs): sin afiliados, publicidad ni formularios, así que no hace falta publicar titular, NIF ni domicilio
 - [ ] Más adelante, para monetizar: CON_INGRESOS = true, datos del titular en el aviso legal y código de afiliado de Amazon
-- [ ] Comprobar los mínimos FEDIAF de data/calidad-minima.json
+- [x] Mínimos FEDIAF comprobados con la tabla III-3a (julio de 2024)
 - [ ] Publicar: Actions → «Publicar web» → «Run workflow» en cada repositorio

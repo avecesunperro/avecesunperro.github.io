@@ -40,7 +40,7 @@ export const LIBROS = [
 ];
 
 // Crédito de la sección "Aprende". Pendiente del permiso escrito del autor del curso.
-export const CREDITO_CURSO = 'PENDIENTE: crédito del curso en que se basa esta sección (a falta de permiso escrito).';
+export const CREDITO_CURSO = ''; // crédito del curso de la sección «Aprende» (vacío: no se muestra)
 
 // Perfil de trabajo que la web asocia a cada deporte (criterio editable por el autor).
 export const DEPORTES = {
