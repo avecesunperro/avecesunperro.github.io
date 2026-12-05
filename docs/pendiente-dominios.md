@@ -18,7 +18,7 @@
 - [ ] Repositorio a-veces-un-perro: hacerlo público; Settings → Pages → Source «GitHub Actions»; Custom domain `avecesunperro.es` → Save; luego «Enforce HTTPS»
 
 ## Antes de publicar
-- [ ] Correo de la marca (src/config.js en las dos webs)
+- [x] Correo de la marca: avecesunperro@gmail.com
 - [ ] Libros: título, enlace, portada y descripción
 - [ ] Enlace de la tienda de Amazon
 - [ ] Datos del titular para el aviso legal
