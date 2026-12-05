@@ -1,9 +1,9 @@
 ---
 // Hueco de publicidad: siempre rotulado como "Publicidad" (art. 20 LSSI-CE) y separado del contenido.
-import { ANUNCIOS } from '../config.js';
+import { ANUNCIOS, CON_INGRESOS } from '../config.js';
 interface Props { ubicacion: string; }
 const hoy = new Date().toISOString().slice(0, 10);
-const lista = ANUNCIOS.filter(a => a.ubicacion === Astro.props.ubicacion && (!a.hasta || a.hasta >= hoy));
+const lista = !CON_INGRESOS ? [] : ANUNCIOS.filter(a => a.ubicacion === Astro.props.ubicacion && (!a.hasta || a.hasta >= hoy));
 ---
 {lista.map(a => (
   <aside class="anuncio" aria-label="Publicidad">

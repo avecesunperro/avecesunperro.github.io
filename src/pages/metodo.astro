@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { piensos, ofertas } from '../lib/datos.js';
 import { fecha } from '../lib/html.js';
 import { HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../lib/calculos.js';
-import { PERFILES, SITIO, RELACIONES_COMERCIALES } from '../config.js';
+import { PERFILES, SITIO, RELACIONES_COMERCIALES, CON_INGRESOS } from '../config.js';
 import cambios from '../../data/cambios.json';
 import metodo from '../../data/metodo.json';
 import { evidencia } from '../lib/evidencia.js';
@@ -65,7 +65,9 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   <p>Solo mostramos fotos que podemos usar: hechas por nosotros, cedidas por la marca o con licencia libre. Las que llevan «Open Pet Food Facts» vienen de <a href="https://world.openpetfoodfacts.org/" rel="nofollow noopener">Open Pet Food Facts</a>, una base de datos abierta hecha por voluntarios, con licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="nofollow noopener">CC BY-SA 3.0</a>. Cada ficha enlaza a la página original de su foto. Si una foto no corresponde al pienso, <a href="/correcciones">avísanos</a>. Sin foto, mostramos un saco dibujado.</p>
 
   <h2>Afiliación y relaciones comerciales</h2>
-  <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, esta web recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
+  {CON_INGRESOS
+    ? <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, esta web recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
+    : <p>Los enlaces de compra llevan a la ficha de cada tienda y no son de afiliado: esta web no cobra comisión ni publicidad. El orden lo decide el cálculo.</p>}
   <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
 
   <h2 id="calidad-minima">Calidad mínima y modos de búsqueda</h2>

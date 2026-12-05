@@ -5,7 +5,7 @@ import { piensos, medias, criteriosCalidad } from '../../lib/datos.js';
 import { similares, num, eur, HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
 import { barra, barrasReparto, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
-import { enlaceAfiliado, PERFILES } from '../../config.js';
+import { enlaceAfiliado, PERFILES, CON_INGRESOS } from '../../config.js';
 import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
 import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
 
@@ -162,7 +162,7 @@ const jsonld = {
             <td class="n">{eur(t.eurKg)}</td>
             <td class="n"><strong>{eur(t.eur1000)}</strong></td>
             <td>{fecha(t.fecha)}</td>
-            <td><a class="boton" href={enlaceAfiliado(t.url)} rel={t.afiliado ? 'sponsored nofollow noopener' : 'nofollow noopener'} target="_blank">Ver{t.afiliado ? ' (afiliado)' : ''}</a></td>
+            <td><a class="boton" href={enlaceAfiliado(t.url)} rel={CON_INGRESOS && t.afiliado ? 'sponsored nofollow noopener' : 'nofollow noopener'} target="_blank">Ver{CON_INGRESOS && t.afiliado ? ' (afiliado)' : ''}</a></td>
           </tr>
         ))}</tbody>
       </table></div>}

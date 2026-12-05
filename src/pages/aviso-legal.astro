@@ -1,13 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITIO } from '../config.js';
+import { SITIO, CON_INGRESOS } from '../config.js';
 ---
-<Base titulo="Aviso legal | Piensa en su pienso" descripcion="Aviso legal, condiciones de uso y responsabilidad de la web.">
-  <h1>Aviso legal</h1>
-  <p class="borrador">Pendiente: datos del titular y revisión por un abogado antes de publicar.</p>
-
-  <h2>Titular</h2>
-  <p>En cumplimiento de la Ley 34/2002 (LSSI-CE): titular [PENDIENTE: nombre o razón social], NIF [PENDIENTE], domicilio [PENDIENTE], correo <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>.</p>
+<Base titulo="Aviso legal y privacidad | Piensa en su pienso" descripcion="Quién responde de la web, condiciones de uso, responsabilidad y privacidad.">
+  <h1>Aviso legal y privacidad</h1>
+  {CON_INGRESOS ? (<>
+    <p class="borrador">Pendiente: datos del titular y revisión por un abogado antes de publicar.</p>
+    <h2>Titular</h2>
+    <p>En cumplimiento de la Ley 34/2002 (LSSI-CE): titular [PENDIENTE: nombre o razón social], NIF [PENDIENTE], domicilio [PENDIENTE], correo <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>.</p>
+  </>) : (<>
+    <h2>Sin actividad económica</h2>
+    <p>{SITIO.web} es una web informativa sin ánimo de lucro, firmada con el seudónimo «{SITIO.marca}». No vende nada, no tiene publicidad ni enlaces de afiliado y no cobra a ninguna marca. Contacto: <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>.</p>
+  </>)}
 
   <h2>Qué es esta web</h2>
   <p>{SITIO.web}, un proyecto de {SITIO.marca}, compara piensos para perros a partir de los datos que publican los fabricantes y las tiendas. Es información orientativa y <strong>no sustituye la consulta veterinaria</strong>. Si tu perro tiene un problema de salud, alergias o sigue una dieta veterinaria, consulta a tu veterinario antes de cambiar su alimentación.</p>
@@ -16,14 +20,16 @@ import { SITIO } from '../config.js';
   <p>Las comparaciones se basan en características objetivas y verificables (composición declarada y precio público con fecha) de productos con la misma finalidad, según el artículo 10 de la Ley 3/1991 de Competencia Desleal. Cada dato enlaza a su fuente. Las kcal se calculan con el protocolo de la web y no son la energía declarada por cada marca. Las marcas citadas pertenecen a sus titulares y se nombran solo para identificar los productos.</p>
   <p>Cualquier marca puede pedir la corrección de un dato en <a href="/correcciones">esta página</a>; se corrige con rapidez y queda registro del cambio.</p>
 
-  <h2>Afiliación</h2>
-  <p>Algunos enlaces son de afiliado y están marcados. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Cualquier relación comercial del autor con una marca se declara en el pie de página y en <a href="/metodo">método y fuentes</a>.</p>
+  {CON_INGRESOS && <h2>Afiliación</h2>}
+  {CON_INGRESOS && <p>Algunos enlaces son de afiliado y están marcados. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Cualquier relación comercial del autor con una marca se declara en el pie de página y en <a href="/metodo">método y fuentes</a>.</p>}
 
   <h2>Responsabilidad</h2>
   <p>Revisamos los datos con cuidado, pero las marcas cambian recetas y precios. Comprueba siempre la etiqueta y el precio en la tienda antes de comprar. No respondemos de decisiones tomadas solo con la información de esta web ni del contenido de webs externas enlazadas.</p>
 
-  <h2>Datos personales</h2>
-  <p>El formulario de correcciones solo usa tu correo para responderte. [PENDIENTE: política de privacidad y de cookies según el alojamiento y las herramientas de analítica que se usen.]</p>
+  <h2>Privacidad y cookies</h2>
+  <p>Esta web no usa cookies, ni analítica, ni formularios, ni herramientas de terceros que te sigan: las letras y las imágenes se sirven desde la propia web. No recogemos datos tuyos.</p>
+  <p>Si nos escribes un correo, usamos tu dirección y lo que nos cuentes solo para responderte. No lo guardamos en ninguna lista ni lo compartimos. Puedes pedirnos que lo borremos escribiendo a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>.</p>
+  <p>La web está alojada en GitHub Pages (GitHub, Inc.), que, como cualquier servidor, puede registrar datos técnicos de la conexión, como la dirección IP, por seguridad.</p>
 
   <h2>Ley aplicable</h2>
   <p>Legislación española.</p>

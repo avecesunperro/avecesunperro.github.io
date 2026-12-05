@@ -1,31 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITIO } from '../config.js';
-import { piensos } from '../lib/datos.js';
-const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const mailto = `mailto:${SITIO.email}?subject=${encodeURIComponent('Corrección de un dato')}`;
 ---
-<Base titulo="Pedir una corrección | Piensa en su pienso" descripcion="Formulario para que marcas y lectores pidan corregir un dato del comparador de piensos.">
+<Base titulo="Pedir una corrección | Piensa en su pienso" descripcion="Cómo pedir que corrijamos un dato del comparador de piensos.">
   <h1>Pedir una corrección</h1>
   <p class="entradilla">¿Eres de una marca o has visto un dato que no coincide con la etiqueta o el precio actual? Cuéntanoslo. Lo comprobamos, lo corregimos rápido y lo dejamos anotado en el <a href="/metodo#registro">registro de cambios</a>.</p>
-  <form class="tarjeta" name="correcciones" method="POST" action="/gracias" data-netlify="true" netlify-honeypot="web">
-    <input type="hidden" name="form-name" value="correcciones" />
-    <p hidden><label>No rellenar: <input name="web" /></label></p>
-    <div class="filtros" style="flex-direction:column;align-items:stretch">
-      <label>Pienso
-        <select name="pienso" required>
-          <option value="">— elige —</option>
-          {lista.map(p => <option value={p.id}>{p.nombre}</option>)}
-          <option value="otro">Otro / pienso nuevo</option>
-        </select>
-      </label>
-      <label>¿Qué dato está mal y cuál es el correcto?<textarea name="mensaje" rows="5" required></textarea></label>
-      <label>Enlace a la fuente (ficha o etiqueta)<input name="fuente" type="url" placeholder="https://" /></label>
-      <label>Tu correo<input name="email" type="email" required /></label>
-      <label>¿Escribes en nombre de una marca?
-        <select name="marca"><option value="no">No</option><option value="si">Sí</option></select>
-      </label>
-    </div>
-    <p><button class="boton" type="submit">Enviar</button></p>
-  </form>
-  <p class="pequeno">También puedes escribir a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>. Solo usamos tu correo para responder a esta petición.</p>
+  <div class="tarjeta">
+    <p style="margin-top:0">Escríbenos a <a href={mailto}>{SITIO.email}</a> con:</p>
+    <ul>
+      <li>el pienso (nombre y formato);</li>
+      <li>qué dato está mal y cuál es el correcto;</li>
+      <li>un enlace a la fuente: la ficha del fabricante o una foto de la etiqueta;</li>
+      <li>si escribes en nombre de una marca.</li>
+    </ul>
+    <p style="margin-bottom:0"><a class="boton" href={mailto}>Escribir el correo</a></p>
+  </div>
+  <p class="pequeno">Solo usamos tu correo para responderte. No lo guardamos en ninguna lista ni lo compartimos.</p>
 </Base>

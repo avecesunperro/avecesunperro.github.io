@@ -20,7 +20,7 @@
 ## Antes de publicar
 - [x] Correo de la marca: avecesunperro@gmail.com
 - [ ] Libros: título, enlace, portada y descripción
-- [ ] Enlace de la tienda de Amazon
-- [ ] Datos del titular para el aviso legal
+- [x] Modo sin ingresos (CON_INGRESOS = false en src/config.js de las dos webs): sin afiliados, publicidad ni formularios, así que no hace falta publicar titular, NIF ni domicilio
+- [ ] Más adelante, para monetizar: CON_INGRESOS = true, datos del titular en el aviso legal y código de afiliado de Amazon
 - [ ] Comprobar los mínimos FEDIAF de data/calidad-minima.json
 - [ ] Publicar: Actions → «Publicar web» → «Run workflow» en cada repositorio

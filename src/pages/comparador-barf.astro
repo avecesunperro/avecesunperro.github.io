@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import HeroeVideo from '../components/HeroeVideo.astro';
 import { barf, sinDatos } from '../lib/barf.js';
 import { piensos } from '../lib/datos.js';
+import { CON_INGRESOS } from '../config.js';
 import { eur, num, ordenarPorEur1000 } from '../lib/calculos.js';
 import { barra, LEYENDA, etiquetaPerfil, kcalPerroTipo, PERRO_TIPO } from '../lib/html.js';
 
@@ -81,7 +82,7 @@ const gDia = b => kcalDia / (b.kcal100 / 100);
   <ul>
     {sinDatos.map(s => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.marca}</a>: {s.motivo}</li>)}
   </ul>
-  <p>¿Eres una de estas marcas? Envíanos la etiqueta (componentes analíticos con humedad y cenizas) y el precio por formato, y te incluimos con las mismas reglas que a todos. Aparecer en la tabla es gratis y no se puede pagar por cambiar la posición. Si además quieres anunciarte, mira <a href="/anunciate">Anúnciate</a>.</p>
+  <p>¿Eres una de estas marcas? Envíanos la etiqueta (componentes analíticos con humedad y cenizas) y el precio por formato, y te incluimos con las mismas reglas que a todos. Aparecer en la tabla es gratis y no se puede pagar por cambiar la posición. {CON_INGRESOS && <>Si además quieres anunciarte, mira <a href="/anunciate">Anúnciate</a>.</>}</p>
 
   <h2>Cómo se calcula</h2>
   <div class="pasos">{`1. Hidratos (CHO) = 100 − proteína − grasa − humedad − cenizas − fibra (0 si no declaran cenizas)

@@ -1,9 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITIO } from '../config.js';
+import { SITIO, CON_INGRESOS } from '../config.js';
 import { piensos } from '../lib/datos.js';
 const n = piensos().length;
 ---
+{!CON_INGRESOS ? (
+<Base titulo={`Publicidad | ${SITIO.webCorta}`} descripcion="Esta web no tiene publicidad.">
+  <h1>Esta web no tiene publicidad</h1>
+  <p class="entradilla">Ahora mismo {SITIO.web} no acepta anuncios ni patrocinios, y no cobra a ninguna marca por salir. Si eres una marca y quieres que comparemos tu pienso, escríbenos a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>: aparecer es gratis y con las mismas reglas que todos.</p>
+</Base>
+) : (
 <Base titulo={`Anúnciate en ${SITIO.marca}`} descripcion="Publicidad para marcas de alimentación y productos para perros: dónde se muestra y qué reglas sigue.">
   <h1>Anúnciate en {SITIO.web}</h1>
   <p class="entradilla">Nuestro público son dueños de perros activos, de trabajo y de casa que comparan antes de comprar. Si tu marca vende alimentación (pienso, BARF, cocinado, snacks), material o servicios para perros, puedes anunciarte aquí con estas reglas.</p>
@@ -33,3 +39,4 @@ const n = piensos().length;
   </ul>
   <p>Precio según formato y duración. Escríbenos a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a> con el nombre de tu marca, qué quieres anunciar y dónde.</p>
 </Base>
+)}

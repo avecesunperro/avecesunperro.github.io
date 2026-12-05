@@ -12,6 +12,11 @@ export const SITIO = {
 };
 
 // Relaciones comerciales del autor con marcas. Vacío = ninguna declarada (confirmar antes de publicar).
+// Modo sin ingresos: sin enlaces de afiliado, sin publicidad y sin formularios.
+// Mientras esté en false, la web no tiene actividad económica y no publica datos del titular.
+// Para monetizar: ponerlo en true, rellenar el aviso legal (titular, NIF, domicilio) y el amazonTag.
+export const CON_INGRESOS = false;
+
 export const RELACIONES_COMERCIALES = [];
 
 // Libros del autor (los enlaces los aporta el autor).
@@ -62,7 +67,7 @@ export function enlaceAfiliado(url) {
   if (!url) return '';
   try {
     const u = new URL(url);
-    if (SITIO.amazonTag && /(^|\.)amazon\./.test(u.hostname)) u.searchParams.set('tag', SITIO.amazonTag);
+    if (CON_INGRESOS && SITIO.amazonTag && /(^|\.)amazon\./.test(u.hostname)) u.searchParams.set('tag', SITIO.amazonTag);
     return u.toString();
   } catch { return url; }
 }
