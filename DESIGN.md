@@ -63,7 +63,10 @@ Base 4 px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Ancho de contenido 1160 p
 
 Degradados por costumbre, texto con degradado, todo centrado, tres tarjetas iguales en fila, sombras difusas, esquinas redondeadas grandes.
 
-## Portada «El semanario» (diciembre de 2026)
-- La portada es la primera página de un periódico semanal: cabecera, fecha de la última revisión de precios, titular con un dato real, listas por actividad, «Cómo leer un pienso: tres preguntas» (actividad, precio, calidad), fe de erratas y retirados.
-- Tipografía de titulares solo en la portada: Fraunces (serifa, autoalojada con @fontsource-variable/fraunces). El resto de la web sigue con Outfit + Inter.
-- Todos los números se calculan al compilar; las listas solo incluyen piensos que pasan la calidad mínima y las cifras «× veces» comparan sacos de 10 kg o más.
+## Portada: herramienta «¿Qué come tu perro?» (diciembre de 2026)
+- Propósito de la web: que la gente entienda lo que come su perro según su actividad, el precio y la calidad.
+- La portada es una herramienta en dos pasos: 1) qué hace tu perro (casa, deporte o trabajo, cachorro) y su peso; 2) qué pienso come.
+- El resultado es la «etiqueta de verdad» en tres bloques: ¿Le cubre? (tipo de pienso frente a actividad, reparto de energía, ración), ¿Cuánto cuesta de verdad? (€ por 1000 kcal, € al mes, puesto en su tipo, parecidos más baratos que pasan la calidad mínima) y ¿Qué calidad tiene? (mínimos FEDIAF 2024, primer ingrediente, semáforo de reclamos, lo que la etiqueta no dice).
+- Debajo, «Lo que mejor sale» para la actividad elegida: solo piensos que pasan la calidad mínima.
+- Los datos por pienso vienen de /portada.json (src/pages/portada.json.js), que se descarga al empezar a usar la herramienta.
+- Se probó y se descartó la portada como periódico semanal («El semanario»): no ayudaba a entender lo que come el perro.
