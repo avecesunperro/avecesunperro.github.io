@@ -36,7 +36,10 @@ const comparaciones = pares(todos).filter(x => x.a.eur1000 != null && x.b.eur100
 <Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
       titulo="A veces un perro piensa en su pienso: comparador de piensos calidad-precio"
       descripcion="Compara piensos para perros activos y de trabajo por lo que cuesta de verdad su energía: € por cada 1000 kcal, reparto de proteína, grasa e hidratos y mejor precio.">
-  <HeroeVideo>
+  <HeroeVideo video="pienso" textos={[
+    { rotulo: 'Lo que cae en el plato', texto: 'El saco se vende con fotos. Tu perro come lo que va dentro.' },
+    { rotulo: 'Lo que comparamos', texto: 'Lo que cuesta de verdad su energía: € por cada 1000 kcal.', enlace: { href: '/comparador-piensos', texto: 'Ver el comparador →' } },
+  ]}>
     <div class="heroe-texto">
       <p class="antetitulo">{SITIO.lema}</p>
       <h1>¿Estás pagando pienso o marketing?</h1>

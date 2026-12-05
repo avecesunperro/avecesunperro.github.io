@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HeroeVideo from '../components/HeroeVideo.astro';
 import { piensos } from '../lib/datos.js';
 import { eur, num, kgParaIgualar } from '../lib/calculos.js';
 
@@ -20,8 +21,15 @@ const galacer = todos.find(p => p.id === 'galacer-alta-energia');
 ---
 <Base titulo="Cuánto cuesta de verdad el pienso: el precio por kilo engaña | Piensa en su pienso"
       descripcion="Por qué el precio por kilo del pienso no sirve para comparar y cómo calcular el precio real: euros por cada 1000 kcal, con ejemplos reales.">
-  <h1>El precio real del pienso</h1>
-  <p class="entradilla">El precio por kilo dice cuánto pesa lo que compras. Pero tu perro no come kilos: come energía. Dos sacos con el mismo precio por kilo pueden alimentar muy distinto, y uno más caro por kilo puede salir más barato al mes.</p>
+  <HeroeVideo video="bascula" altura={300} textos={[
+    { rotulo: 'Lo que mide el precio por kilo', texto: 'Cuánto pesa lo que compras. Nada más.' },
+    { rotulo: 'Lo que importa', texto: 'Tu perro no come kilos: come energía. Por eso comparamos € por cada 1000 kcal.' },
+  ]}>
+    <div class="heroe-texto">
+    <h1>El precio real del pienso</h1>
+    <p class="entradilla">El precio por kilo dice cuánto pesa lo que compras. Pero tu perro no come kilos: come energía. Dos sacos con el mismo precio por kilo pueden alimentar muy distinto, y uno más caro por kilo puede salir más barato al mes.</p>
+    </div>
+  </HeroeVideo>
 
   <h2>La cuenta, en tres pasos</h2>
   <div class="pasos">{`1. Hidratos (CHO) = 100 − proteína − grasa − humedad − cenizas − fibra

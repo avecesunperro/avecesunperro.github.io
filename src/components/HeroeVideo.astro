@@ -1,10 +1,19 @@
 ---
-// Portada con vídeo que avanza con el scroll (pienso cayendo en el plato).
+// Cabecera con vídeo que avanza con el scroll. La usan la portada, «Precio real» y «BARF».
 // En móvil, tablet en vertical, pantallas táctiles bajas y «reducir movimiento» se muestra
-// una portada fija con el último fotograma: las cinco condiciones de abajo tienen que ser
+// una imagen fija con el último fotograma: las cinco condiciones de abajo tienen que ser
 // idénticas en el CSS (estilos.css, bloque «heroe-video») y en el script.
+// El primer texto es el contenido que se pasa dentro (slot); los siguientes, `textos`.
+interface Texto { rotulo: string; texto: string; enlace?: { href: string; texto: string } }
+interface Props { video: string; altura?: number; textos: Texto[]; arriba?: boolean }
+// arriba: los textos van en la parte de arriba, para no tapar lo que pasa abajo en el vídeo.
+const { video, altura = 400, textos, arriba = false } = Astro.props;
+const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
+// Tramos de scroll: el primero de 0 a 0,26; el resto repartidos hasta el final.
+const n = textos.length, ancho = 0.69 / n;
+const tramos = textos.map((_, i) => [0.32 + i * ancho, i === n - 1 ? 1.01 : 0.32 + (i + 1) * ancho - 0.06].map(x => x.toFixed(3)).join(','));
 ---
-<section class="hv" id="hv">
+<section class:list={["hv", { "hv-arriba": arriba }]} id="hv" data-video={`${BASE}/video/${video}-scrub.mp4`} style={`--hv-alto:${altura}vh;--hv-inicio:url(${BASE}/video/${video}-inicio.jpg);--hv-final:url(${BASE}/video/${video}-final.jpg)`}>
   <div class="hv-escena">
     <div class="hv-poster" aria-hidden="true"></div>
     <video class="hv-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
@@ -12,23 +21,20 @@
       <div class="heroe hv-banda hv-b1" data-banda="0,0.26">
         <slot />
       </div>
-      <p class="hv-banda hv-b2" data-banda="0.32,0.64">
-        <span class="rotulo">Lo que cae en el plato</span>
-        El saco se vende con fotos. Tu perro come lo que va dentro.
-      </p>
-      <p class="hv-banda hv-b3" data-banda="0.7,1.01">
-        <span class="rotulo">Lo que comparamos</span>
-        Lo que cuesta de verdad su energía: € por cada 1000 kcal.
-        <a href="/comparador-piensos">Ver el comparador →</a>
-      </p>
+      {textos.map((t, i) => (
+        <p class={`hv-banda hv-texto ${i % 2 === 0 ? 'hv-der' : 'hv-izq'}`} data-banda={tramos[i]}>
+          <span class="rotulo">{t.rotulo}</span>
+          {t.texto}
+          {t.enlace && <a href={t.enlace.href}>{t.enlace.texto}</a>}
+        </p>
+      ))}
     </div>
   </div>
 </section>
 
 <script>
-  const BASE = document.documentElement.dataset.base || '';
-  const URL_VIDEO = `${BASE}/video/pienso-scrub.mp4`;
   const hv = document.getElementById('hv') as HTMLElement;
+  const URL_VIDEO = hv.dataset.video!;
   const video = hv.querySelector('video') as HTMLVideoElement;
   const bandas = [...hv.querySelectorAll<HTMLElement>('.hv-banda')].map(el => {
     const [a, b] = el.dataset.banda!.split(',').map(Number);

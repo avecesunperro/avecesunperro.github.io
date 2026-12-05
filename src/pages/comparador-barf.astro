@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HeroeVideo from '../components/HeroeVideo.astro';
 import { barf, sinDatos } from '../lib/barf.js';
 import { piensos } from '../lib/datos.js';
 import { eur, num, ordenarPorEur1000 } from '../lib/calculos.js';
@@ -18,8 +19,15 @@ const gDia = b => kcalDia / (b.kcal100 / 100);
 ---
 <Base titulo="Comparador de dieta BARF en España: precio real por energía | Piensa en su pienso"
       descripcion="Menús BARF congelados con envío a España, ordenados por € por cada 1000 kcal y comparados con el pienso. Datos de la etiqueta, con fuente y fecha.">
-  <h1>Comparador BARF</h1>
-  <p class="entradilla">Menús BARF completos para perro que se venden con envío a España, ordenados por lo que cuesta su energía: € por cada 1000 kcal. Mismo método que con el pienso, pero con la humedad que declara cada marca (un BARF lleva un 60–75 % de agua).</p>
+  <HeroeVideo video="barf" altura={300} arriba textos={[
+    { rotulo: 'Pienso o BARF', texto: 'Dos comidas distintas, la misma pregunta: cuánto cuesta su energía.' },
+    { rotulo: 'Con la misma regla', texto: '€ por cada 1000 kcal, descontando el agua que lleva cada menú.' },
+  ]}>
+    <div class="heroe-texto">
+    <h1>Comparador BARF</h1>
+    <p class="entradilla">Menús BARF completos para perro que se venden con envío a España, ordenados por lo que cuesta su energía: € por cada 1000 kcal. Mismo método que con el pienso, pero con la humedad que declara cada marca (un BARF lleva un 60–75 % de agua).</p>
+    </div>
+  </HeroeVideo>
 
   <p class="nota"><strong>Datos en revisión.</strong> Esta primera versión se ha montado con la analítica y los precios publicados por las marcas y por tiendas, tal como aparecen en los buscadores a fecha {lista[0]?.fecha}. Antes de darlos por buenos los comprobamos con la etiqueta de cada menú. ¿Ves un dato mal? <a href="/correcciones">Pide una corrección</a>.</p>
 
