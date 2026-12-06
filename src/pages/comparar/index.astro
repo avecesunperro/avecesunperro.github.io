@@ -21,6 +21,30 @@ const populares = pares(piensos()).slice(0, 24);
       {lista.map(p => <option value={`${p.nombre} · ${String(p.formato_kg ?? '').replace('.', ',')} kg`} data-id={p.id} />)}
     </datalist>
   </form>
+  <details class="tu-pienso" id="tu-pienso">
+    <summary><strong>¿No sale tu pienso?</strong> Mete los datos de su etiqueta y compáralo</summary>
+    <p class="pequeno">Copia lo que pone el saco en «Composición» y «Componentes analíticos». Se puntúa igual que los demás y se queda solo en tu navegador: no se envía a ningún sitio. Si quieres que lo añadamos para todos, <a href="/pregunta-a-la-marca">dínoslo</a>.</p>
+    <form id="tu-form" class="tu-form" onsubmit="return false">
+      <label class="ancho">Nombre<input name="producto" required placeholder="Marca y nombre del pienso" /></label>
+      <label>Para<select name="tipo"><option value="mantenimiento">Adulto</option><option value="deportivo">Deporte o trabajo</option><option value="cachorro">Cachorro</option></select></label>
+      <label>Proteína %<input name="proteina" type="number" step="0.1" min="0" max="80" required /></label>
+      <label>Grasa %<input name="grasa" type="number" step="0.1" min="0" max="60" required /></label>
+      <label>Humedad %<input name="humedad" type="number" step="0.1" min="0" max="80" placeholder="si no la dice: 10" /></label>
+      <label>Cenizas (materia inorgánica) %<input name="cenizas" type="number" step="0.1" min="0" max="20" required /></label>
+      <label>Fibra %<input name="fibra" type="number" step="0.1" min="0" max="20" required /></label>
+      <label>Calcio %<input name="calcio" type="number" step="0.01" min="0" max="5" /></label>
+      <label>Fósforo %<input name="fosforo" type="number" step="0.01" min="0" max="5" /></label>
+      <label>EPA %<input name="epa_pct" type="number" step="0.01" min="0" max="5" /></label>
+      <label>DHA %<input name="dha_pct" type="number" step="0.01" min="0" max="5" /></label>
+      <label>Omega-3 %<input name="omega3" type="number" step="0.01" min="0" max="10" /></label>
+      <label>kcal por kg (si la pone)<input name="em_declarada" type="number" step="1" min="1000" max="6000" /></label>
+      <label>Precio del saco €<input name="precio_eur" type="number" step="0.01" min="0" /></label>
+      <label>Kilos del saco<input name="formato_kg" type="number" step="0.1" min="0.1" /></label>
+      <label class="ancho">Ingredientes (copia la «Composición» entera, con los %)<textarea name="primeros_ingredientes" rows="4" placeholder="Pollo fresco (30 %), arroz, grasa de pollo, …"></textarea></label>
+      <p class="ancho"><button type="submit" class="boton">Comparar mi pienso</button> <button type="button" class="boton secundario" id="tu-borrar">Borrar</button></p>
+    </form>
+    <div id="tu-nota"></div>
+  </details>
   <div id="comparacion"><p>Elige al menos dos piensos.</p></div>
   <p class="pequeno">Coste al mes calculado para un {PERRO_TIPO.texto}. Kcal calculadas con el <a href="/metodo">protocolo de la web</a>. La nota de calidad y los alérgenos salen de la lista de ingredientes que publica la tienda o la marca: confirma siempre la etiqueta del saco.</p>
 
@@ -31,8 +55,34 @@ const populares = pares(piensos()).slice(0, 24);
 
   <script>
     import { filas, preparar } from '../../lib/datos.js';
-    import { comparacion, LEYENDA } from '../../lib/html.js';
+    import { comparacion, desgloseCalidad, LEYENDA } from '../../lib/html.js';
     const todos = preparar(filas);
+    // Pienso metido a mano: se calcula con las mismas reglas que los demás y se guarda solo en este navegador.
+    const tuForm = document.getElementById('tu-form') as HTMLFormElement;
+    const tuNota = document.getElementById('tu-nota')!;
+    const ID_TU = 'zz-tu-pienso';
+    let tuyo: any = null;
+    function calcularTuyo(d: Record<string, string>) {
+      const fila = { ...d, id: ID_TU, marca: 'Tu pienso:', tienda: 'tu tienda', omega3: d.omega3 ? `${d.omega3} %` : '' };
+      return preparar([...filas, fila]).find((p: any) => p.id === ID_TU);
+    }
+    function cargarTuyo() {
+      const d = JSON.parse(localStorage.getItem('tu-pienso') || 'null');
+      if (!d) { tuyo = null; tuNota.innerHTML = ''; return; }
+      for (const [k, v] of Object.entries(d)) { const c = tuForm.elements.namedItem(k) as HTMLInputElement | null; if (c) c.value = String(v); }
+      tuyo = calcularTuyo(d);
+      tuNota.innerHTML = tuyo.calidad
+        ? `<p>Nota de calidad de tu pienso: <strong>${tuyo.calidad.nota} / 100</strong>${tuyo.valor != null ? ` · <strong>${tuyo.valor}</strong> puntos de calidad por euro` : ''}. Así sale:</p>${desgloseCalidad(tuyo)}`
+        : '<p>Sin la lista de ingredientes no podemos ponerle nota de calidad; sí comparamos su energía y su precio.</p>';
+    }
+    tuForm.addEventListener('submit', () => {
+      if (!tuForm.reportValidity()) return;
+      const d = Object.fromEntries([...new FormData(tuForm)].filter(([, v]) => String(v).trim() !== '')) as Record<string, string>;
+      localStorage.setItem('tu-pienso', JSON.stringify(d));
+      cargarTuyo(); pintar();
+      document.getElementById('comparacion')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('tu-borrar')!.addEventListener('click', () => { localStorage.removeItem('tu-pienso'); tuForm.reset(); cargarTuyo(); pintar(); });
     const form = document.getElementById('elegir') as HTMLFormElement;
     const salida = document.getElementById('comparacion')!;
     const campos = ['p1', 'p2', 'p3'].map(n => form.elements.namedItem(n) as HTMLInputElement);
@@ -44,12 +94,14 @@ const populares = pares(piensos()).slice(0, 24);
       const ids = campos.map(c => porTexto.get(c.value.trim()) || '');
       campos.forEach((c, i) => c.setAttribute('aria-invalid', String(!!c.value.trim() && !ids[i])));
       const unicos = [...new Set(ids.filter(Boolean))];
-      const lista = unicos.map(id => todos.find((p: any) => p.id === id)).filter(Boolean);
-      salida.innerHTML = lista.length < 2 ? '<p>Elige al menos dos piensos.</p>' : LEYENDA + comparacion(lista);
+      const lista = [...(tuyo ? [tuyo] : []), ...unicos.map(id => todos.find((p: any) => p.id === id)).filter(Boolean)];
+      salida.innerHTML = lista.length < 2 ? `<p>${tuyo ? 'Elige al menos un pienso para comparar con el tuyo.' : 'Elige al menos dos piensos.'}</p>` : LEYENDA + comparacion(lista).replaceAll(`/pienso/${tuyo?.slug}"`, '#tu-pienso"');
       history.replaceState(null, '', unicos.length ? `?ids=${unicos.join(',')}` : location.pathname);
       sessionStorage.setItem('comparar', JSON.stringify(unicos));
     }
     form.addEventListener('change', pintar);
+    cargarTuyo();
+    if (tuyo) (document.getElementById('tu-pienso') as HTMLDetailsElement).open = true;
     form.addEventListener('input', e => { if (porTexto.has((e.target as HTMLInputElement).value.trim())) pintar(); });
     pintar();
   </script>

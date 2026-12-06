@@ -22,12 +22,15 @@ const pasa = (p: any) => calidadMinima(p, criteriosCalidad).pasa;
 const deporte = (p: any) => ACT.resistencia.cumple(p) || ACT.explosivo.cumple(p) || ACT.mordida.cumple(p);
 // Tres listas por actividad: mejor calidad, mejor calidad-precio y lo más económico (renunciando a calidad).
 // En «mejor calidad» entra cualquier pienso de adulto (la calidad no depende de la actividad); cachorro, solo de cachorro.
+// Cada lista sigue la misma regla que el buscador (INTENCIONES). Un formato por pienso: el primero tras ordenar.
+const unico = (l: any[]) => l.filter((p, i) => l.findIndex(o => o.nombre === p.nombre) === i).slice(0, 5);
+const conPrecioTodos = todos.filter(p => p.eur1000 != null && p.calidad);
 const tres = (cumple: (p: any) => boolean, cumpleCalidad: (p: any) => boolean) => {
-  const l = conPrecio.filter(cumple);
+  const l = conPrecioTodos.filter(cumple);
   return {
-    calidad: conPrecio.filter(cumpleCalidad).filter(pasa).slice(0, 3),
-    'calidad-precio': ordenar(l.filter(p => p.calidad.nota >= INTENCIONES['calidad-precio'].minNota), 'eur1000', true).slice(0, 3),
-    economico: ordenar(l.filter(pasa), 'eur1000', true).slice(0, 3),
+    calidad: unico(ordenar(ordenar(conPrecioTodos.filter(cumpleCalidad).filter(pasa), 'eur1000', true), 'calidad.nota', false)),
+    'calidad-precio': unico(ordenar(l.filter(p => p.valor != null && p.calidad.nota >= INTENCIONES['calidad-precio'].minNota), 'valor', false)),
+    economico: unico(ordenar(l.filter(p => pasa(p) && p.calidad.nota >= INTENCIONES.economico.minNota), 'eur1000', true)),
   };
 };
 const ACTIVIDADES = [
@@ -46,13 +49,13 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   <HeroeVideo video="pienso" altura={260} textos={[
     { rotulo: 'Lo que cae en el plato', texto: 'El saco se vende con fotos. Tu perro come lo que va dentro: aquí se mira su etiqueta, no su dibujo.' },
-    { rotulo: 'Lo que comparamos', texto: 'La calidad de lo que lleva y lo que cuesta de verdad su energía: € por cada 1000 kcal.', enlace: { href: '#qc', texto: 'Empieza: dos preguntas ↓' } },
+    { rotulo: 'Lo que comparamos', texto: 'La calidad de lo que lleva y lo que cuesta de verdad su energía: € por cada 1000 kcal.', enlace: { href: '#qc', texto: 'Empieza: tres preguntas ↓' } },
   ]}>
     <div class="qc-intro-texto">
       <p class="qc-sello"><span>{todos.length} piensos</span> analizados con su etiqueta y su precio</p>
       <h1>¿Qué come tu perro?</h1>
       <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong>. Y qué puedes hacer: <strong>ahorrar, mejorar o cambiar</strong> lo que come, sabiendo por qué. Sin publicidad y sin vender nada.</p>
-      <p class="qc-cta"><a class="boton" href="#qc">Empieza: dos preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el buscador</a></p>
+      <p class="qc-cta"><a class="boton" href="#qc">Empieza: tres preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el buscador</a></p>
     </div>
   </HeroeVideo>
 
@@ -60,9 +63,9 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     <fieldset class="qc-paso">
       <legend><span class="qc-num">1</span> ¿Qué hace tu perro?</legend>
       <div class="qc-actividades">
-        {ACTIVIDADES.map((a, i) => (
+        {ACTIVIDADES.map(a => (
           <label class="qc-act">
-            <input type="radio" name="actividad" value={a.id} checked={i === 0} />
+            <input type="radio" name="actividad" value={a.id} />
             <Ilustracion nombre={a.il} alt="" />
             <strong>{a.nombre}</strong><span>{a.sub}</span>
           </label>
@@ -76,7 +79,16 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     </fieldset>
 
     <fieldset class="qc-paso">
-      <legend><span class="qc-num">2</span> ¿Qué pienso come?</legend>
+      <legend><span class="qc-num">2</span> ¿Qué priorizas?</legend>
+      <div class="qc-prioridades">
+        {Object.entries(INTENCIONES).map(([k, m]) => (
+          <label class="qc-prio"><input type="radio" name="prioridad" value={k} /> <strong>{m.nombre}</strong><span>{k === 'calidad' ? 'La nota más alta, cueste lo que cueste.' : k === 'calidad-precio' ? `Más calidad por cada euro (nota ${INTENCIONES['calidad-precio'].minNota} o más).` : `Lo más barato que pasa la calidad mínima (nota ${INTENCIONES.economico.minNota} o más).`}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="qc-paso">
+      <legend><span class="qc-num">3</span> ¿Qué pienso come ahora? <span class="qc-opcional">(opcional)</span></legend>
       <label for="qc-pienso" class="saltar">Nombre del pienso</label>
       <input id="qc-pienso" list="qc-lista" type="search" autocomplete="off" placeholder={`Escribe la marca: hay ${todos.length} piensos`} />
       <datalist id="qc-lista"></datalist>
@@ -86,29 +98,30 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   <section class="qc-res" id="qc-res" aria-live="polite" hidden></section>
 
-  <section class="qc-mejores" aria-labelledby="mejores-titulo">
-    <h2 id="mejores-titulo">Lo que mejor sale para <span id="mejores-para">un perro de casa</span></h2>
-    <p class="pequeno">Tres búsquedas distintas, cada una dice lo que busca: la <strong>mejor calidad</strong> (nota de 0 a 100 por sus ingredientes y su etiqueta), la <strong>mejor calidad-precio</strong> y <strong>lo más económico</strong>. Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que lo que llevan dentro es de lo mejor que hemos podido comprobar.</p>
+  <p class="elige" id="qc-elige">Contesta <strong>qué hace tu perro</strong> y <strong>qué priorizas</strong> y te enseñamos los piensos que mejor salen. Antes no enseñamos ninguno.</p>
+  <section class="qc-mejores" aria-labelledby="mejores-titulo" hidden>
+    <h2 id="mejores-titulo"><span id="mejores-que">Mejor calidad</span> para <span id="mejores-para">un perro de casa</span></h2>
+    <p class="pequeno">Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que, con lo que dice su etiqueta, es lo que mejor responde a lo que has pedido. La nota de calidad (0 a 100) mide lo claro que es con sus ingredientes y lo equilibrados que están sus nutrientes.</p>
     {ACTIVIDADES.map(a => (
       <div class="qc-lista-mejores" data-act={a.id}>
         <h3 class="qc-lista-titulo">{a.nombre}</h3>
         <div class="qc-mejores-cuerpo">
-        {a.mejores[0] && <div class="qc-hex"><p class="qc-hex-titulo">El n.º 1 en calidad, en seis ejes</p><Fragment set:html={hexagonoPienso(a.mejores[0], todos, { titulo: 'Perfil del n.º 1 en calidad', compacto: true })} /><p class="pequeno"><a href={`/pienso/${a.mejores[0].slug}#hex-t`}>Ver los datos de cada eje →</a></p></div>}
+        {Object.entries(a.listas).map(([k, lista]) => lista[0] && <div class="qc-hex" data-busco={k}><p class="qc-hex-titulo">El n.º 1, en seis ejes</p><Fragment set:html={hexagonoPienso(lista[0], todos, { titulo: `Perfil del n.º 1 · ${INTENCIONES[k].nombre}`, compacto: true })} /><p class="pequeno"><a href={`/pienso/${lista[0].slug}#hex-t`}>Ver los datos de cada eje →</a></p></div>)}
         <div class="qc-tres">
           {Object.entries(a.listas).map(([k, lista]) => (
-            <div class="qc-intencion">
+            <div class="qc-intencion" data-busco={k}>
               <h4>{INTENCIONES[k].nombre}</h4>
-              <p class="pequeno">{k === 'calidad' ? 'La nota más alta, cueste lo que cueste.' : k === 'calidad-precio' ? `Nota ${INTENCIONES['calidad-precio'].minNota} o más, la energía más barata.` : 'Lo más barato que pasa la calidad mínima. Renuncias a calidad.'}</p>
+              <p class="pequeno">{INTENCIONES[k].texto}</p>
               <ol>
                 {lista.map(p => (
                   <li>
                     <a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a>
-                    <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong> · <strong>{fmt(p.eur1000)} €</strong> / 1000 kcal</span>
+                    <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong>{k === 'calidad-precio' && <> · <strong>{p.valor} pts/€</strong></>} · <strong>{fmt(p.eur1000)} €</strong> / 1000 kcal</span>
                     <span class="qc-m-d">{fmt(p.eurKg)} €/kg · saco de {fmt(p.formato_kg, 0)} kg</span>
                   </li>
                 ))}
               </ol>
-              <p class="pequeno"><a href={`/comparador-piensos?${a.act ? `act=${a.act}&` : 'tipo=deportivo&'}busco=${k}`}>Ver todos →</a></p>
+              <p class="pequeno"><a href={`/comparador-piensos?${a.act ? `act=${a.act}&` : 'act=todos&tipo=deportivo&'}busco=${k}`}>Ver todos →</a></p>
             </div>
           ))}
         </div>
@@ -162,7 +175,8 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     for (const c of hijos) if (c) el.append(c);
     return el;
   }
-  const actividad = () => (form.querySelector<HTMLInputElement>('input[name="actividad"]:checked')!).value;
+  const actividad = () => form.querySelector<HTMLInputElement>('input[name="actividad"]:checked')?.value || '';
+  const prioridad = () => form.querySelector<HTMLInputElement>('input[name="prioridad"]:checked')?.value || '';
 
   // ¿Le cubre? Frases de hecho, sin juzgar a la marca
   function cubre(p: P, act: string): { ok: 'si' | 'ojo' | 'no'; texto: string } {
@@ -268,7 +282,8 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     const v = input.value.trim().toLowerCase();
     if (!v) return;
     const p = (await cargar()).find(x => x.n.toLowerCase() === v);
-    if (p) { actual = p; ayuda.textContent = ''; pintar(p); }
+    if (p && !actividad()) { actual = p; ayuda.textContent = 'Elige arriba qué hace tu perro y te decimos si le cubre.'; }
+    else if (p) { actual = p; ayuda.textContent = ''; pintar(p); }
     else ayuda.textContent = 'Elige uno de la lista que sale al escribir.';
   }
   input.addEventListener('input', buscar);
@@ -277,13 +292,22 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   // Actividad: cambia el peso visible, la lista de «lo que mejor sale» y el resultado
   const pesoFila = document.getElementById('qc-peso-fila')!;
   const listas = [...document.querySelectorAll<HTMLElement>('.qc-lista-mejores')];
-  document.querySelector('.qc-mejores')!.classList.add('qc-js');
+  const mejores = document.querySelector<HTMLElement>('.qc-mejores')!;
+  mejores.classList.add('qc-js');
+  const NOMBRE_PRIO: Record<string, string> = Object.fromEntries([...form.querySelectorAll<HTMLInputElement>('input[name="prioridad"]')].map(i => [i.value, i.parentElement!.querySelector('strong')!.textContent!]));
   function alCambiar() {
-    const act = actividad();
+    const act = actividad(), prio = prioridad();
     pesoFila.hidden = act === 'cachorro';
-    document.getElementById('mejores-para')!.textContent = PARA[act];
-    listas.forEach(l => l.hidden = l.dataset.act !== act);
-    if (actual) pintar(actual);
+    const listo = !!(act && prio);
+    mejores.hidden = !listo;
+    document.getElementById('qc-elige')!.hidden = listo;
+    if (listo) {
+      document.getElementById('mejores-para')!.textContent = PARA[act];
+      document.getElementById('mejores-que')!.textContent = NOMBRE_PRIO[prio];
+      listas.forEach(l => l.hidden = l.dataset.act !== act);
+      mejores.querySelectorAll<HTMLElement>('[data-busco]').forEach(b => b.hidden = b.dataset.busco !== prio);
+    }
+    if (actual && act) { ayuda.textContent = ''; pintar(actual); }
   }
   form.addEventListener('change', e => { if ((e.target as HTMLElement).id !== 'qc-pienso') alCambiar(); });
   peso.addEventListener('input', () => actual && pintar(actual));
@@ -414,7 +438,14 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   /* Tres búsquedas por actividad (calidad, calidad-precio, económico) */
   .qc-mejores-cuerpo { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
-  .qc-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.2rem; }
+  .qc-tres { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.2rem; }
+  .qc-prioridades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+  .qc-prio { display: grid; gap: .2rem; padding: .9rem 1rem; border: 1px solid var(--linea); border-radius: var(--radio-peq); cursor: pointer; }
+  .qc-prio:has(input:checked) { border-color: var(--bosque); box-shadow: 0 0 0 2px var(--bosque) inset; }
+  .qc-prio span { color: var(--suave); font-size: .92rem; }
+  .qc-opcional { font-weight: 400; font-size: .7em; color: var(--suave); }
+  .elige { margin: 2rem 0; }
+  @media (max-width: 760px) { .qc-prioridades { grid-template-columns: 1fr; } }
   .qc-intencion h4 { margin: 0 0 .2rem; color: var(--bosque); font-size: 1.1rem; font-weight: 800; }
   .qc-intencion > p.pequeno:first-of-type { margin: 0 0 .7rem; min-height: 2.8em; }
   .qc-lista-mejores .qc-tres li { grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: .7rem; padding: .75rem .8rem; }

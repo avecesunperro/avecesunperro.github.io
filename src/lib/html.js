@@ -167,6 +167,7 @@ export function tarjeta(p) {
     <div><dt>€ / 1000 kcal</dt><dd><strong>${p.eur1000 == null ? '—' : eur(p.eur1000)}</strong></dd></div>
     <div><dt>€ / kg</dt><dd>${p.eurKg == null ? '—' : eur(p.eurKg)}</dd></div>
     <div><dt>kcal / 100 g</dt><dd>${num(p.kcal100, 0)}</dd></div>
+    <div><dt>Calidad por euro</dt><dd>${p.valor == null ? '—' : `${p.valor} pts/€`}</dd></div>
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
   <div class="tp-acciones"><a class="boton" href="${B}/pienso/${esc(p.slug)}#precios">Ver precios</a>
@@ -180,17 +181,26 @@ export function desgloseCalidad(p) {
   const c = p.calidad;
   if (!c) return '<p>No tenemos su lista de ingredientes, así que no se puede puntuar su calidad. Mira la etiqueta del saco o pídesela a la marca.</p>';
   const d = c.detalle;
-  const L = [
+  const grupo = (titulo, filas, sub, max) => `<li class="desglose-grupo"><span>${esc(titulo)}</span><strong>${sub} / ${max}</strong></li>`
+    + filas.map(([t, v, m]) => m == null ? (v ? `<li class="resta"><span>${esc(t)}</span><strong>${v}</strong></li>` : '') : `<li><span>${esc(t)}</span><strong>${v} / ${m}</strong></li>`).join('');
+  const claridad = [
     ['Lo primero de la lista es carne o pescado con nombre', d.primero, 25],
-    [`Cuánto ingrediente animal declara (${num(c.pctAnimal, 0)} %; 60 % o más, todo)`, d.carne, 25],
+    [c.sinPct ? 'Ingrediente animal: no dice cuánto lleva (puntos por su sitio en la lista)' : `Cuánto ingrediente animal declara, en seco (${num(c.pctAnimal, 0)} %; 45 % o más, todo)`, d.carne, 25],
     ['Grasa con nombre o aceite de pescado', d.grasa, 10],
-    ['Proteína sin contar el agua (máximo entre 28 % y 38 %)', d.proteina, 15],
-    ['Equilibrio: grasa/proteína, calcio:fósforo y fibra', d.equilibrio ?? 0, 10],
-    ['Omega-3 declarado con cifra (EPA y DHA)', d.omega3 ?? 0, 5],
-    ['Poca parte mineral (cenizas)', d.cenizas, 10],
+    ['«Subproductos» o «carnes y derivados» sin especie', d.subproductos],
+    ['Maíz, trigo o «cereales» entre los dos primeros', d.cereal],
+    ['Legumbres (guisantes, lentejas…) o proteína vegetal arriba en la lista', d.legumbres],
+    ['Cuatro o más especies animales distintas', d.especies],
+    ['La etiqueta no declara humedad, calcio o fósforo', d.sinDatos],
   ];
-  const restas = [['«Subproductos» o «carnes y derivados» sin especie', d.subproductos], ['Maíz, trigo o «cereales» entre los dos primeros', d.cereal], ['Legumbres (guisantes, lentejas…) o proteína vegetal arriba en la lista', d.legumbres], ['Cuatro o más especies animales distintas', d.especies], ['La etiqueta no declara humedad, calcio o fósforo', d.sinDatos]].filter(([, v]) => v);
-  return `<ul class="desglose">${L.map(([t, v, m]) => `<li><span>${esc(t)}</span><strong>${v} / ${m}</strong></li>`).join('')}${restas.map(([t, v]) => `<li class="resta"><span>${esc(t)}</span><strong>${v}</strong></li>`).join('')}</ul>
+  const nutrientes = [
+    ['Proteína sin contar el agua (máximo entre 28 % y 38 %)', d.proteina, 15],
+    ['Grasa acorde con la proteína, calcio:fósforo y fibra', d.equilibrio ?? 0, 10],
+    ['Poca parte mineral (cenizas)', d.cenizas, 10],
+    ['Omega-3 declarado con cifra (EPA y DHA)', d.omega3 ?? 0, 5],
+  ];
+  const pt = c.partes || { claridad: 0, claridadMax: 60, nutrientes: 0, nutrientesMax: 40 };
+  return `<ul class="desglose">${grupo('Claridad e ingredientes: qué lleva y si lo dice', claridad, pt.claridad, pt.claridadMax)}${grupo('Equilibrio de nutrientes: cómo está compensado', nutrientes, pt.nutrientes, pt.nutrientesMax)}</ul>
   <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de 100 posibles → <strong>${c.nota} / 100</strong>. Como mucho 95: ningún pienso es perfecto y la etiqueta no dice cuánto se digiere.</p>`;
 }
 
@@ -238,6 +248,7 @@ export function comparacion(lista) {
   return `${aviso}${resumen}<div class="tabla-envoltura"><table class="comparacion"><thead>${cab}</thead><tbody>
     ${sep('Calidad')}
     ${fila('Nota de calidad', p => p.calidad?.nota, v => (v == null ? 'Sin ingredientes: no se puede puntuar' : `<strong>${v}</strong> / 100`), 'mayor')}
+    ${fila('Calidad por euro', p => p.valor, v => (v == null ? '—' : `<strong>${v}</strong> pts/€`), 'mayor')}
     ${fila('Primeros ingredientes', p => p.primeros_ingredientes, v => (v ? `<span class="pequeno">${esc(String(v).slice(0, 220))}${String(v).length > 220 ? '…' : ''}</span>` : 'No publicados'))}
     ${fila('Lleva…', p => p, (v, p) => llevaAlergenos(p))}
     ${sep('Precio')}

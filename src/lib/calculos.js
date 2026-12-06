@@ -161,6 +161,8 @@ export function calcular(fila, { sacos = 1, ofertas = {}, precios = [] } = {}) {
     avisoEM: emDiferencia != null && Math.abs(emDiferencia) > 10,
   };
   r.calidad = notaCalidad(r); // { nota 0-100, detalle } o null si no hay lista de ingredientes
+  // Calidad por euro: puntos de calidad por cada euro que cuestan 1000 kcal.
+  r.valor = r.calidad && r.eur1000 ? Math.round(r.calidad.nota / r.eur1000) : null;
   return r;
 }
 
@@ -312,16 +314,17 @@ export const ACTIVIDADES = {
   mordida: { nombre: 'Mordida y mixto', ejemplos: 'IGP, ring, mondioring, detección: arranques explosivos con aguante', regla: 'la grasa da entre el 35 % y el 45 % de la energía, 28 % de proteína o más y 375 kcal o más por 100 g',
     cumple: p => adulto(p) && p.pct.grasa >= 35 && p.pct.grasa < 45 && p.proteina >= 28 && p.kcal100 >= 375 },
 };
-export const NOTA_CALIDAD_PRECIO = 65;
+export const NOTA_CALIDAD_PRECIO = 75;
+export const NOTA_ECONOMICO = 45;
+export const INTENCIONES = {
+  calidad: { nombre: 'Mejor calidad', texto: 'Primero la nota de calidad más alta, cueste lo que cueste. A igual nota, el que menos cuesta su energía.', orden: 'calidad.nota' },
+  'calidad-precio': { nombre: 'Calidad-precio', texto: `Más calidad por cada euro: puntos de calidad por euro que cuestan 1000 kcal, solo entre piensos con nota de ${NOTA_CALIDAD_PRECIO} o más.`, orden: 'valor', minNota: NOTA_CALIDAD_PRECIO },
+  economico: { nombre: 'Lo más económico', texto: `Lo más barato por energía de lo que buscas, sin bajar de una calidad razonable (nota de ${NOTA_ECONOMICO} o más y los mínimos de FEDIAF). Mira la nota de cada uno antes de decidir.`, orden: 'eur1000', calidadMinima: true, minNota: NOTA_ECONOMICO },
+};
 // En «mejor calidad» la calidad no depende de la actividad: entra cualquier pienso de adulto (también los de deporte);
 // la actividad solo cambia la ración. Para cachorro, solo piensos de cachorro.
 export const entra = (actId, buscoId, p) => !actId || !ACTIVIDADES[actId] ? true
   : buscoId === 'calidad' && actId !== 'cachorro' ? adulto(p) : ACTIVIDADES[actId].cumple(p);
-export const INTENCIONES = {
-  calidad: { nombre: 'Mejor calidad', texto: 'Primero la nota de calidad más alta, cueste lo que cueste. A igual nota, el que menos cuesta su energía.', orden: 'calidad.nota' },
-  'calidad-precio': { nombre: 'Mejor calidad-precio', texto: `Solo piensos con nota de calidad de ${NOTA_CALIDAD_PRECIO} o más, ordenados por lo que cuesta su energía (€ por 1000 kcal), del más barato al más caro.`, orden: 'eur1000', minNota: NOTA_CALIDAD_PRECIO },
-  economico: { nombre: 'Lo más económico', texto: 'Lo más barato por energía entre los que pasan la calidad mínima. Aquí se renuncia a calidad: mira la nota de cada uno antes de decidir.', orden: 'eur1000', calidadMinima: true },
-};
 
 // ---------- Nota de calidad (0-100) ----------
 // Se calcula solo con lo que publica la etiqueta: ingredientes y analíticos. Sin lista de ingredientes no hay nota.
@@ -368,10 +371,10 @@ export function notaCalidad(p) {
   // Carne fresca en cabeza pesa con su agua (~70 %): si lo que va detrás ya no es animal, en seco quizá no sería lo primero.
   const esAnimal = it => ESPECIE.test(it) || ANIMAL_GENERICO.test(it);
   if (detalle.primero === 25 && FRESCO.test(primero) && items[1] && !esAnimal(items[1])) detalle.primero = 15;
-  // 2. Cuánto ingrediente animal declara (hasta 25: 60 % o más se lleva todo)
+  // 2. Cuánto ingrediente animal declara (hasta 25: 45 % o más, en seco, se lleva todo). Cuentan vísceras y huevo.
   let pctAnimal = 0;
   for (const it of items) {
-    if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it)) || /^(grasa|aceite|manteca|higado|hidrolizado de higado|caldo)/.test(it)) continue;
+    if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it) || /^(huevos?|menudillos|visceras)\b/.test(it)) || /^(grasa|aceite|manteca|hidrolizado de higado|higado hidrolizado|caldo|aroma|salsa|digest)/.test(it)) continue;
     const m = it.match(/(\d+(?:[.,]\d+)?)\s*%/);
     // La carne fresca o cruda se pesa con su agua: en seco es más o menos un 30 % de lo que declara.
     if (m) pctAnimal += parseFloat(m[1].replace(',', '.')) * (FRESCO.test(it) && !/deshidratad|harina/.test(it) ? 0.3 : 1);
@@ -379,10 +382,13 @@ export function notaCalidad(p) {
   const global = texto.match(/(\d{2})\s*%\s*(?:de\s+)?(?:carnes?|proteinas? animal|ingredientes animales)|(?:carnes?|ingredientes animales|proteinas? animal\w*)[^,%]{0,25}?\(?\s*(\d{2})\s*%/);
   if (global) pctAnimal = Math.max(pctAnimal, parseFloat(global[1] || global[2]));
   pctAnimal = Math.min(pctAnimal, 100);
-  detalle.carne = Math.round(Math.min(25, pctAnimal / 60 * 25));
+  detalle.carne = Math.round(Math.min(25, pctAnimal / 45 * 25));
+  // Si no dice cuánta carne lleva, algo se le da por dónde aparece en la lista (no saberlo no es lo mismo que no llevar).
+  const sinPct = pctAnimal === 0 && items.slice(0, 2).some(esAnimal);
+  if (sinPct) detalle.carne = esAnimal(primero) ? 8 : 5;
   // 3. Carne o pescado fresco (5)
   // 4. Grasa con nombre o aceite de pescado (hasta 10)
-  const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao)|krill/.test(texto);
+  const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao|abadejo|merluza|caballa|atun|pescado blanco|menhaden|lacha)|krill/.test(texto);
   const grasaNombre = /(grasa|aceite|manteca) de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
   detalle.grasa = pescado && grasaNombre ? 10 : pescado ? 8 : grasaNombre ? 6 : /grasas? animal|aceites y grasas/.test(texto) ? 2 : 0;
   // 5. Proteína en materia seca (hasta 15): cuenta que esté en una franja sana, no que haya cuanta más mejor.
@@ -416,7 +422,11 @@ export function notaCalidad(p) {
   const suma = Object.values(detalle).reduce((a, b) => a + b, 0);
   // Escala de 0 a 95: los últimos 5 puntos quedan siempre fuera porque la etiqueta no demuestra
   // la digestibilidad ni el origen de la materia prima. Ningún pienso es perfecto.
-  return { nota: Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO))), detalle, pctAnimal, especies: especies.size };
+  // Dos partes: claridad e ingredientes (qué lleva y si lo dice) y equilibrio de nutrientes (cómo están compensados).
+  const claridad = detalle.primero + detalle.carne + detalle.grasa + detalle.subproductos + detalle.cereal + detalle.legumbres + detalle.especies + detalle.sinDatos;
+  const nutrientes = detalle.proteina + detalle.cenizas + detalle.equilibrio + detalle.omega3;
+  return { nota: Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO))), detalle, pctAnimal, especies: especies.size, sinPct,
+    partes: { claridad: Math.max(0, claridad), claridadMax: 60, nutrientes, nutrientesMax: 40 } };
 }
 
 // Alérgenos más frecuentes en perros. Se busca en la lista de ingredientes que publica la tienda o la marca.

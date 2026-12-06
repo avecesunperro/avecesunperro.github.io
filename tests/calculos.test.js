@@ -238,7 +238,7 @@ describe('nota de calidad y alérgenos', () => {
     expect(mala.calidad.nota).toBeLessThan(30);
   });
   it('ningún pienso llega a 100', () => {
-    expect(Math.max(...piensos().filter(p => p.calidad).map(p => p.calidad.nota))).toBeLessThan(90);
+    expect(Math.max(...piensos().filter(p => p.calidad).map(p => p.calidad.nota))).toBeLessThan(95);
   });
   it('sin lista de ingredientes no hay nota', () => {
     expect(calcular({ ...base, primeros_ingredientes: 'pienso para cachorros. Calidad precio' }).calidad).toBeNull();

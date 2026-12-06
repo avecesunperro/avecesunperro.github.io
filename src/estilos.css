@@ -499,6 +499,7 @@ a.semaforo:hover { text-decoration: underline; }
 .desglose { list-style: none; padding: 0; margin: 0 0 .5rem; }
 .desglose li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
 .desglose li.resta strong { color: var(--marron); }
+.desglose li.desglose-grupo { font-weight: 700; color: var(--fuerte); border-bottom: 2px solid var(--fuerte); padding-top: .8rem; }
 .sin-alergenos { border: 1px solid var(--linea); padding: .5rem .7rem .3rem; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
 .sin-alergenos legend { font-weight: 600; padding: 0 .3rem; }
 .sin-alergenos .casilla { font-weight: 400; }
@@ -672,3 +673,10 @@ tbody tr.destacado td { background: var(--crema); }
 /* Comparador: ejemplos bajo cada actividad */
 .modos { margin: .5rem 0; }
 .modos button .modo-ej { display: block; font-size: .72rem; font-weight: 400; opacity: .85; }
+.elige { padding: 1.2rem; border: 2px dashed var(--fuerte); border-radius: 8px; text-align: center; }
+.qc-mejores [hidden], .elige[hidden] { display: none !important; }
+.tu-pienso { margin: 1.2rem 0; padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: 8px; background: var(--tarjeta); }
+.tu-pienso summary { cursor: pointer; }
+.tu-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .7rem 1rem; margin-top: .8rem; }
+.tu-form label { display: grid; gap: .2rem; font-size: .92rem; }
+.tu-form .ancho { grid-column: 1 / -1; }
