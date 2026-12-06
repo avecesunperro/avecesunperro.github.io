@@ -42,5 +42,9 @@
   {
     "fecha": "2026-12-06",
     "cambio": "Se incorpora el catálogo de piensos secos de latiendadelpienso.com (268 piensos nuevos y 25 precios más para piensos que ya estaban) y la gama completa de In Motion (Growth, Trail, Power, Core y Sense) con la composición de su web."
+  },
+  {
+    "fecha": "2026-12-06",
+    "cambio": "Se completa la lista de ingredientes de 414 piensos que no la tenían y de 183 que la tenían recortada, copiada de la ficha de la tienda (Kiwoko, Tiendanimal, La Tienda del Pienso) o de la web o el catálogo del fabricante (Galacer, Nuga, Delmocan, Lobo Azul, entre otros). Ahora 667 de 769 piensos tienen nota de calidad."
   }
 ]
