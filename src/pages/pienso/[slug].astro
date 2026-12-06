@@ -8,6 +8,7 @@ import { barra, barrasReparto, LEYENDA, etiquetaPerfil, fecha, tablaComparador, 
 import { enlaceAfiliado, PERFILES, CON_INGRESOS } from '../../config.js';
 import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
 import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
+import { hexagonoPienso } from '../../lib/hexagono.js';
 
 export function getStaticPaths() {
   return piensos().map(p => ({ params: { slug: p.slug } }));
@@ -81,6 +82,11 @@ const jsonld = {
       <p style="margin:.3rem 0 0"><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {formato} · <span class="pequeno">índice precio-energía {p.indice == null ? 'sin precio' : `${num(p.indice)} / 10`}</span></p>
     </div>
   </div>
+
+  <section class="ficha-hex" aria-labelledby="hex-t">
+    <h2 id="hex-t">Perfil en seis ejes</h2>
+    <Fragment set:html={hexagonoPienso(p, todos)} />
+  </section>
 
   <section class="tarjeta ficha-calidad" aria-labelledby="calidad-t">
     <h2 id="calidad-t">Calidad: {p.calidad ? `${p.calidad.nota} de 100` : 'sin puntuar'}</h2>

@@ -11,6 +11,7 @@ import { calidadMinima, ACTIVIDADES as ACT, INTENCIONES } from '../lib/calculos.
 import { ordenar } from '../lib/html.js';
 import { RECLAMOS } from '../lib/evidencia.js';
 import { PERFILES } from '../config.js';
+import { hexagonoPienso } from '../lib/hexagono.js';
 
 const todos = piensos();
 // Calidad primero; a igual nota, el más barato por energía. Un solo formato por pienso (el más barato).
@@ -82,6 +83,8 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     {ACTIVIDADES.map(a => (
       <div class="qc-lista-mejores" data-act={a.id}>
         <h3 class="qc-lista-titulo">{a.nombre}</h3>
+        <div class="qc-mejores-cuerpo">
+        {a.mejores[0] && <div class="qc-hex"><p class="qc-hex-titulo">El n.º 1 en calidad, en seis ejes</p><Fragment set:html={hexagonoPienso(a.mejores[0], todos, { titulo: 'Perfil del n.º 1 en calidad', compacto: true })} /><p class="pequeno"><a href={`/pienso/${a.mejores[0].slug}#hex-t`}>Ver los datos de cada eje →</a></p></div>}
         <div class="qc-tres">
           {Object.entries(a.listas).map(([k, lista]) => (
             <div class="qc-intencion">
@@ -99,6 +102,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
               <p class="pequeno"><a href={`/comparador-piensos?${a.act ? `act=${a.act}&` : 'tipo=deportivo&'}busco=${k}`}>Ver todos →</a></p>
             </div>
           ))}
+        </div>
         </div>
         {a.id === 'deporte' && <p class="pequeno qc-subact">Por tipo de esfuerzo: {['resistencia', 'explosivo', 'mordida'].map((k, i) => <>{i ? ' · ' : ''}<a href={`/comparador-piensos?act=${k}`}>{ACT[k].nombre}</a> <span>({ACT[k].ejemplos.split(':')[0]})</span></>)}</p>}
       </div>
