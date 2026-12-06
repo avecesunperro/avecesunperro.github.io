@@ -237,6 +237,9 @@ describe('nota de calidad y alérgenos', () => {
     expect(buena.calidad.nota).toBeGreaterThan(75);
     expect(mala.calidad.nota).toBeLessThan(30);
   });
+  it('ningún pienso llega a 100', () => {
+    expect(Math.max(...piensos().filter(p => p.calidad).map(p => p.calidad.nota))).toBeLessThan(90);
+  });
   it('sin lista de ingredientes no hay nota', () => {
     expect(calcular({ ...base, primeros_ingredientes: 'pienso para cachorros. Calidad precio' }).calidad).toBeNull();
   });
@@ -249,7 +252,7 @@ describe('nota de calidad y alérgenos', () => {
     expect(sinAlergeno(calcular({ ...base, primeros_ingredientes: 'cordero, arroz, grasa animal, pulpa de remolacha' }), 'pollo')).toBeNull();
   });
   it('In Motion Power y Growth, arriba de su tipo', () => {
-    expect(pienso('inmotion-power').calidad.nota).toBeGreaterThanOrEqual(90);
-    expect(pienso('inmotion-growth').calidad.nota).toBeGreaterThanOrEqual(85);
+    expect(pienso('inmotion-power').calidad.nota).toBeGreaterThanOrEqual(80);
+    expect(pienso('inmotion-growth').calidad.nota).toBeGreaterThanOrEqual(78);
   });
 });

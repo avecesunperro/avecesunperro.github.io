@@ -307,6 +307,10 @@ export const MODOS = {
 const sinAcentos = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const ESPECIE = /\b(pollo|pavo|pato|oca|codorniz|cordero|oveja|cabra|ternera|vacuno|buey|vaca|res|bisonte|cerdo|jabali|conejo|ciervo|venado|reno|caballo|canguro|salmon|arenque|caballa|sardina|anchoa|atun|bacalao|merluza|trucha|abadejo|eglefino|lenguado|platija|bacaladilla|krill|calamar|mejillon)\b/;
 const ANIMAL_GENERICO = /\b(carnes?|aves?( de corral)?|pescados?|proteinas? (animal|de origen animal)|ingredientes animales|subproductos animales|productos de origen animal)\b/;
+const FRESCO = /\b(fresc[oa]s?|crud[oa]s?|deshuesad[oa]s?|preparad[oa] en fresco)\b/;
+const LEGUMBRE = /\b(guisantes?|lentejas?|garbanzos?|judias?|alubias?|habas?|altramuz|legumbres|leguminosas)\b/;
+const NOTA_MAX = 85; // suma máxima posible: 25 + 25 + 10 + 15 + 10
+export const NOTA_TECHO = 95; // ningún pienso llega a 100: la etiqueta no lo dice todo
 const CEREAL = /\b(maiz|trigo|gluten|cereales?|harina de (maiz|trigo))\b/; // el arroz o la avena no restan
 
 /** Separa la lista de ingredientes por comas de primer nivel (respeta paréntesis). */
@@ -340,19 +344,22 @@ export function notaCalidad(p) {
   const detalle = {};
   // 1. Primer ingrediente: carne o pescado con nombre (hasta 25)
   detalle.primero = ESPECIE.test(primero) ? 25 : /carnes? y derivados|subproductos/.test(primero) ? 3 : ANIMAL_GENERICO.test(primero) ? 12 : 0;
+  // Carne fresca en cabeza pesa con su agua (~70 %): si lo que va detrás ya no es animal, en seco quizá no sería lo primero.
+  const esAnimal = it => ESPECIE.test(it) || ANIMAL_GENERICO.test(it);
+  if (detalle.primero === 25 && FRESCO.test(primero) && items[1] && !esAnimal(items[1])) detalle.primero = 15;
   // 2. Cuánto ingrediente animal declara (hasta 25: 60 % o más se lleva todo)
   let pctAnimal = 0;
   for (const it of items) {
     if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it)) || /^(grasa|aceite|manteca|higado|hidrolizado de higado|caldo)/.test(it)) continue;
     const m = it.match(/(\d+(?:[.,]\d+)?)\s*%/);
-    if (m) pctAnimal += parseFloat(m[1].replace(',', '.'));
+    // La carne fresca o cruda se pesa con su agua: en seco es más o menos un 30 % de lo que declara.
+    if (m) pctAnimal += parseFloat(m[1].replace(',', '.')) * (FRESCO.test(it) && !/deshidratad|harina/.test(it) ? 0.3 : 1);
   }
   const global = texto.match(/(\d{2})\s*%\s*(?:de\s+)?(?:carnes?|proteinas? animal|ingredientes animales)|(?:carnes?|ingredientes animales|proteinas? animal\w*)[^,%]{0,25}?\(?\s*(\d{2})\s*%/);
   if (global) pctAnimal = Math.max(pctAnimal, parseFloat(global[1] || global[2]));
   pctAnimal = Math.min(pctAnimal, 100);
   detalle.carne = Math.round(Math.min(25, pctAnimal / 60 * 25));
   // 3. Carne o pescado fresco (5)
-  detalle.fresco = /(fresc[oa]s?|deshuesad[oa]s?|crud[oa]s?)/.test(texto) && ESPECIE.test(texto) ? 5 : 0;
   // 4. Grasa con nombre o aceite de pescado (hasta 10)
   const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao)|krill/.test(texto);
   const grasaNombre = /(grasa|aceite|manteca) de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
@@ -367,8 +374,18 @@ export function notaCalidad(p) {
   // Restas: subproductos o «derivados» sin nombre, y cereal muy arriba en la lista
   detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? -10 : 0;
   detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? -5 : 0;
+  // Legumbres muy arriba (guisantes, lentejas, garbanzos…) y proteína vegetal añadida: suben la proteína de la etiqueta sin ser carne
+  const legumbres = items.slice(0, 6).filter(it => LEGUMBRE.test(it) && !esAnimal(it)).length;
+  detalle.legumbres = -Math.min(8, legumbres * 3) - (/(proteina|concentrado de proteinas?|aislado de proteinas?) (de )?(guisantes?|vegetal(es)?|patata|soja|maiz|arroz)|gluten de maiz/.test(texto) ? 4 : 0);
+  // Muchas especies distintas: difícil para un perro con intolerancias o para una dieta de eliminación
+  const especies = new Set((texto.match(new RegExp(ESPECIE.source, 'g')) || []).map(e => ({ gallina: 'pollo', vaca: 'vacuno', ternera: 'vacuno', buey: 'vacuno', res: 'vacuno', oveja: 'cordero' }[e] || e)));
+  detalle.especies = especies.size >= 4 ? -3 : 0;
+  // Lo que no se puede comprobar porque la etiqueta no lo da
+  detalle.sinDatos = -((p.humedad == null ? 4 : 0) + (p.calcio == null || p.fosforo == null ? 2 : 0));
   const suma = Object.values(detalle).reduce((a, b) => a + b, 0);
-  return { nota: Math.max(0, Math.min(100, Math.round(suma / 90 * 100))), detalle, pctAnimal };
+  // Escala de 0 a 95: los últimos 5 puntos quedan siempre fuera porque la etiqueta no demuestra
+  // la digestibilidad ni el origen de la materia prima. Ningún pienso es perfecto.
+  return { nota: Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO))), detalle, pctAnimal, especies: especies.size };
 }
 
 // Alérgenos más frecuentes en perros. Se busca en la lista de ingredientes que publica la tienda o la marca.
