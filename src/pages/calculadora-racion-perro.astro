@@ -1,5 +1,4 @@
 ---
-import Anuncio from '../components/Anuncio.astro';
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 
@@ -58,7 +57,6 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   <div id="resultado" aria-live="polite"></div>
 
-  <Anuncio ubicacion="calculadora" />
   <p class="nota" style="margin-top:1.5rem">Es un punto de partida. Pesa a tu perro cada 2–3 semanas, vigila su condición corporal y sus heces, y ajusta la ración. No sirve para cachorros, hembras gestantes o lactantes ni perros con problemas de salud: consulta a tu veterinario.</p>
 
   <script>

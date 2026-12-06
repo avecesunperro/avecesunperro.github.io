@@ -1,0 +1,274 @@
+{
+ "_nota": "Tiendas donde se compra. Solo las multimarca pueden tener afiliado (regla: nunca afiliación con una marca). Los enlaces de afiliado se gestionan solo aquí. La nota de calidad no lee este archivo.",
+ "tiendas": [
+  {
+   "nombre": "Kiwoko",
+   "dominios": [
+    "kiwoko.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Zooplus",
+   "dominios": [
+    "zooplus.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "La Tienda del Pienso",
+   "dominios": [
+    "latiendadelpienso.com",
+    "latiendadelpienso.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Tiendanimal",
+   "dominios": [
+    "tiendanimal.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Petmarket",
+   "dominios": [
+    "petmarket.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "MediaMarkt",
+   "dominios": [
+    "mediamarkt.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Amazon",
+   "dominios": [
+    "amazon.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": "tag",
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Nutritienda",
+   "dominios": [
+    "nutritienda.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "Eroski",
+   "dominios": [
+    "eroski.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "tienda bonÀrea",
+   "dominios": [
+    "bonarea.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "supienso.com",
+   "dominios": [
+    "supienso.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "agrotendas.com",
+   "dominios": [
+    "agrotendas.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "sacooperativadelcamp.com",
+   "dominios": [
+    "sacooperativadelcamp.com"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "newpet.pt",
+   "dominios": [
+    "newpet.pt"
+   ],
+   "pais": "PT",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
+  },
+  {
+   "nombre": "gosbi.com",
+   "dominios": [
+    "gosbi.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "satisfaction.es",
+   "dominios": [
+    "satisfaction.es"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "galacer.com",
+   "dominios": [
+    "galacer.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "canagan.es",
+   "dominios": [
+    "canagan.es"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "catálogo Lobo Azul",
+   "dominios": [],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "In Motion Dog Nutrition",
+   "dominios": [
+    "inmotiondog.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "Piensos Popas",
+   "dominios": [],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "inalsanutricion.com",
+   "dominios": [
+    "inalsanutricion.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "delmocan.com",
+   "dominios": [
+    "delmocan.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  },
+  {
+   "nombre": "nuga.es",
+   "dominios": [
+    "nuga.es"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
+  }
+ ]
+}

@@ -1,0 +1,550 @@
+{
+ "_nota": "Marcas analizadas. Sin ningún campo comercial: ni afiliado, ni patrocinio, ni destacado. Lo comprueba un test.",
+ "marcas": [
+  {
+   "nombre": "Acana",
+   "slug": "acana",
+   "pais": null
+  },
+  {
+   "nombre": "Advance",
+   "slug": "advance",
+   "pais": null
+  },
+  {
+   "nombre": "Alleva Natural",
+   "slug": "alleva-natural",
+   "pais": null
+  },
+  {
+   "nombre": "Almo Nature",
+   "slug": "almo-nature",
+   "pais": null
+  },
+  {
+   "nombre": "Alpha Spirit",
+   "slug": "alpha-spirit",
+   "pais": null
+  },
+  {
+   "nombre": "Applaws",
+   "slug": "applaws",
+   "pais": null
+  },
+  {
+   "nombre": "Arion",
+   "slug": "arion",
+   "pais": null
+  },
+  {
+   "nombre": "Arquivet",
+   "slug": "arquivet",
+   "pais": null
+  },
+  {
+   "nombre": "Banters",
+   "slug": "banters",
+   "pais": null
+  },
+  {
+   "nombre": "Belcando",
+   "slug": "belcando",
+   "pais": null
+  },
+  {
+   "nombre": "Bonmascota",
+   "slug": "bonmascota",
+   "pais": null
+  },
+  {
+   "nombre": "Bony",
+   "slug": "bony",
+   "pais": null
+  },
+  {
+   "nombre": "bonÀrea",
+   "slug": "bonarea",
+   "pais": null
+  },
+  {
+   "nombre": "Bosch",
+   "slug": "bosch",
+   "pais": null
+  },
+  {
+   "nombre": "Breedna",
+   "slug": "breedna",
+   "pais": null
+  },
+  {
+   "nombre": "Brekkies",
+   "slug": "brekkies",
+   "pais": null
+  },
+  {
+   "nombre": "Briantos",
+   "slug": "briantos",
+   "pais": null
+  },
+  {
+   "nombre": "Brit",
+   "slug": "brit",
+   "pais": null
+  },
+  {
+   "nombre": "Burns",
+   "slug": "burns",
+   "pais": null
+  },
+  {
+   "nombre": "Calibra",
+   "slug": "calibra",
+   "pais": null
+  },
+  {
+   "nombre": "Canagan",
+   "slug": "canagan",
+   "pais": null
+  },
+  {
+   "nombre": "Canibaq",
+   "slug": "canibaq",
+   "pais": null
+  },
+  {
+   "nombre": "Carnilove",
+   "slug": "carnilove",
+   "pais": null
+  },
+  {
+   "nombre": "Carnívoro",
+   "slug": "carnivoro",
+   "pais": null
+  },
+  {
+   "nombre": "Concept for Life",
+   "slug": "concept-for-life",
+   "pais": null
+  },
+  {
+   "nombre": "Cooking Dog",
+   "slug": "cooking-dog",
+   "pais": null
+  },
+  {
+   "nombre": "Country Dog Food",
+   "slug": "country-dog-food",
+   "pais": null
+  },
+  {
+   "nombre": "Criadores",
+   "slug": "criadores",
+   "pais": null
+  },
+  {
+   "nombre": "Custom",
+   "slug": "custom",
+   "pais": null
+  },
+  {
+   "nombre": "Delmocan",
+   "slug": "delmocan",
+   "pais": null
+  },
+  {
+   "nombre": "Dibaq",
+   "slug": "dibaq",
+   "pais": null
+  },
+  {
+   "nombre": "Dingo",
+   "slug": "dingo",
+   "pais": null
+  },
+  {
+   "nombre": "Dog Chow",
+   "slug": "dog-chow",
+   "pais": null
+  },
+  {
+   "nombre": "Dogxtreme",
+   "slug": "dogxtreme",
+   "pais": null
+  },
+  {
+   "nombre": "Dogzilla",
+   "slug": "dogzilla",
+   "pais": null
+  },
+  {
+   "nombre": "Dolina Noteci",
+   "slug": "dolina-noteci",
+   "pais": null
+  },
+  {
+   "nombre": "Edgard & Cooper",
+   "slug": "edgard-cooper",
+   "pais": null
+  },
+  {
+   "nombre": "Energy Dog",
+   "slug": "energy-dog",
+   "pais": null
+  },
+  {
+   "nombre": "Era",
+   "slug": "era",
+   "pais": null
+  },
+  {
+   "nombre": "Eukanuba",
+   "slug": "eukanuba",
+   "pais": null
+  },
+  {
+   "nombre": "Farmina",
+   "slug": "farmina",
+   "pais": null
+  },
+  {
+   "nombre": "Fitmin",
+   "slug": "fitmin",
+   "pais": null
+  },
+  {
+   "nombre": "Friskies",
+   "slug": "friskies",
+   "pais": null
+  },
+  {
+   "nombre": "Frolic",
+   "slug": "frolic",
+   "pais": null
+  },
+  {
+   "nombre": "Galacer",
+   "slug": "galacer",
+   "pais": null
+  },
+  {
+   "nombre": "Gosbi",
+   "slug": "gosbi",
+   "pais": null
+  },
+  {
+   "nombre": "Greenwoods",
+   "slug": "greenwoods",
+   "pais": null
+  },
+  {
+   "nombre": "Happy Dog",
+   "slug": "happy-dog",
+   "pais": null
+  },
+  {
+   "nombre": "happyOne",
+   "slug": "happyone",
+   "pais": null
+  },
+  {
+   "nombre": "Harper & Bone",
+   "slug": "harper-bone",
+   "pais": null
+  },
+  {
+   "nombre": "Hill's",
+   "slug": "hill-s",
+   "pais": null
+  },
+  {
+   "nombre": "IAMS",
+   "slug": "iams",
+   "pais": null
+  },
+  {
+   "nombre": "In Motion",
+   "slug": "in-motion",
+   "pais": null
+  },
+  {
+   "nombre": "Josera",
+   "slug": "josera",
+   "pais": null
+  },
+  {
+   "nombre": "KANAIN",
+   "slug": "kanain",
+   "pais": null
+  },
+  {
+   "nombre": "L-Único",
+   "slug": "l-unico",
+   "pais": null
+  },
+  {
+   "nombre": "Leeby + Nath",
+   "slug": "leeby-nath",
+   "pais": null
+  },
+  {
+   "nombre": "Lenda",
+   "slug": "lenda",
+   "pais": null
+  },
+  {
+   "nombre": "Libra",
+   "slug": "libra",
+   "pais": null
+  },
+  {
+   "nombre": "Lily's Kitchen",
+   "slug": "lily-s-kitchen",
+   "pais": null
+  },
+  {
+   "nombre": "Lobo Azul",
+   "slug": "lobo-azul",
+   "pais": null
+  },
+  {
+   "nombre": "Lukullus",
+   "slug": "lukullus",
+   "pais": null
+  },
+  {
+   "nombre": "MAC's",
+   "slug": "mac-s",
+   "pais": null
+  },
+  {
+   "nombre": "Markus-Mühle",
+   "slug": "markus-muhle",
+   "pais": null
+  },
+  {
+   "nombre": "Monge",
+   "slug": "monge",
+   "pais": null
+  },
+  {
+   "nombre": "Nath",
+   "slug": "nath",
+   "pais": null
+  },
+  {
+   "nombre": "Natura Diet",
+   "slug": "natura-diet",
+   "pais": null
+  },
+  {
+   "nombre": "Natural Greatness",
+   "slug": "natural-greatness",
+   "pais": null
+  },
+  {
+   "nombre": "Natural Trainer",
+   "slug": "natural-trainer",
+   "pais": null
+  },
+  {
+   "nombre": "Natural Woodland",
+   "slug": "natural-woodland",
+   "pais": null
+  },
+  {
+   "nombre": "Nature's Protection",
+   "slug": "nature-s-protection",
+   "pais": null
+  },
+  {
+   "nombre": "Nature's Variety",
+   "slug": "nature-s-variety",
+   "pais": null
+  },
+  {
+   "nombre": "Naturea",
+   "slug": "naturea",
+   "pais": null
+  },
+  {
+   "nombre": "Nulo",
+   "slug": "nulo",
+   "pais": null
+  },
+  {
+   "nombre": "NutriBest",
+   "slug": "nutribest",
+   "pais": null
+  },
+  {
+   "nombre": "Optimanova",
+   "slug": "optimanova",
+   "pais": null
+  },
+  {
+   "nombre": "Orijen",
+   "slug": "orijen",
+   "pais": null
+  },
+  {
+   "nombre": "Ownat",
+   "slug": "ownat",
+   "pais": null
+  },
+  {
+   "nombre": "Pedigree",
+   "slug": "pedigree",
+   "pais": null
+  },
+  {
+   "nombre": "Picart",
+   "slug": "picart",
+   "pais": null
+  },
+  {
+   "nombre": "Platinum",
+   "slug": "platinum",
+   "pais": null
+  },
+  {
+   "nombre": "Popas",
+   "slug": "popas",
+   "pais": null
+  },
+  {
+   "nombre": "Primal Spirit",
+   "slug": "primal-spirit",
+   "pais": null
+  },
+  {
+   "nombre": "Pro Plan",
+   "slug": "pro-plan",
+   "pais": null
+  },
+  {
+   "nombre": "Profine",
+   "slug": "profine",
+   "pais": null
+  },
+  {
+   "nombre": "Purina ONE",
+   "slug": "purina-one",
+   "pais": null
+  },
+  {
+   "nombre": "Purizon",
+   "slug": "purizon",
+   "pais": null
+  },
+  {
+   "nombre": "Realcan",
+   "slug": "realcan",
+   "pais": null
+  },
+  {
+   "nombre": "Royal Canin",
+   "slug": "royal-canin",
+   "pais": null
+  },
+  {
+   "nombre": "Salvaje",
+   "slug": "salvaje",
+   "pais": null
+  },
+  {
+   "nombre": "Satisfaction",
+   "slug": "satisfaction",
+   "pais": null
+  },
+  {
+   "nombre": "Schesir",
+   "slug": "schesir",
+   "pais": null
+  },
+  {
+   "nombre": "Spartan",
+   "slug": "spartan",
+   "pais": null
+  },
+  {
+   "nombre": "Start",
+   "slug": "start",
+   "pais": null
+  },
+  {
+   "nombre": "Summum",
+   "slug": "summum",
+   "pais": null
+  },
+  {
+   "nombre": "Taste of the Wild",
+   "slug": "taste-of-the-wild",
+   "pais": null
+  },
+  {
+   "nombre": "Tiempo Profesionales",
+   "slug": "tiempo-profesionales",
+   "pais": null
+  },
+  {
+   "nombre": "TK-Pet + Salvaje",
+   "slug": "tk-pet-salvaje",
+   "pais": null
+  },
+  {
+   "nombre": "Tootoy! + Dogxtreme",
+   "slug": "tootoy-dogxtreme",
+   "pais": null
+  },
+  {
+   "nombre": "True Origins",
+   "slug": "true-origins",
+   "pais": null
+  },
+  {
+   "nombre": "Ultima",
+   "slug": "ultima",
+   "pais": null
+  },
+  {
+   "nombre": "Virbac",
+   "slug": "virbac",
+   "pais": null
+  },
+  {
+   "nombre": "VITALDOG",
+   "slug": "vitaldog",
+   "pais": null
+  },
+  {
+   "nombre": "Weego",
+   "slug": "weego",
+   "pais": null
+  },
+  {
+   "nombre": "Wellness Core",
+   "slug": "wellness-core",
+   "pais": null
+  },
+  {
+   "nombre": "Willowy",
+   "slug": "willowy",
+   "pais": null
+  },
+  {
+   "nombre": "Winner",
+   "slug": "winner",
+   "pais": null
+  },
+  {
+   "nombre": "Wolf of Wilderness",
+   "slug": "wolf-of-wilderness",
+   "pais": null
+  },
+  {
+   "nombre": "Yarrah",
+   "slug": "yarrah",
+   "pais": null
+  }
+ ]
+}

@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "recalcular": "vitest run && astro build",
     "build:pages": "astro build && node scripts/aplicar-base.mjs"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import { VET } from './saco.js';
+import METODOS from '../../data/metodo.json';
 // Cálculos de la web "A veces un perro piensa en su pienso".
 // Módulo puro: sin acceso a disco ni al navegador, para usarlo en la
 // construcción del sitio, en el comparador del navegador y en las pruebas.
@@ -333,17 +334,17 @@ const ESPECIE = /\b(pollo|pavo|pato|oca|codorniz|cordero|oveja|cabra|ternera|vac
 const ANIMAL_GENERICO = /\b(carnes?|aves?( de corral)?|pescados?|proteinas? (animal|de origen animal)|ingredientes animales|subproductos animales|productos de origen animal)\b/;
 const FRESCO = /\b(fresc[oa]s?|crud[oa]s?|deshuesad[oa]s?|preparad[oa] en fresco)\b/;
 const LEGUMBRE = /\b(guisantes?|lentejas?|garbanzos?|judias?|alubias?|habas?|altramuz|legumbres|leguminosas)\b/;
-const NOTA_MAX = 100; // suma máxima posible: 25 + 25 + 10 + 15 + 10 + 10 + 5
+// El método (criterios, pesos y tramos) vive en data/metodo.json, con versión, fecha y motivo de cada cambio.
+export const METODO = METODOS.versiones.find(v => v.version === METODOS.actual);
+export const metodoVersion = v => METODOS.versiones.find(x => x.version === v) || null;
 // Tramos de calidad: dentro del mismo tramo la diferencia de nota no justifica pagar más, así que manda el precio.
-export const TRAMOS = [
-  { n: 5, min: 85, nombre: 'Excelente' },
-  { n: 4, min: 75, nombre: 'Muy buena' },
-  { n: 3, min: 65, nombre: 'Buena' },
-  { n: 2, min: 50, nombre: 'Justa' },
-  { n: 1, min: 0, nombre: 'Baja' },
-];
-export const tramoDe = nota => TRAMOS.find(t => nota >= t.min);
-export const NOTA_TECHO = 95; // ningún pienso llega a 100: la etiqueta no lo dice todo
+export const TRAMOS = METODO.tramos;
+export const tramoDe = (nota, m = METODO) => m.tramos.find(t => nota >= t.min);
+export const NOTA_TECHO = METODO.techo; // ningún pienso llega a 100: la etiqueta no lo dice todo
+
+// Lo único que puede mirar la nota: lo que pone la etiqueta. Ni precio, ni tienda, ni afiliado, ni si fue regalado.
+export const CAMPOS_ETIQUETA = ['primeros_ingredientes', 'proteina', 'grasa', 'humedad', 'humedadUsada', 'cenizas', 'fibra', 'calcio', 'fosforo', 'omega3', 'epa_pct', 'dha_pct'];
+export const soloEtiqueta = p => Object.freeze(Object.fromEntries(CAMPOS_ETIQUETA.map(k => [k, p[k] ?? null])));
 const CEREAL = /\b(maiz|trigo|gluten|cereales?|harina de (maiz|trigo))\b/; // el arroz o la avena no restan
 
 /** Separa la lista de ingredientes por comas de primer nivel (respeta paréntesis). */
@@ -369,75 +370,81 @@ export function tieneIngredientes(p) {
   return items.length >= 3 && items[0].length < 400 && !/^(de |para |el |la |este |esta |composicion para)/.test(items[0]);
 }
 
-export function notaCalidad(p) {
+/** Función pura: entra la etiqueta del pienso y la versión del método; sale la nota con su desglose. */
+export function notaCalidad(entrada, m = METODO) {
+  const p = soloEtiqueta(entrada);
   if (!tieneIngredientes(p)) return null;
+  const C = m.criterios;
   const texto = sinAcentos(p.primeros_ingredientes);
   const items = ingredientes(texto);
   const primero = items[0] || '';
   const detalle = {};
   // 1. Primer ingrediente: carne o pescado con nombre (hasta 25)
-  detalle.primero = ESPECIE.test(primero) ? 25 : /carnes? y derivados|subproductos/.test(primero) ? 3 : ANIMAL_GENERICO.test(primero) ? 12 : 0;
+  detalle.primero = ESPECIE.test(primero) ? C.primero.valores.conNombre : /carnes? y derivados|subproductos/.test(primero) ? C.primero.valores.derivados : ANIMAL_GENERICO.test(primero) ? C.primero.valores.generico : 0;
   // Carne fresca en cabeza pesa con su agua (~70 %): si lo que va detrás ya no es animal, en seco quizá no sería lo primero.
   const esAnimal = it => ESPECIE.test(it) || ANIMAL_GENERICO.test(it);
-  if (detalle.primero === 25 && FRESCO.test(primero) && items[1] && !esAnimal(items[1])) detalle.primero = 15;
+  if (detalle.primero === C.primero.valores.conNombre && FRESCO.test(primero) && items[1] && !esAnimal(items[1])) detalle.primero = C.primero.valores.frescoSeguidoDeVegetal;
   // 2. Cuánto ingrediente animal declara (hasta 25: 45 % o más, en seco, se lleva todo). Cuentan vísceras y huevo.
   let pctAnimal = 0;
   for (const it of items) {
     if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it) || /^(huevos?|menudillos|visceras)\b/.test(it)) || /^(grasa|aceite|manteca|hidrolizado de higado|higado hidrolizado|caldo|aroma|salsa|digest)/.test(it)) continue;
     const m = it.match(/(\d+(?:[.,]\d+)?)\s*%/);
     // La carne fresca o cruda se pesa con su agua: en seco es más o menos un 30 % de lo que declara.
-    if (m) pctAnimal += parseFloat(m[1].replace(',', '.')) * (FRESCO.test(it) && !/deshidratad|harina/.test(it) ? 0.3 : 1);
+    if (m) pctAnimal += parseFloat(m[1].replace(',', '.')) * (FRESCO.test(it) && !/deshidratad|harina/.test(it) ? C.carne.factorFresco : 1);
   }
   const global = texto.match(/(\d{2})\s*%\s*(?:de\s+)?(?:carnes?|proteinas? animal|ingredientes animales)|(?:carnes?|ingredientes animales|proteinas? animal\w*)[^,%]{0,25}?\(?\s*(\d{2})\s*%/);
   if (global) pctAnimal = Math.max(pctAnimal, parseFloat(global[1] || global[2]));
   pctAnimal = Math.min(pctAnimal, 100);
-  detalle.carne = Math.round(Math.min(25, pctAnimal / 45 * 25));
+  detalle.carne = Math.round(Math.min(C.carne.max, pctAnimal / C.carne.pctParaMaximo * C.carne.max));
   // Si no dice cuánta carne lleva, algo se le da por dónde aparece en la lista (no saberlo no es lo mismo que no llevar).
   const sinPct = pctAnimal === 0 && items.slice(0, 2).some(esAnimal);
-  if (sinPct) detalle.carne = esAnimal(primero) ? 8 : 5;
+  if (sinPct) detalle.carne = esAnimal(primero) ? C.carne.sinPctPrimero : C.carne.sinPctSegundo;
   // 3. Carne o pescado fresco (5)
   // 4. Grasa con nombre o aceite de pescado (hasta 10)
   const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao|abadejo|merluza|caballa|atun|pescado blanco|menhaden|lacha)|krill/.test(texto);
   const grasaNombre = /(grasa|aceite|manteca) de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
-  detalle.grasa = pescado && grasaNombre ? 10 : pescado ? 8 : grasaNombre ? 6 : /grasas? animal|aceites y grasas/.test(texto) ? 2 : 0;
+  const G = C.grasa.valores;
+  detalle.grasa = pescado && grasaNombre ? G.ambas : pescado ? G.pescado : grasaNombre ? G.conNombre : /grasas? animal|aceites y grasas/.test(texto) ? G.generica : 0;
   // 5. Proteína en materia seca (hasta 15): cuenta que esté en una franja sana, no que haya cuanta más mejor.
   //    Máximo entre 28 % y 38 % en seco (unos 26-35 % en la etiqueta); por debajo baja rápido y por encima, poco a poco.
   const ms = 100 - (p.humedadUsada ?? p.humedad ?? HUMEDAD_ASUMIDA);
+  const P = C.proteina;
   const protMS = p.proteina / ms * 100;
-  detalle.proteina = Math.round(Math.max(0, Math.min(15, protMS < 28 ? (protMS - 18) / 10 * 15 : protMS <= 38 ? 15 : 15 - (protMS - 38) * 0.7)));
+  detalle.proteina = Math.round(Math.max(0, Math.min(P.max, protMS < P.plenaDesde ? (protMS - P.desde) / (P.plenaDesde - P.desde) * P.max : protMS <= P.plenaHasta ? P.max : P.max - (protMS - P.plenaHasta) * P.restaPorPuntoEncima)));
   // 6. Parte mineral (cenizas) en materia seca (hasta 10); sin dato, 0
   const cenMS = p.cenizas == null ? null : p.cenizas / ms * 100;
-  detalle.cenizas = cenMS == null ? 0 : cenMS <= 7.5 ? 10 : cenMS <= 9 ? 6 : cenMS <= 10.5 ? 3 : 0;
+  detalle.cenizas = cenMS == null ? 0 : (C.cenizas.tramos.find(([hasta]) => cenMS <= hasta) || [0, 0])[1];
   // 7. Equilibrio de nutrientes (hasta 10): grasa acorde con la proteína, calcio:fósforo y fibra.
   const gp = p.grasa / p.proteina;
   const caP = p.calcio != null && p.fosforo ? p.calcio / p.fosforo : null;
-  detalle.equilibrio = (gp >= 0.45 && gp <= 0.75 ? 4 : gp >= 0.35 && gp <= 0.9 ? 2 : 0)
-    + (caP == null ? 0 : caP >= 1.1 && caP <= 1.6 ? 3 : caP >= 1 && caP <= 2 ? 1 : 0)
-    + (p.fibra == null ? 0 : p.fibra >= 1.5 && p.fibra <= 4.5 ? 3 : p.fibra <= 6 ? 1 : 0);
+  const E = C.equilibrio, en = (x, [a, b, pts]) => (x >= a && x <= b ? pts : null);
+  detalle.equilibrio = (en(gp, E.grasaProteina.ideal) ?? en(gp, E.grasaProteina.aceptable) ?? 0)
+    + (caP == null ? 0 : en(caP, E.calcioFosforo.ideal) ?? en(caP, E.calcioFosforo.aceptable) ?? 0)
+    + (p.fibra == null ? 0 : en(p.fibra, E.fibra.ideal) ?? (p.fibra <= E.fibra.aceptableHasta[0] ? E.fibra.aceptableHasta[1] : 0));
   // 8. Omega-3 declarado (hasta 5): EPA y DHA con cifra, 5; solo «omega-3 X %», 3; sin cifra, 0.
   const epaDha = Number(p.epa_pct) > 0 || Number(p.dha_pct) > 0 || /\b(epa|dha)\b[^,]{0,12}\d/i.test(String(p.omega3 || ''));
-  detalle.omega3 = epaDha ? 5 : /\d/.test(String(p.omega3 || '')) ? 3 : 0;
+  detalle.omega3 = epaDha ? C.omega3.valores.epaDha : /\d/.test(String(p.omega3 || '')) ? C.omega3.valores.soloOmega3 : 0;
   // Restas: subproductos o «derivados» sin nombre, y cereal muy arriba en la lista
-  detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? -10 : 0;
-  detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? -5 : 0;
+  detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? C.subproductos.resta : 0;
+  detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? C.cereal.resta : 0;
   // Legumbres muy arriba (guisantes, lentejas, garbanzos…) y proteína vegetal añadida: suben la proteína de la etiqueta sin ser carne
   const legumbres = items.slice(0, 6).filter(it => LEGUMBRE.test(it) && !esAnimal(it)).length;
-  detalle.legumbres = -Math.min(8, legumbres * 3) - (/(proteina|concentrado de proteinas?|aislado de proteinas?) (de )?(guisantes?|vegetal(es)?|patata|soja|maiz|arroz)|gluten de maiz/.test(texto) ? 4 : 0);
+  detalle.legumbres = Math.max(C.legumbres.maxLegumbres, legumbres * C.legumbres.porLegumbre) + (/(proteina|concentrado de proteinas?|aislado de proteinas?) (de )?(guisantes?|vegetal(es)?|patata|soja|maiz|arroz)|gluten de maiz/.test(texto) ? C.legumbres.proteinaVegetal : 0);
   // Muchas especies distintas: difícil para un perro con intolerancias o para una dieta de eliminación
   const especies = new Set((texto.match(new RegExp(ESPECIE.source, 'g')) || []).map(e => ({ gallina: 'pollo', vaca: 'vacuno', ternera: 'vacuno', buey: 'vacuno', res: 'vacuno', oveja: 'cordero' }[e] || e)));
-  detalle.especies = especies.size >= 4 ? -3 : 0;
+  detalle.especies = especies.size >= C.especies.desde ? C.especies.resta : 0;
   // Lo que no se puede comprobar porque la etiqueta no lo da
-  detalle.sinDatos = -((p.humedad == null ? 4 : 0) + (p.calcio == null || p.fosforo == null ? 2 : 0));
+  detalle.sinDatos = (p.humedad == null ? C.sinDatos.sinHumedad : 0) + (p.calcio == null || p.fosforo == null ? C.sinDatos.sinCalcioFosforo : 0);
   const suma = Object.values(detalle).reduce((a, b) => a + b, 0);
   // Escala de 0 a 95: los últimos 5 puntos quedan siempre fuera porque la etiqueta no demuestra
   // la digestibilidad ni el origen de la materia prima. Ningún pienso es perfecto.
   // Dos partes: claridad e ingredientes (qué lleva y si lo dice) y equilibrio de nutrientes (cómo están compensados).
-  const claridad = detalle.primero + detalle.carne + detalle.grasa + detalle.subproductos + detalle.cereal + detalle.legumbres + detalle.especies + detalle.sinDatos;
-  const nutrientes = detalle.proteina + detalle.cenizas + detalle.equilibrio + detalle.omega3;
-  const nota = Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO)));
-  const t = tramoDe(nota);
-  return { nota, tramo: t.n, tramoNombre: t.nombre, detalle, pctAnimal, especies: especies.size, sinPct,
-    partes: { claridad: Math.max(0, claridad), claridadMax: 60, nutrientes, nutrientesMax: 40 } };
+  const parte = nombre => Object.entries(detalle).filter(([k]) => C[k]?.parte === nombre).reduce((a, [, v]) => a + v, 0);
+  const maxParte = nombre => Object.values(C).filter(c => c.parte === nombre && c.max).reduce((a, c) => a + c.max, 0);
+  const nota = Math.max(0, Math.min(m.techo, Math.round(suma / m.sumaMaxima * m.techo)));
+  const t = tramoDe(nota, m);
+  return { nota, tramo: t.n, tramoNombre: t.nombre, metodo: m.version, detalle, pctAnimal, especies: especies.size, sinPct,
+    partes: { claridad: Math.max(0, parte('claridad')), claridadMax: maxParte('claridad'), nutrientes: parte('nutrientes'), nutrientesMax: maxParte('nutrientes') } };
 }
 
 // Alérgenos más frecuentes en perros. Se busca en la lista de ingredientes que publica la tienda o la marca.

@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import { piensos, ofertas } from '../lib/datos.js';
 import { fecha } from '../lib/html.js';
 import { HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../lib/calculos.js';
-import { PERFILES, SITIO, RELACIONES_COMERCIALES, CON_INGRESOS } from '../config.js';
+import { PERFILES, SITIO, CON_INGRESOS } from '../config.js';
+import METODOS from '../../data/metodo.json';
 import cambios from '../../data/cambios.json';
-import metodo from '../../data/metodo.json';
+const metodo = METODOS.versiones.find(v => v.version === METODOS.actual);
 import { evidencia } from '../lib/evidencia.js';
 import calidadMin from '../../data/calidad-minima.json';
 import { ACTIVIDADES, INTENCIONES } from '../lib/calculos.js';
@@ -68,7 +69,7 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   {CON_INGRESOS
     ? <p>Algunos enlaces de compra son de afiliado: si compras a través de ellos, esta web recibe una pequeña comisión y a ti no te cuesta más. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Tener o no enlace de afiliado no cambia la posición de un pienso: el orden lo decide el cálculo.</p>
     : <p>Los enlaces de compra llevan a la ficha de cada tienda y no son de afiliado: esta web no cobra comisión ni publicidad. El orden lo decide el cálculo.</p>}
-  <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
+  <p>Ninguna marca paga por salir, por su posición ni por un sello, y la afiliación solo puede ser con tiendas que venden muchas marcas. La nota se calcula solo con la etiqueta: no puede ver el precio, la tienda ni si hay enlace de afiliado. Si alguna vez nos regalan un pienso, lo dice su ficha. Todo en la <a href="/independencia">política de independencia</a>.</p>
 
   <h2 id="nota-calidad">Nota de calidad (0 a 100)</h2>
   <p id="tramos"><strong>Tramos: a igual calidad, el más barato arriba.</strong> Una etiqueta no da para distinguir entre un 86 y un 93: esa diferencia sale de detalles como un punto más de cenizas. Por eso agrupamos la nota en tramos: <strong>excelente</strong> (85 o más), <strong>muy buena</strong> (75 a 84), <strong>buena</strong> (65 a 74), <strong>justa</strong> (50 a 64) y <strong>baja</strong> (menos de 50). Dentro de cada tramo ordenamos por lo que cuesta su energía: si dos piensos tienen la misma calidad, pagar más es pagar la marca.</p>
@@ -121,7 +122,7 @@ Referencia omega-3 (estudios de artrosis): EPA ${evidencia.reclamos.find(r => r.
   </table></div>
 
   <h2 id="versiones">Versiones del método</h2>
-  <ul>{[...metodo.historial].reverse().map(v => <li><strong>Versión {v.version}</strong> ({fecha(v.fecha)}): {v.cambio}</li>)}</ul>
+  <ul>{[...METODOS.versiones].reverse().map(v => <li><strong>Versión {v.version}</strong> ({fecha(v.fecha)}): {v.motivo}</li>)}</ul>
 
   <h2 id="registro">Registro de cambios</h2>
   <ul>{[...cambios].reverse().map(c => <li><strong>{fecha(c.fecha)}</strong>: {c.cambio}</li>)}</ul>

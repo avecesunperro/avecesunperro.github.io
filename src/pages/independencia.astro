@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO, CON_INGRESOS } from '../config.js';
+import METODOS from '../../data/metodo.json';
+import TIENDAS from '../../data/tiendas.json';
+const multimarca = TIENDAS.tiendas.filter(t => t.multimarca).map(t => t.nombre);
+---
+<Base titulo={`Política de independencia | ${SITIO.webCorta}`} descripcion="Ninguna marca paga por salir ni por su posición. Cómo se decide el orden, con quién puede haber afiliación y qué pasa si nos regalan un pienso.">
+  <h1>Política de independencia</h1>
+  <p class="entradilla">Esta web solo sirve si te puedes fiar de ella. Por eso hay reglas que no se cambian por dinero.</p>
+
+  <h2>Ninguna marca paga</h2>
+  <p>Ninguna marca paga por aparecer, por subir, por una mención, por un sello ni por contenido. No hay anuncios de marcas, ni «destacados», ni «patrocinados». Si eres una marca y quieres que analicemos tu pienso, escríbenos a <a href={`mailto:${SITIO.email}`}>{SITIO.email}</a>: es gratis y con las mismas reglas que todos.</p>
+
+  <h2>El orden lo decide el cálculo</h2>
+  <p>La nota de calidad se calcula solo con lo que pone la etiqueta: ingredientes y análisis. El programa que la calcula no puede ver el precio, la tienda, si hay enlace de afiliado ni si el pienso nos lo regalaron. Lo comprueba una prueba automática cada vez que se cambia la web. Luego cada persona elige qué prioriza: mejor calidad, calidad-precio o lo más económico.</p>
+
+  <h2>Afiliación, solo con tiendas</h2>
+  <p>{CON_INGRESOS
+    ? 'Algunos enlaces de compra son de afiliado: si compras a través de ellos, la web cobra una pequeña comisión y a ti no te cuesta más. Se marcan como «afiliado».'
+    : 'Ahora mismo ningún enlace es de afiliado: la web no cobra nada por lo que compres.'} Si algún día los hay, solo serán con tiendas que venden muchas marcas ({multimarca.slice(0, 5).join(', ')}…), nunca con una marca. La comisión no entra en la nota ni en el orden.</p>
+
+  <h2>Si nos regalan un pienso</h2>
+  <p>Lo dice su ficha, en «¿Nos lo regalaron?». Regalarnos un saco no cambia su nota: la nota sale de la etiqueta.</p>
+
+  <h2>El método es público y tiene versiones</h2>
+  <p>Cómo se puntúa está explicado en el <a href="/metodo">método</a>. Cada cambio queda registrado con fecha y motivo, y cada ficha dice con qué versión se puntuó. Versión actual: {METODOS.actual}.</p>
+
+  <h2>Si ves un error</h2>
+  <p>Cualquiera, marca incluida, puede <a href="/correcciones">pedir una corrección</a> con el mismo formulario. Se corrige si la etiqueta lo respalda.</p>
+</Base>

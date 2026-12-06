@@ -1,6 +1,6 @@
 ---
 import '../estilos.css';
-import { SITIO, RELACIONES_COMERCIALES, CON_INGRESOS } from '../config.js';
+import { SITIO, CON_INGRESOS } from '../config.js';
 import Buscador from '../components/Buscador.astro';
 import Logo from '../components/Logo.astro';
 import { CATEGORIAS_SACO } from '../lib/saco.js';
@@ -78,9 +78,7 @@ const menu = [
         <p class="aviso">{CON_INGRESOS
             ? <><strong>Aviso de afiliación:</strong> algunos enlaces de esta web son de afiliado. Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. A ti no te cuesta más.</>
             : <><strong>Sin ingresos:</strong> esta web no tiene publicidad ni enlaces de afiliado. No gana dinero con lo que compres.</>}
-          {RELACIONES_COMERCIALES.length === 0
-            ? ' Relación comercial con las marcas comparadas: ninguna declarada.'
-            : ` Relación comercial declarada con: ${RELACIONES_COMERCIALES.join(', ')}.`}
+ Ninguna marca paga por salir ni por su posición: <a href="/independencia">política de independencia</a>.
         </p>
         <p class="aviso"><strong>Aviso:</strong> la información es orientativa y no sustituye la consulta veterinaria. Las kcal se calculan con el protocolo de la web a partir de la etiqueta y no son la energía que declara cada marca.</p>
         <ul class="enlaces-pie">
@@ -93,7 +91,7 @@ const menu = [
           <li><a href="/mismo-establecimiento">Mismo establecimiento</a></li>
           <li><a href="/alertas-retiradas">Alertas de retiradas</a></li>
           <li><a href="/aviso-legal">{CON_INGRESOS ? 'Aviso legal' : 'Aviso legal y privacidad'}</a></li>
-          {CON_INGRESOS && <li><a href="/anunciate">Anúnciate</a></li>}
+          <li><a href="/independencia">Independencia</a></li>
           <li><a href="/libros">Libros</a></li>
         </ul>
         <p class="pequeno">© {new Date().getFullYear()} {SITIO.marca}. Las marcas citadas pertenecen a sus titulares y se nombran solo para identificar los productos.</p>

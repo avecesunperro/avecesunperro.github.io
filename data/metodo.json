@@ -1,9 +1,193 @@
 {
-  "version": "1.2",
-  "fecha": "2026-12-03",
-  "historial": [
-    { "version": "1.0", "fecha": "2026-12-02", "cambio": "Primera versión: hidratos por diferencia, kcal con factores 3,5 / 8,5 / 3,5, € por 1000 kcal, perfiles de trabajo y calculadora de ración." },
-    { "version": "1.1", "fecha": "2026-12-03", "cambio": "BARF: se usa la humedad declarada; si faltan las cenizas, los hidratos cuentan como 0 y las kcal se muestran como mínimo. Se descarta una analítica que suma más de 100 %. Precios sospechosos se apartan «en revisión»." },
-    { "version": "1.2", "fecha": "2026-12-03", "cambio": "Semáforo de la evidencia por reclamo (condroprotectores, omega-3, sin cereales) y cálculo «¿Llega a la dosis?» de EPA, DHA, glucosamina y condroitina en mg por kg de peso del perro. Nuevos datos de la etiqueta: EPA y DHA en %, glucosamina y condroitina en mg/kg (solo cuando la etiqueta da la unidad) y número de registro del establecimiento." }
-  ]
+ "actual": "2.0",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-02",
+   "motivo": "Primera versión: hidratos por diferencia, kcal con factores 3,5 / 8,5 / 3,5, € por 1000 kcal, perfiles de trabajo y calculadora de ración."
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-03",
+   "motivo": "BARF: se usa la humedad declarada; si faltan las cenizas, los hidratos cuentan como 0 y las kcal se muestran como mínimo. Se descarta una analítica que suma más de 100 %. Precios sospechosos se apartan «en revisión»."
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-03",
+   "motivo": "Semáforo de la evidencia por reclamo (condroprotectores, omega-3, sin cereales) y cálculo «¿Llega a la dosis?» de EPA, DHA, glucosamina y condroitina en mg por kg de peso del perro. Nuevos datos de la etiqueta: EPA y DHA en %, glucosamina y condroitina en mg/kg (solo cuando la etiqueta da la unidad) y número de registro del establecimiento."
+  },
+  {
+   "version": "2.0",
+   "fecha": "2026-12-06",
+   "motivo": "La nota de calidad pasa a ser datos públicos con versión (criterios, pesos y tramos en este archivo): dos partes (claridad e ingredientes, hasta 60; equilibrio de nutrientes, hasta 40), proteína por franja sana en materia seca y tramos de calidad en los que, a igual tramo, sale arriba el más barato. La nota solo puede leer la etiqueta.",
+   "techo": 95,
+   "sumaMaxima": 100,
+   "criterios": {
+    "primero": {
+     "parte": "claridad",
+     "max": 25,
+     "nombre": "Primer ingrediente: carne o pescado con nombre",
+     "valores": {
+      "conNombre": 25,
+      "frescoSeguidoDeVegetal": 15,
+      "generico": 12,
+      "derivados": 3
+     }
+    },
+    "carne": {
+     "parte": "claridad",
+     "max": 25,
+     "nombre": "Cuánto ingrediente animal declara",
+     "pctParaMaximo": 45,
+     "factorFresco": 0.3,
+     "sinPctPrimero": 8,
+     "sinPctSegundo": 5
+    },
+    "grasa": {
+     "parte": "claridad",
+     "max": 10,
+     "nombre": "Grasa con nombre o aceite de pescado",
+     "valores": {
+      "ambas": 10,
+      "pescado": 8,
+      "conNombre": 6,
+      "generica": 2
+     }
+    },
+    "proteina": {
+     "parte": "nutrientes",
+     "max": 15,
+     "nombre": "Proteína en materia seca dentro de una franja sana",
+     "desde": 18,
+     "plenaDesde": 28,
+     "plenaHasta": 38,
+     "restaPorPuntoEncima": 0.7
+    },
+    "cenizas": {
+     "parte": "nutrientes",
+     "max": 10,
+     "nombre": "Parte mineral (cenizas) en materia seca",
+     "tramos": [
+      [
+       7.5,
+       10
+      ],
+      [
+       9,
+       6
+      ],
+      [
+       10.5,
+       3
+      ]
+     ]
+    },
+    "equilibrio": {
+     "parte": "nutrientes",
+     "max": 10,
+     "nombre": "Equilibrio: grasa/proteína, calcio:fósforo y fibra",
+     "grasaProteina": {
+      "ideal": [
+       0.45,
+       0.75,
+       4
+      ],
+      "aceptable": [
+       0.35,
+       0.9,
+       2
+      ]
+     },
+     "calcioFosforo": {
+      "ideal": [
+       1.1,
+       1.6,
+       3
+      ],
+      "aceptable": [
+       1,
+       2,
+       1
+      ]
+     },
+     "fibra": {
+      "ideal": [
+       1.5,
+       4.5,
+       3
+      ],
+      "aceptableHasta": [
+       6,
+       1
+      ]
+     }
+    },
+    "omega3": {
+     "parte": "nutrientes",
+     "max": 5,
+     "nombre": "Omega-3 declarado",
+     "valores": {
+      "epaDha": 5,
+      "soloOmega3": 3
+     }
+    },
+    "subproductos": {
+     "parte": "claridad",
+     "resta": -10,
+     "nombre": "Subproductos o derivados sin especie"
+    },
+    "cereal": {
+     "parte": "claridad",
+     "resta": -5,
+     "nombre": "Maíz o trigo entre los dos primeros"
+    },
+    "legumbres": {
+     "parte": "claridad",
+     "nombre": "Legumbres arriba y proteína vegetal añadida",
+     "porLegumbre": -3,
+     "maxLegumbres": -8,
+     "proteinaVegetal": -4
+    },
+    "especies": {
+     "parte": "claridad",
+     "resta": -3,
+     "desde": 4,
+     "nombre": "Cuatro especies o más"
+    },
+    "sinDatos": {
+     "parte": "claridad",
+     "nombre": "Datos que la etiqueta no da",
+     "sinHumedad": -4,
+     "sinCalcioFosforo": -2
+    }
+   },
+   "tramos": [
+    {
+     "n": 5,
+     "min": 85,
+     "nombre": "Excelente"
+    },
+    {
+     "n": 4,
+     "min": 75,
+     "nombre": "Muy buena"
+    },
+    {
+     "n": 3,
+     "min": 65,
+     "nombre": "Buena"
+    },
+    {
+     "n": 2,
+     "min": 50,
+     "nombre": "Justa"
+    },
+    {
+     "n": 1,
+     "min": 0,
+     "nombre": "Baja"
+    }
+   ]
+  }
+ ]
 }

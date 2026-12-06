@@ -8,16 +8,14 @@ export const SITIO = {
   descripcion: 'Comparador de piensos para perros activos y de trabajo: cuánto cuesta de verdad cada pienso por la energía que da.',
   email: 'avecesunperro@gmail.com',
   autor: 'A veces un perro', // seudónimo con el que se firma la web (sin nombre ni foto del autor)
-  amazonTag: '', // identificador de afiliado de Amazon, p. ej. "averecesunperro-21"
 };
 
-// Relaciones comerciales del autor con marcas. Vacío = ninguna declarada (confirmar antes de publicar).
 // Modo sin ingresos: sin enlaces de afiliado, sin publicidad y sin formularios.
 // Mientras esté en false, la web no tiene actividad económica y no publica datos del titular.
-// Para monetizar: ponerlo en true, rellenar el aviso legal (titular, NIF, domicilio) y el amazonTag.
+// Para monetizar: ponerlo en true, rellenar el aviso legal (titular, NIF, domicilio) y activar el afiliado de cada tienda en data/tiendas.json.
 export const CON_INGRESOS = false;
 
-export const RELACIONES_COMERCIALES = [];
+// Ninguna marca paga: no hay campos de patrocinio, destacado ni publicidad de marcas. Ver /independencia.
 
 // Libros del autor (los enlaces los aporta el autor).
 export const LIBROS = [
@@ -62,17 +60,26 @@ export const PERFILES = {
   mixto: { nombre: 'Mixto', regla: 'el resto', texto: 'Trabajo con arranques explosivos y aguante (mordida: IGP, ring, mondioring; detección).' },
 };
 
-/** Enlace de compra con el identificador de afiliado si es de Amazon. */
+import TIENDAS from '../data/tiendas.json';
+
+/** Tienda a la que lleva un enlace (por dominio). */
+export function tiendaDe(url) {
+  try {
+    const h = new URL(url).hostname.replace(/^www\./, '');
+    return TIENDAS.tiendas.find(t => t.dominios.some(d => h === d || h.endsWith(`.${d}`))) || null;
+  } catch { return null; }
+}
+/** ¿Este enlace es de afiliado? Solo tiendas multimarca con el afiliado activado, y solo con ingresos activados. */
+export function esAfiliado(url) {
+  const t = tiendaDe(url);
+  return !!(CON_INGRESOS && t && t.multimarca && t.afiliado?.activo && t.afiliado.parametro && t.afiliado.valor);
+}
+/** Enlace de compra: añade el identificador de afiliado solo si la tienda lo permite (nunca a una marca). */
 export function enlaceAfiliado(url) {
   if (!url) return '';
-  try {
-    const u = new URL(url);
-    if (CON_INGRESOS && SITIO.amazonTag && /(^|\.)amazon\./.test(u.hostname)) u.searchParams.set('tag', SITIO.amazonTag);
-    return u.toString();
-  } catch { return url; }
+  if (!esAfiliado(url)) return url;
+  const t = tiendaDe(url);
+  const u = new URL(url);
+  u.searchParams.set(t.afiliado.parametro, t.afiliado.valor);
+  return u.toString();
 }
-
-// Anuncios contratados. Vacío = no se muestra ningún hueco de publicidad.
-// ubicacion: 'portada' | 'aprende' | 'calculadora'. Nunca dentro del comparador ni de las fichas.
-// Ejemplo: { marca: 'Marca BARF', texto: 'Menús BARF completos con envío refrigerado.', url: 'https://…', ubicacion: 'aprende', hasta: '2027-03-31' }
-export const ANUNCIOS = [];
