@@ -1,6 +1,6 @@
 // Trozos de HTML que se usan igual al construir la web y en el navegador.
 import { REFERENCIA_KCAL, num, eur, kgParaIgualar } from './calculos.js';
-import { sacoSVG } from './saco.js';
+import { sacoSVG, categoriaSaco, CATEGORIAS_SACO } from './saco.js';
 
 // En el navegador, prefijo de la subcarpeta (GitHub Pages); al construir la web va vacío y lo pone scripts/aplicar-base.mjs.
 export const B = typeof document !== 'undefined' ? (document.documentElement.dataset.base || '') : '';
@@ -135,14 +135,10 @@ export function notaCirculo(indice, grande = false) {
   return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${indice * 10}" title="Índice precio-energía ${num(indice)} sobre 10" aria-label="Índice precio-energía ${num(indice)} sobre 10"><span>${num(indice)}</span></div>`;
 }
 
-/** Foto del envase, o un saco dibujado con la marca si no tenemos foto con permiso. */
+/** Saco dibujado (marca, modelo y color según para qué se vende). Nunca la foto del envase: aquí no se elige por la vista. */
 export function foto(p, grande = false) {
   const clase = `foto${grande ? ' grande' : ''}`;
-  if (p.imagen) {
-    const src = /^https?:/.test(p.imagen.src) ? p.imagen.src : B + p.imagen.src;
-    return `<figure class="${clase}"><img src="${esc(src)}" alt="Envase de ${esc(p.nombre)}" loading="lazy" decoding="async" width="160" height="200">${grande && p.imagen.fuente ? `<figcaption>Foto: ${p.imagen.url ? `<a href="${esc(p.imagen.url)}" rel="nofollow noopener" target="_blank">${esc(p.imagen.fuente)}</a>` : esc(p.imagen.fuente)}</figcaption>` : ''}</figure>`;
-  }
-  return `<figure class="${clase} saco" role="img" aria-label="Ilustración del saco de ${esc(p.nombre)}">${sacoSVG(p)}${grande ? '<figcaption>Ilustración, no es la foto del envase</figcaption>' : ''}</figure>`;
+  return `<figure class="${clase} saco" role="img" aria-label="Dibujo del saco de ${esc(p.nombre)}, pienso ${CATEGORIAS_SACO[categoriaSaco(p)].nombre.toLowerCase()}">${sacoSVG(p)}${grande ? '<figcaption>Dibujo nuestro, no es el envase: aquí no se elige por la vista</figcaption>' : ''}</figure>`;
 }
 
 export function tarjeta(p) {

@@ -3,6 +3,7 @@ import '../estilos.css';
 import { SITIO, RELACIONES_COMERCIALES, CON_INGRESOS } from '../config.js';
 import Buscador from '../components/Buscador.astro';
 import Logo from '../components/Logo.astro';
+import { CATEGORIAS_SACO } from '../lib/saco.js';
 
 interface Props { titulo: string; descripcion?: string; jsonld?: object | null; noindex?: boolean; }
 const { titulo, descripcion = SITIO.descripcion, jsonld = null, noindex = false } = Astro.props;
@@ -98,5 +99,24 @@ const menu = [
         <p class="pequeno">© {new Date().getFullYear()} {SITIO.marca}. Las marcas citadas pertenecen a sus titulares y se nombran solo para identificar los productos.</p>
       </div>
     </footer>
+    <dialog id="aviso-entrada" class="aviso-entrada" aria-labelledby="aviso-entrada-t">
+      <h2 id="aviso-entrada-t">Aquí no se elige por la vista</h2>
+      <p>El lobo del saco, la foto de carne fresca, la palabra «natural» en grande… Todo eso entra por los ojos, y es marketing.</p>
+      <p>Por eso no verás fotos de envases: cada pienso sale con un <strong>dibujo nuestro</strong>, con la marca en grande y el modelo en pequeño. El color dice para qué se vende:</p>
+      <ul class="aviso-entrada-colores">
+        {Object.values(CATEGORIAS_SACO).map(c => <li><span style={`background:${c.fondo}`}></span>{c.nombre}</li>)}
+      </ul>
+      <p>Lo que comparamos es lo que va dentro: <strong>nutrientes, lo que necesita tu perro según su actividad y la calidad de los ingredientes</strong>. Usa los filtros para buscar lo que necesitas, no la marca que más suena.</p>
+      <form method="dialog"><button class="boton" value="ok" autofocus>Entendido</button></form>
+    </dialog>
+    <script>
+      const d = document.getElementById('aviso-entrada') as HTMLDialogElement | null;
+      try {
+        if (d && !localStorage.getItem('aviso-entrada') && typeof d.showModal === 'function') {
+          d.showModal();
+          d.addEventListener('close', () => localStorage.setItem('aviso-entrada', '1'));
+        }
+      } catch { /* sin localStorage: no se muestra */ }
+    </script>
   </body>
 </html>

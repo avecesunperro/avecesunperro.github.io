@@ -508,3 +508,13 @@ body { overflow-x: clip; }
 .barf-deporte h2 { margin-top: 0; border: 0; padding: 0; }
 .barf-razones { padding-left: 1.2rem; }
 .barf-razones li { margin: .5rem 0; }
+
+/* Aviso de entrada: aquí no se elige por la vista */
+.aviso-entrada { max-width: min(34rem, calc(100vw - 2rem)); border: 2px solid var(--bosque); box-shadow: 6px 6px 0 var(--naranja); background: var(--tarjeta); color: var(--tinta); padding: 1.4rem 1.4rem 1.2rem; }
+.aviso-entrada::backdrop { background: rgba(43, 52, 36, .6); }
+.aviso-entrada h2 { margin: 0 0 .6rem; font-size: 1.4rem; }
+.aviso-entrada p { margin: 0 0 .7rem; line-height: 1.5; }
+.aviso-entrada form { margin: 1rem 0 0; text-align: right; }
+.aviso-entrada-colores { list-style: none; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .9rem; font-weight: 600; }
+.aviso-entrada-colores li { display: flex; align-items: center; gap: .35rem; }
+.aviso-entrada-colores span { width: 1rem; height: 1rem; border: 1px solid rgba(0,0,0,.3); display: inline-block; }
