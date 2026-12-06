@@ -343,7 +343,7 @@ export function notaCalidad(p) {
   // 2. Cuánto ingrediente animal declara (hasta 25: 60 % o más se lleva todo)
   let pctAnimal = 0;
   for (const it of items) {
-    if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it)) || /^(grasa|aceite|higado|hidrolizado de higado|caldo)/.test(it)) continue;
+    if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it)) || /^(grasa|aceite|manteca|higado|hidrolizado de higado|caldo)/.test(it)) continue;
     const m = it.match(/(\d+(?:[.,]\d+)?)\s*%/);
     if (m) pctAnimal += parseFloat(m[1].replace(',', '.'));
   }
@@ -355,7 +355,7 @@ export function notaCalidad(p) {
   detalle.fresco = /(fresc[oa]s?|deshuesad[oa]s?|crud[oa]s?)/.test(texto) && ESPECIE.test(texto) ? 5 : 0;
   // 4. Grasa con nombre o aceite de pescado (hasta 10)
   const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao)|krill/.test(texto);
-  const grasaNombre = /grasa de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
+  const grasaNombre = /(grasa|aceite|manteca) de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
   detalle.grasa = pescado && grasaNombre ? 10 : pescado ? 8 : grasaNombre ? 6 : /grasas? animal|aceites y grasas/.test(texto) ? 2 : 0;
   // 5. Proteína en materia seca (hasta 15: de 18 % a 36 %)
   const ms = 100 - (p.humedadUsada ?? p.humedad ?? HUMEDAD_ASUMIDA);
