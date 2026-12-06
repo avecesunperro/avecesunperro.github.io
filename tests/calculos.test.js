@@ -5,10 +5,10 @@ import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gram
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 
 describe('valores de control del brief', () => {
-  it('In Motion Power: 400 kcal/100 g y 0,78 € por 1000 kcal', () => {
+  it('In Motion Power: 400 kcal/100 g y 0,87 € por 1000 kcal (51,95 € el saco de 15 kg, precio de su web el 6-12-2026)', () => {
     const p = pienso('inmotion-power');
     expect(Math.round(p.kcal100)).toBe(400);
-    expect(r(p.eur1000)).toBe(0.78);
+    expect(r(p.eur1000)).toBe(0.87);
   });
   it('KANAIN Elite Sport: 370 kcal/100 g y 0,52 € por 1000 kcal', () => {
     const p = pienso('kanain-elite-sport');
@@ -25,10 +25,10 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 569 piensos con su id único y no publica los retirados', () => {
-    expect(todasLasFilas).toHaveLength(569);
-    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(569);
-    expect(filas).toHaveLength(569 - Object.keys(retirados).length);
+  it('lee los 841 piensos con su id único y no publica los retirados', () => {
+    expect(todasLasFilas).toHaveLength(841);
+    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(841);
+    expect(filas).toHaveLength(841 - Object.keys(retirados).length);
     expect(filas.some(f => retirados[f.id])).toBe(false);
   });
   it('cada pienso tiene una URL legible y única', () => {
