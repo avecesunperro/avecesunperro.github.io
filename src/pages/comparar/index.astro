@@ -14,7 +14,7 @@ const populares = pares(piensos()).slice(0, 24);
   <form id="elegir" class="filtros batalla" onsubmit="return false">
     {[['p1', 'El que le das ahora'], ['p2', 'Rival 1'], ['p3', 'Rival 2']].map(([n, et]) => (
       <label>{et}
-        <input name={n} list="batalla-lista" type="search" autocomplete="off" placeholder="Escribe marca o nombre…" />
+        <input name={n} id={`campo-${n}`} type="search" autocomplete="off" role="combobox" placeholder="Escribe marca o nombre…" />
       </label>
     ))}
     <datalist id="batalla-lista">
@@ -56,6 +56,7 @@ const populares = pares(piensos()).slice(0, 24);
   <script>
     import { filas, preparar } from '../../lib/datos.js';
     import { comparacion, desgloseCalidad, LEYENDA } from '../../lib/html.js';
+    import { autocompletar } from '../../lib/autocompletar.js';
     const todos = preparar(filas);
     // Pienso metido a mano: se calcula con las mismas reglas que los demás y se guarda solo en este navegador.
     const tuForm = document.getElementById('tu-form') as HTMLFormElement;
@@ -100,6 +101,8 @@ const populares = pares(piensos()).slice(0, 24);
       sessionStorage.setItem('comparar', JSON.stringify(unicos));
     }
     form.addEventListener('change', pintar);
+    const opciones = [...porTexto.keys()].map(t => ({ texto: t }));
+    for (const c of campos) autocompletar(c, () => opciones, () => pintar());
     cargarTuyo();
     if (tuyo) (document.getElementById('tu-pienso') as HTMLDetailsElement).open = true;
     form.addEventListener('input', e => { if (porTexto.has((e.target as HTMLInputElement).value.trim())) pintar(); });

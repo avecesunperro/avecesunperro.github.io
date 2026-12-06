@@ -275,3 +275,12 @@ describe('nota de calidad y alérgenos', () => {
     expect(entra('cachorro', 'calidad', dep)).toBe(false);
   });
 });
+
+import { coincide } from '../src/lib/autocompletar.js';
+describe('búsqueda tolerante a faltas', () => {
+  it('encuentra con faltas típicas y sin tildes', () => {
+    expect(coincide('Orijen Original', 'origen')).toBe(true);
+    expect(coincide('KANAIN Premium Healthy Food Salmón Noruego', 'canain salmon')).toBe(true);
+    expect(coincide('Acana Prairie Poultry', 'orijen')).toBe(false);
+  });
+});

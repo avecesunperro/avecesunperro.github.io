@@ -680,3 +680,7 @@ tbody tr.destacado td { background: var(--crema); }
 .tu-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .7rem 1rem; margin-top: .8rem; }
 .tu-form label { display: grid; gap: .2rem; font-size: .92rem; }
 .tu-form .ancho { grid-column: 1 / -1; }
+.sugerencias { list-style: none; margin: .3rem 0 0; padding: .3rem; border: 1px solid var(--linea); border-radius: 10px; background: var(--tarjeta, #fff); box-shadow: 0 6px 20px rgba(0,0,0,.12); max-height: 22rem; overflow-y: auto; position: relative; z-index: 5; }
+.sugerencias li { padding: .7rem .8rem; border-radius: 8px; cursor: pointer; }
+.sugerencias li:hover, .sugerencias li[aria-selected="true"] { background: var(--seccion, #f2efe6); }
+.sugerencias li.sin { cursor: default; color: var(--suave); }

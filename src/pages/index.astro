@@ -90,8 +90,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     <fieldset class="qc-paso">
       <legend><span class="qc-num">3</span> ¿Qué pienso come ahora? <span class="qc-opcional">(opcional)</span></legend>
       <label for="qc-pienso" class="saltar">Nombre del pienso</label>
-      <input id="qc-pienso" list="qc-lista" type="search" autocomplete="off" placeholder={`Escribe la marca: hay ${todos.length} piensos`} />
-      <datalist id="qc-lista"></datalist>
+      <input id="qc-pienso" type="search" autocomplete="off" role="combobox" placeholder={`Escribe la marca: hay ${todos.length} piensos`} />
       <p class="qc-ayuda" id="qc-ayuda">Elige uno de la lista que sale al escribir.</p>
     </fieldset>
   </form>
@@ -144,6 +143,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 </Base>
 
 <script>
+  import { autocompletar } from '../lib/autocompletar.js';
   type P = { i: string; q: number | null; n: string; s: string; t: string; kg: number | null; pt: number | null; ti: string | null; ekg: number | null; e: number | null; k: number;
     pr: number; gr: number; ch: number; pf: string; pms: number; gms: number; cal: { pasa: boolean; inc: boolean; m: string[] };
     ing: string; rec: string[]; pos: number; de: number; alt: { n: string; s: string; e: number }[] };
@@ -152,7 +152,6 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   const RECL = JSON.parse(form.dataset.reclamos!), PERF = JSON.parse(form.dataset.perfiles!), MEJ = JSON.parse(form.dataset.mejores!);
   const res = document.getElementById('qc-res')!;
   const input = document.getElementById('qc-pienso') as HTMLInputElement;
-  const datalist = document.getElementById('qc-lista')!;
   const peso = document.getElementById('qc-peso') as HTMLInputElement;
   const ayuda = document.getElementById('qc-ayuda')!;
   const TIPO: Record<string, string> = { mantenimiento: 'de mantenimiento (adulto)', deportivo: 'deportivo', cachorro: 'de crecimiento (cachorro)' };
@@ -163,10 +162,11 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   let datos: P[] | null = null;
   const cargar = async () => (datos ??= await (await fetch(`${B}/portada.json`)).json());
-  input.addEventListener('focus', async () => {
-    if (datalist.childElementCount) return;
-    for (const p of await cargar()) datalist.append(new Option(p.n));
-  }, { once: true });
+  autocompletar(input, async () => (await cargar()).map(p => ({ texto: p.n, dato: p })), it => {
+    actual = it.dato;
+    if (!actividad()) ayuda.textContent = 'Elige arriba qué hace tu perro y te decimos si le cubre.';
+    else { ayuda.textContent = ''; pintar(it.dato); res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  });
 
   // Pequeño ayudante para crear nodos sin meter HTML de los datos
   function h(tag: string, attrs: Record<string, string> = {}, ...hijos: (Node | string | null | false)[]) {
@@ -284,7 +284,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     const p = (await cargar()).find(x => x.n.toLowerCase() === v);
     if (p && !actividad()) { actual = p; ayuda.textContent = 'Elige arriba qué hace tu perro y te decimos si le cubre.'; }
     else if (p) { actual = p; ayuda.textContent = ''; pintar(p); }
-    else ayuda.textContent = 'Elige uno de la lista que sale al escribir.';
+    else if (!actual || actual.n !== input.value.trim()) ayuda.textContent = 'Elige uno de la lista que sale al escribir.';
   }
   input.addEventListener('input', buscar);
   input.addEventListener('change', () => { buscar(); if (actual) res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });

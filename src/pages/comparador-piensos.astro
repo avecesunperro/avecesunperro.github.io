@@ -119,6 +119,7 @@ const POR_PAGINA = 48;
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
     import { calidadMinima, ACTIVIDADES, INTENCIONES, sinAlergeno, entra } from '../lib/calculos.js';
     import { criteriosCalidad } from '../lib/datos.js';
+    import { coincide } from '../lib/autocompletar.js';
     const calidad = new Map<string, any>();
     const cal = (p: any) => { if (!calidad.has(p.id)) calidad.set(p.id, calidadMinima(p, criteriosCalidad)); return calidad.get(p.id); };
     const comoOrdena = document.getElementById('como-ordena')!;
@@ -189,7 +190,7 @@ const POR_PAGINA = 48;
         (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
         (minProt == null || p.pct.proteina >= minProt) &&
         (!f.saco || (p.formato_kg != null && (f.saco === 'grande' ? p.formato_kg >= 10 : f.saco === 'mediano' ? p.formato_kg >= 3 && p.formato_kg < 10 : p.formato_kg < 3))) &&
-        (!q || p.nombre.toLowerCase().includes(q)) &&
+        (!q || coincide(p.nombre, q)) &&
         (!busco.calidadMinima || cal(p).pasa || (f.incompletos && cal(p).incompleto))));
       const dudosos = sin.length ? res2.filter((p: any) => sin.some(k => sinAlergeno(p, k) === null)).length : 0;
       if (sin.length) res2 = res2.filter((p: any) => (ref && p.id === ref.id) || sin.every(k => sinAlergeno(p, k) === true));
