@@ -115,7 +115,7 @@ const POR_PAGINA = 48;
   <script>
     import { filas, preparar } from '../lib/datos.js';
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
-    import { calidadMinima, ACTIVIDADES, INTENCIONES, sinAlergeno } from '../lib/calculos.js';
+    import { calidadMinima, ACTIVIDADES, INTENCIONES, sinAlergeno, entra } from '../lib/calculos.js';
     import { criteriosCalidad } from '../lib/datos.js';
     const calidad = new Map<string, any>();
     const cal = (p: any) => { if (!calidad.has(p.id)) calidad.set(p.id, calidadMinima(p, criteriosCalidad)); return calidad.get(p.id); };
@@ -173,7 +173,7 @@ const POR_PAGINA = 48;
       const q = (f.q || '').trim().toLowerCase();
       let res2 = todos.filter((p: any) => (ref && p.id === ref.id) || (
         (!tipo || p.tipo === tipo) &&
-        (!act || act.cumple(p)) &&
+        (!act || entra(f.act, f.busco || 'calidad', p)) &&
         (!busco.minNota || (p.calidad && p.calidad.nota >= busco.minNota)) &&
         (!f.tienda || p.tiendas.some((t: any) => t.tienda === f.tienda)) &&
         (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
@@ -183,9 +183,9 @@ const POR_PAGINA = 48;
         (!busco.calidadMinima || cal(p).pasa || (f.incompletos && cal(p).incompleto))));
       const dudosos = sin.length ? res2.filter((p: any) => sin.some(k => sinAlergeno(p, k) === null)).length : 0;
       if (sin.length) res2 = res2.filter((p: any) => (ref && p.id === ref.id) || sin.every(k => sinAlergeno(p, k) === true));
-      const fuera = busco.calidadMinima && !f.incompletos ? todos.filter((p: any) => (!tipo || p.tipo === tipo) && (!act || act.cumple(p)) && cal(p).incompleto).length : 0;
+      const fuera = busco.calidadMinima && !f.incompletos ? todos.filter((p: any) => (!tipo || p.tipo === tipo) && (!act || entra(f.act, f.busco || 'calidad', p)) && cal(p).incompleto).length : 0;
       const base = document.documentElement.dataset.base || '';
-      comoOrdena.innerHTML = `Buscas <strong>${busco.nombre.toLowerCase()}</strong>${act ? ` para <strong>${act.nombre.toLowerCase()}</strong> (${act.ejemplos})` : ''}. ${busco.texto}${act ? ` Para esta actividad: ${act.regla}.` : ''}${fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${base}/metodo#nota-calidad">Cómo se puntúa</a>.`;
+      comoOrdena.innerHTML = `Buscas <strong>${busco.nombre.toLowerCase()}</strong>${act ? ` para <strong>${act.nombre.toLowerCase()}</strong> (${act.ejemplos})` : ''}. ${busco.texto}${act ? (busco === INTENCIONES.calidad && f.act !== 'cachorro' ? ' La calidad no depende de la actividad: entran todos los piensos de adulto, también los de deporte; la actividad solo cambia la ración.' : ` Para esta actividad: ${act.regla}.`) : ''}${fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${base}/metodo#nota-calidad">Cómo se puntúa</a>.`;
       const ordenBase = f.orden || busco.orden;
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : ordenBase;
       const asc = vista === 'tabla' && ordenTabla ? ascTabla : f.dir ? f.dir === 'asc' : !DESC.includes(ordenBase);

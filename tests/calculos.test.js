@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { piensos, pienso, filas, todasLasFilas, retirados, ofertas } from '../src/lib/datos.js';
-import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia, notaCalidad, sinAlergeno, ingredientes } from '../src/lib/calculos.js';
+import { entra, ACTIVIDADES, calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia, notaCalidad, sinAlergeno, ingredientes } from '../src/lib/calculos.js';
 
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -234,7 +234,7 @@ describe('nota de calidad y alérgenos', () => {
   it('carne con nombre en cabeza puntúa alto; cereal y subproductos, bajo', () => {
     const buena = calcular({ ...base, primeros_ingredientes: 'pollo deshidratado (40%), arroz, grasa de pollo, aceite de salmón, guisantes' });
     const mala = calcular({ ...base, proteina: 21, primeros_ingredientes: 'maíz, carnes y derivados (4% pollo), trigo, aceites y grasas, azúcares' });
-    expect(buena.calidad.nota).toBeGreaterThan(75);
+    expect(buena.calidad.nota).toBeGreaterThanOrEqual(70);
     expect(mala.calidad.nota).toBeLessThan(30);
   });
   it('ningún pienso llega a 100', () => {
@@ -252,7 +252,22 @@ describe('nota de calidad y alérgenos', () => {
     expect(sinAlergeno(calcular({ ...base, primeros_ingredientes: 'cordero, arroz, grasa animal, pulpa de remolacha' }), 'pollo')).toBeNull();
   });
   it('In Motion Power y Growth, arriba de su tipo', () => {
-    expect(pienso('inmotion-power').calidad.nota).toBeGreaterThanOrEqual(80);
-    expect(pienso('inmotion-growth').calidad.nota).toBeGreaterThanOrEqual(78);
+    expect(pienso('inmotion-power').calidad.nota).toBeGreaterThanOrEqual(75);
+    expect(pienso('inmotion-growth').calidad.nota).toBeGreaterThanOrEqual(75);
+  });
+  it('más proteína no es más calidad: puntúa el equilibrio', () => {
+    const ing = 'pollo deshidratado (40%), arroz, grasa de pollo, aceite de salmón, zanahoria';
+    const equilibrado = calcular({ ...base, proteina: 30, grasa: 18, calcio: 1.3, fosforo: 1, fibra: 3, primeros_ingredientes: ing });
+    const sobrado = calcular({ ...base, proteina: 42, grasa: 18, calcio: 1.3, fosforo: 1, fibra: 3, primeros_ingredientes: ing });
+    expect(equilibrado.calidad.nota).toBeGreaterThan(sobrado.calidad.nota);
+    const conEpa = calcular({ ...base, proteina: 30, grasa: 18, epa_pct: 0.3, dha_pct: 0.4, primeros_ingredientes: ing });
+    const sinCifra = calcular({ ...base, proteina: 30, grasa: 18, primeros_ingredientes: ing });
+    expect(conEpa.calidad.nota).toBeGreaterThan(sinCifra.calidad.nota);
+  });
+  it('en mejor calidad entran los de deporte; en cachorro, solo de cachorro', () => {
+    const dep = pienso('inmotion-power');
+    expect(entra('casa', 'calidad', dep)).toBe(true);
+    expect(entra('casa', 'calidad-precio', dep)).toBe(ACTIVIDADES.casa.cumple(dep));
+    expect(entra('cachorro', 'calidad', dep)).toBe(false);
   });
 });

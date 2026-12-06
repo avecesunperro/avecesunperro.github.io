@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 import Ilustracion from '../components/Ilustracion.astro';
 import HeroeVideo from '../components/HeroeVideo.astro';
 import { piensos, criteriosCalidad } from '../lib/datos.js';
-import { calidadMinima, ACTIVIDADES as ACT, INTENCIONES } from '../lib/calculos.js';
+import { calidadMinima, ACTIVIDADES as ACT, INTENCIONES, entra } from '../lib/calculos.js';
 import { ordenar } from '../lib/html.js';
 import { RECLAMOS } from '../lib/evidencia.js';
 import { PERFILES } from '../config.js';
@@ -21,18 +21,19 @@ const conPrecio = ordenar(todos.filter(p => p.eur1000 != null && p.calidad), 'ca
 const pasa = (p: any) => calidadMinima(p, criteriosCalidad).pasa;
 const deporte = (p: any) => ACT.resistencia.cumple(p) || ACT.explosivo.cumple(p) || ACT.mordida.cumple(p);
 // Tres listas por actividad: mejor calidad, mejor calidad-precio y lo más económico (renunciando a calidad).
-const tres = (cumple: (p: any) => boolean) => {
+// En «mejor calidad» entra cualquier pienso de adulto (la calidad no depende de la actividad); cachorro, solo de cachorro.
+const tres = (cumple: (p: any) => boolean, cumpleCalidad: (p: any) => boolean) => {
   const l = conPrecio.filter(cumple);
   return {
-    calidad: l.filter(pasa).slice(0, 3),
+    calidad: conPrecio.filter(cumpleCalidad).filter(pasa).slice(0, 3),
     'calidad-precio': ordenar(l.filter(p => p.calidad.nota >= INTENCIONES['calidad-precio'].minNota), 'eur1000', true).slice(0, 3),
     economico: ordenar(l.filter(pasa), 'eur1000', true).slice(0, 3),
   };
 };
 const ACTIVIDADES = [
-  { id: 'casa', nombre: 'Vida de casa', sub: 'Adulto con paseos normales', il: 'perro-casa', tipo: 'mantenimiento', act: 'casa', listas: tres(ACT.casa.cumple) },
-  { id: 'deporte', nombre: 'Deporte o trabajo', sub: 'Caza, mordida, agility, canicross…', il: 'perro-trabajo', tipo: 'deportivo', act: '', listas: tres(deporte) },
-  { id: 'cachorro', nombre: 'Cachorro', sub: 'En crecimiento', il: 'cachorro', tipo: 'cachorro', act: 'cachorro', listas: tres(ACT.cachorro.cumple) },
+  { id: 'casa', nombre: 'Vida de casa', sub: 'Adulto con paseos normales', il: 'perro-casa', tipo: 'mantenimiento', act: 'casa', listas: tres(ACT.casa.cumple, p => entra('casa', 'calidad', p)) },
+  { id: 'deporte', nombre: 'Deporte o trabajo', sub: 'Caza, mordida, agility, canicross…', il: 'perro-trabajo', tipo: 'deportivo', act: '', listas: tres(deporte, p => entra('casa', 'calidad', p)) },
+  { id: 'cachorro', nombre: 'Cachorro', sub: 'En crecimiento', il: 'cachorro', tipo: 'cachorro', act: 'cachorro', listas: tres(ACT.cachorro.cumple, ACT.cachorro.cumple) },
 ].map(a => ({ ...a, mejores: a.listas.calidad }));
 const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 const reclamos = Object.fromEntries(Object.values(RECLAMOS).map((r: any) => [r.slug, { c: r.corto, col: r.color, s: r.semaforo }]));

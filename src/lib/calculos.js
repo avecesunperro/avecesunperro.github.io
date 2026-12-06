@@ -313,6 +313,10 @@ export const ACTIVIDADES = {
     cumple: p => adulto(p) && p.pct.grasa >= 35 && p.pct.grasa < 45 && p.proteina >= 28 && p.kcal100 >= 375 },
 };
 export const NOTA_CALIDAD_PRECIO = 65;
+// En «mejor calidad» la calidad no depende de la actividad: entra cualquier pienso de adulto (también los de deporte);
+// la actividad solo cambia la ración. Para cachorro, solo piensos de cachorro.
+export const entra = (actId, buscoId, p) => !actId || !ACTIVIDADES[actId] ? true
+  : buscoId === 'calidad' && actId !== 'cachorro' ? adulto(p) : ACTIVIDADES[actId].cumple(p);
 export const INTENCIONES = {
   calidad: { nombre: 'Mejor calidad', texto: 'Primero la nota de calidad más alta, cueste lo que cueste. A igual nota, el que menos cuesta su energía.', orden: 'calidad.nota' },
   'calidad-precio': { nombre: 'Mejor calidad-precio', texto: `Solo piensos con nota de calidad de ${NOTA_CALIDAD_PRECIO} o más, ordenados por lo que cuesta su energía (€ por 1000 kcal), del más barato al más caro.`, orden: 'eur1000', minNota: NOTA_CALIDAD_PRECIO },
@@ -326,7 +330,7 @@ const ESPECIE = /\b(pollo|pavo|pato|oca|codorniz|cordero|oveja|cabra|ternera|vac
 const ANIMAL_GENERICO = /\b(carnes?|aves?( de corral)?|pescados?|proteinas? (animal|de origen animal)|ingredientes animales|subproductos animales|productos de origen animal)\b/;
 const FRESCO = /\b(fresc[oa]s?|crud[oa]s?|deshuesad[oa]s?|preparad[oa] en fresco)\b/;
 const LEGUMBRE = /\b(guisantes?|lentejas?|garbanzos?|judias?|alubias?|habas?|altramuz|legumbres|leguminosas)\b/;
-const NOTA_MAX = 85; // suma máxima posible: 25 + 25 + 10 + 15 + 10
+const NOTA_MAX = 100; // suma máxima posible: 25 + 25 + 10 + 15 + 10 + 10 + 5
 export const NOTA_TECHO = 95; // ningún pienso llega a 100: la etiqueta no lo dice todo
 const CEREAL = /\b(maiz|trigo|gluten|cereales?|harina de (maiz|trigo))\b/; // el arroz o la avena no restan
 
@@ -381,13 +385,23 @@ export function notaCalidad(p) {
   const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao)|krill/.test(texto);
   const grasaNombre = /(grasa|aceite|manteca) de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
   detalle.grasa = pescado && grasaNombre ? 10 : pescado ? 8 : grasaNombre ? 6 : /grasas? animal|aceites y grasas/.test(texto) ? 2 : 0;
-  // 5. Proteína en materia seca (hasta 15: de 18 % a 36 %)
+  // 5. Proteína en materia seca (hasta 15): cuenta que esté en una franja sana, no que haya cuanta más mejor.
+  //    Máximo entre 28 % y 38 % en seco (unos 26-35 % en la etiqueta); por debajo baja rápido y por encima, poco a poco.
   const ms = 100 - (p.humedadUsada ?? p.humedad ?? HUMEDAD_ASUMIDA);
   const protMS = p.proteina / ms * 100;
-  detalle.proteina = Math.round(Math.max(0, Math.min(15, (protMS - 18) / 18 * 15)));
+  detalle.proteina = Math.round(Math.max(0, Math.min(15, protMS < 28 ? (protMS - 18) / 10 * 15 : protMS <= 38 ? 15 : 15 - (protMS - 38) * 0.7)));
   // 6. Parte mineral (cenizas) en materia seca (hasta 10); sin dato, 0
   const cenMS = p.cenizas == null ? null : p.cenizas / ms * 100;
   detalle.cenizas = cenMS == null ? 0 : cenMS <= 7.5 ? 10 : cenMS <= 9 ? 6 : cenMS <= 10.5 ? 3 : 0;
+  // 7. Equilibrio de nutrientes (hasta 10): grasa acorde con la proteína, calcio:fósforo y fibra.
+  const gp = p.grasa / p.proteina;
+  const caP = p.calcio != null && p.fosforo ? p.calcio / p.fosforo : null;
+  detalle.equilibrio = (gp >= 0.45 && gp <= 0.75 ? 4 : gp >= 0.35 && gp <= 0.9 ? 2 : 0)
+    + (caP == null ? 0 : caP >= 1.1 && caP <= 1.6 ? 3 : caP >= 1 && caP <= 2 ? 1 : 0)
+    + (p.fibra == null ? 0 : p.fibra >= 1.5 && p.fibra <= 4.5 ? 3 : p.fibra <= 6 ? 1 : 0);
+  // 8. Omega-3 declarado (hasta 5): EPA y DHA con cifra, 5; solo «omega-3 X %», 3; sin cifra, 0.
+  const epaDha = Number(p.epa_pct) > 0 || Number(p.dha_pct) > 0 || /\b(epa|dha)\b[^,]{0,12}\d/i.test(String(p.omega3 || ''));
+  detalle.omega3 = epaDha ? 5 : /\d/.test(String(p.omega3 || '')) ? 3 : 0;
   // Restas: subproductos o «derivados» sin nombre, y cereal muy arriba en la lista
   detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? -10 : 0;
   detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? -5 : 0;

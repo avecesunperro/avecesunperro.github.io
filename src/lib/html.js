@@ -184,12 +184,14 @@ export function desgloseCalidad(p) {
     ['Lo primero de la lista es carne o pescado con nombre', d.primero, 25],
     [`Cuánto ingrediente animal declara (${num(c.pctAnimal, 0)} %; 60 % o más, todo)`, d.carne, 25],
     ['Grasa con nombre o aceite de pescado', d.grasa, 10],
-    ['Proteína sin contar el agua (de 18 % a 36 %)', d.proteina, 15],
+    ['Proteína sin contar el agua (máximo entre 28 % y 38 %)', d.proteina, 15],
+    ['Equilibrio: grasa/proteína, calcio:fósforo y fibra', d.equilibrio ?? 0, 10],
+    ['Omega-3 declarado con cifra (EPA y DHA)', d.omega3 ?? 0, 5],
     ['Poca parte mineral (cenizas)', d.cenizas, 10],
   ];
   const restas = [['«Subproductos» o «carnes y derivados» sin especie', d.subproductos], ['Maíz, trigo o «cereales» entre los dos primeros', d.cereal], ['Legumbres (guisantes, lentejas…) o proteína vegetal arriba en la lista', d.legumbres], ['Cuatro o más especies animales distintas', d.especies], ['La etiqueta no declara humedad, calcio o fósforo', d.sinDatos]].filter(([, v]) => v);
   return `<ul class="desglose">${L.map(([t, v, m]) => `<li><span>${esc(t)}</span><strong>${v} / ${m}</strong></li>`).join('')}${restas.map(([t, v]) => `<li class="resta"><span>${esc(t)}</span><strong>${v}</strong></li>`).join('')}</ul>
-  <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de 85 posibles → <strong>${c.nota} / 100</strong>. Como mucho 95: ningún pienso es perfecto y la etiqueta no dice cuánto se digiere.</p>`;
+  <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de 100 posibles → <strong>${c.nota} / 100</strong>. Como mucho 95: ningún pienso es perfecto y la etiqueta no dice cuánto se digiere.</p>`;
 }
 
 /** Qué alérgenos frecuentes lleva (según su lista de ingredientes). */
