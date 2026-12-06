@@ -111,12 +111,12 @@ const menu = [
     </dialog>
     <script>
       const d = document.getElementById('aviso-entrada') as HTMLDialogElement | null;
-      try {
-        if (d && !localStorage.getItem('aviso-entrada') && typeof d.showModal === 'function') {
-          d.showModal();
-          d.addEventListener('close', () => localStorage.setItem('aviso-entrada', '1'));
-        }
-      } catch { /* sin localStorage: no se muestra */ }
+      let visto = false;
+      try { visto = !!localStorage.getItem('aviso-entrada'); } catch { /* sin localStorage: se muestra cada vez */ }
+      if (d && !visto && typeof d.showModal === 'function') {
+        d.showModal();
+        d.addEventListener('close', () => { try { localStorage.setItem('aviso-entrada', '1'); } catch { /* nada */ } });
+      }
     </script>
   </body>
 </html>
