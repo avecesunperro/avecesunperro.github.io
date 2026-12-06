@@ -2,8 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
-import { PERFILES } from '../config.js';
-import { MODOS, ALERGENOS } from '../lib/calculos.js';
+import { ACTIVIDADES, INTENCIONES, ALERGENOS } from '../lib/calculos.js';
 
 const lista = ordenar(piensos(), 'calidad.nota', false);
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -12,18 +11,23 @@ const POR_PAGINA = 48;
 <Base titulo="Comparador de piensos para perros: calidad-precio por energía | Piensa en su pienso"
       descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
   <h1>Comparador de piensos</h1>
-  <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Si buscas precio, pulsa «Lo más económico». Manda a la <strong>batalla</strong> el que le das ahora y los que te convenzan.</p>
+  <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Elige qué hace tu perro y qué buscas: la mejor calidad, la mejor calidad-precio o lo más económico. Manda a la <strong>batalla</strong> el que le das ahora y los que te convenzan.</p>
 
-  <div class="modos" role="group" aria-label="¿Qué buscas para tu perro?">
-    <span class="modos-titulo">¿Qué buscas para tu perro?</span>
-    <button type="button" data-modo="" aria-pressed="true">Ver todos</button>
-    {Object.entries(MODOS).map(([k, m]) => <button type="button" data-modo={k} aria-pressed="false" title={m.para}>{m.nombre}</button>)}
+  <div class="modos" role="group" aria-label="¿Qué hace tu perro?">
+    <span class="modos-titulo">¿Qué hace tu perro?</span>
+    <button type="button" data-act="" aria-pressed="true">Cualquiera</button>
+    {Object.entries(ACTIVIDADES).map(([k, m]) => <button type="button" data-act={k} aria-pressed="false" title={m.ejemplos}>{m.nombre} <span class="modo-ej">{m.ejemplos.split(':')[0]}</span></button>)}
   </div>
-  <p id="como-ordena" class="pequeno" hidden></p>
+  <div class="modos" role="group" aria-label="¿Qué buscas?">
+    <span class="modos-titulo">¿Qué buscas?</span>
+    {Object.entries(INTENCIONES).map(([k, m], i) => <button type="button" data-busco={k} aria-pressed={String(i === 0)} title={m.texto}>{m.nombre}</button>)}
+  </div>
+  <p id="como-ordena" class="como-ordena"></p>
 
   <div class="con-lateral">
     <form class="lateral" id="filtros" onsubmit="return false" aria-label="Filtros">
-      <input type="hidden" name="modo" />
+      <input type="hidden" name="act" />
+      <input type="hidden" name="busco" value="calidad" />
       <label class="casilla" id="campo-incompletos" hidden><input type="checkbox" name="incompletos" value="1" /> Incluir piensos con datos incompletos</label>
       <label>Buscar<input name="q" type="search" placeholder="marca o nombre" autocomplete="off" /></label>
       <fieldset class="sin-alergenos">
@@ -39,12 +43,6 @@ const POR_PAGINA = 48;
           <option value="deportivo">Deportivo</option>
           <option value="mantenimiento">Mantenimiento</option>
           <option value="cachorro">Cachorro</option>
-        </select>
-      </label>
-      <label>Perfil de trabajo
-        <select name="perfil">
-          <option value="">Todos</option>
-          {Object.entries(PERFILES).map(([k, v]) => <option value={k}>{v.nombre} ({v.regla})</option>)}
         </select>
       </label>
       <label>Tienda
@@ -117,7 +115,7 @@ const POR_PAGINA = 48;
   <script>
     import { filas, preparar } from '../lib/datos.js';
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
-    import { calidadMinima, MODOS, sinAlergeno } from '../lib/calculos.js';
+    import { calidadMinima, ACTIVIDADES, INTENCIONES, sinAlergeno } from '../lib/calculos.js';
     import { criteriosCalidad } from '../lib/datos.js';
     const calidad = new Map<string, any>();
     const cal = (p: any) => { if (!calidad.has(p.id)) calidad.set(p.id, calidadMinima(p, criteriosCalidad)); return calidad.get(p.id); };
@@ -139,8 +137,14 @@ const POR_PAGINA = 48;
     const el = form.elements as any;
 
     const params = new URLSearchParams(location.search);
-    if (matchMedia('(max-width: 800px)').matches && ![...params.keys()].some(k => k !== 'q' && k !== 'modo')) (document.getElementById('mas-filtros') as HTMLDetailsElement).open = false;
+    if (matchMedia('(max-width: 800px)').matches && ![...params.keys()].some(k => k !== 'q' && k !== 'act' && k !== 'busco')) (document.getElementById('mas-filtros') as HTMLDetailsElement).open = false;
     for (const [k, v] of params) if (k !== 'sin' && el[k]) el[k].value = v;
+    // Enlaces antiguos: ?modo=economico, ?modo=mantenimiento…
+    const modoViejo = params.get('modo');
+    if (modoViejo === 'economico') el.busco.value = 'economico';
+    if (modoViejo === 'mantenimiento') el.act.value = 'casa';
+    if (!(INTENCIONES as any)[el.busco.value]) el.busco.value = 'calidad';
+    if (!params.get('orden')) el.orden.value = (INTENCIONES as any)[el.busco.value].orden;
     const sinIniciales = (params.get('sin') || '').split(',');
     for (const c of form.querySelectorAll<HTMLInputElement>('input[name=sin]')) c.checked = sinIniciales.includes(c.value);
     if (params.get('vista') === 'tabla' || params.get('ref')) vista = 'tabla';
@@ -156,39 +160,36 @@ const POR_PAGINA = 48;
       const todos = lista(sacos);
       const ref = todos.find((p: any) => p.id === f.ref) || null;
       if (ref) vista = 'tabla';
-      const modo = (MODOS as any)[f.modo] || null;
-      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-modo]')) b.setAttribute('aria-pressed', String((b.dataset.modo || '') === (f.modo || '')));
-      document.getElementById('campo-incompletos')!.hidden = !modo;
-      if (modo?.tipo) el.tipo.value = modo.tipo;
-      el.tipo.disabled = !!modo?.tipo;
-      const tipo = ref ? ref.tipo : (modo?.tipo || f.tipo);
-      el.tipo.disabled = !!ref || !!modo?.tipo;
+      const act = (ACTIVIDADES as any)[f.act] || null;
+      const busco = (INTENCIONES as any)[f.busco] || INTENCIONES.calidad;
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-act]')) b.setAttribute('aria-pressed', String((b.dataset.act || '') === (f.act || '')));
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-busco]')) b.setAttribute('aria-pressed', String(b.dataset.busco === (f.busco || 'calidad')));
+      document.getElementById('campo-incompletos')!.hidden = !busco.calidadMinima;
+      const tipo = ref ? ref.tipo : (act ? '' : f.tipo);
+      el.tipo.disabled = !!ref || !!act;
       if (ref) el.tipo.value = ref.tipo;
       const max = f.max ? Number(f.max) : null;
       const minProt = f.minProt ? Number(f.minProt) : null;
       const q = (f.q || '').trim().toLowerCase();
       let res2 = todos.filter((p: any) => (ref && p.id === ref.id) || (
         (!tipo || p.tipo === tipo) &&
-        (!f.perfil || p.perfil === f.perfil) &&
+        (!act || act.cumple(p)) &&
+        (!busco.minNota || (p.calidad && p.calidad.nota >= busco.minNota)) &&
         (!f.tienda || p.tiendas.some((t: any) => t.tienda === f.tienda)) &&
         (max == null || (p.eur1000 != null && p.eur1000 <= max)) &&
         (minProt == null || p.pct.proteina >= minProt) &&
         (!f.saco || (p.formato_kg != null && (f.saco === 'grande' ? p.formato_kg >= 10 : f.saco === 'mediano' ? p.formato_kg >= 3 && p.formato_kg < 10 : p.formato_kg < 3))) &&
         (!q || p.nombre.toLowerCase().includes(q)) &&
-        (!modo || ((cal(p).pasa || (f.incompletos && cal(p).incompleto)) &&
-          (!modo.minKcal || p.kcal100 >= modo.minKcal) && (!modo.maxKcal || p.kcal100 < modo.maxKcal)))));
+        (!busco.calidadMinima || cal(p).pasa || (f.incompletos && cal(p).incompleto))));
       const dudosos = sin.length ? res2.filter((p: any) => sin.some(k => sinAlergeno(p, k) === null)).length : 0;
       if (sin.length) res2 = res2.filter((p: any) => (ref && p.id === ref.id) || sin.every(k => sinAlergeno(p, k) === true));
-      if (modo) {
-        const fuera = todos.filter((p: any) => (!tipo || p.tipo === tipo) && cal(p).incompleto).length;
-        comoOrdena.hidden = false;
-        comoOrdena.innerHTML = `<strong>${modo.nombre}.</strong> ${modo.ordena}${f.modo === 'esfuerzo' && !f.perfil ? ' Elige el perfil de trabajo en los filtros.' : ''}${!f.incompletos && fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${document.documentElement.dataset.base || ''}/metodo#calidad-minima">Qué es la calidad mínima</a>.`;
-      } else comoOrdena.hidden = true;
-      const ordenBase = modo ? 'eur1000' : (f.orden || 'calidad.nota');
+      const fuera = busco.calidadMinima && !f.incompletos ? todos.filter((p: any) => (!tipo || p.tipo === tipo) && (!act || act.cumple(p)) && cal(p).incompleto).length : 0;
+      const base = document.documentElement.dataset.base || '';
+      comoOrdena.innerHTML = `Buscas <strong>${busco.nombre.toLowerCase()}</strong>${act ? ` para <strong>${act.nombre.toLowerCase()}</strong> (${act.ejemplos})` : ''}. ${busco.texto}${act ? ` Para esta actividad: ${act.regla}.` : ''}${fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${base}/metodo#nota-calidad">Cómo se puntúa</a>.`;
+      const ordenBase = f.orden || busco.orden;
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : ordenBase;
       const asc = vista === 'tabla' && ordenTabla ? ascTabla : f.dir ? f.dir === 'asc' : !DESC.includes(ordenBase);
       if (vista === 'tabla' && ordenTabla) el.dir.value = ascTabla ? 'asc' : 'desc';
-      el.orden.disabled = !!modo;
       res2 = ordenar(res2, clave, asc);
       const visibles = res2.slice(0, mostrar);
       mas.hidden = res2.length <= mostrar;
@@ -204,7 +205,7 @@ const POR_PAGINA = 48;
       contador.textContent = `${res2.length} piensos${dudosos ? ` · ${dudosos} más que no salen porque su lista de ingredientes no deja asegurarlo` : ''}`;
       avisoRef.hidden = !ref;
       if (ref) avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
-      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'calidad.nota') && !(k === 'dir' && v === (DESC.includes(f.orden || 'calidad.nota') ? 'desc' : 'asc'))));
+      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'busco' && v === 'calidad') && !(k === 'orden' && v === busco.orden) && !(k === 'dir' && v === (DESC.includes(ordenBase) ? 'desc' : 'asc'))));
       if (sin.length) qs.set('sin', sin.join(','));
       if (vista === 'tabla' && !ref) qs.set('vista', 'tabla');
       history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname);
@@ -231,9 +232,15 @@ const POR_PAGINA = 48;
       if (n === 'dir' || n === 'orden') ordenTabla = null;
       mostrar = POR_PAGINA; pintar();
     });
-    document.querySelectorAll<HTMLButtonElement>('[data-modo]').forEach(b => b.addEventListener('click', () => {
-      el.modo.value = b.dataset.modo || '';
-      if (!el.modo.value) { el.tipo.disabled = false; el.orden.disabled = false; if (el.tipo.value && !new URLSearchParams(location.search).get('tipo')) el.tipo.value = ''; }
+    document.querySelectorAll<HTMLButtonElement>('[data-act]').forEach(b => b.addEventListener('click', () => {
+      el.act.value = b.dataset.act || '';
+      if (el.act.value) el.tipo.value = '';
+      el.tipo.disabled = !!el.act.value;
+      mostrar = POR_PAGINA; ordenTabla = null; pintar();
+    }));
+    document.querySelectorAll<HTMLButtonElement>('[data-busco]').forEach(b => b.addEventListener('click', () => {
+      el.busco.value = b.dataset.busco!;
+      el.orden.value = (INTENCIONES as any)[el.busco.value].orden; el.dir.value = dirNatural();
       mostrar = POR_PAGINA; ordenTabla = null; pintar();
     }));
     mas.addEventListener('click', () => { mostrar += POR_PAGINA; pintar(); });

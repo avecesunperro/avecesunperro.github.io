@@ -20,7 +20,7 @@ export const CATEGORIAS_SACO = {
   deportivo: { nombre: 'Deportivo', fondo: '#1f3b73' },
   general: { nombre: 'General', fondo: '#6b5a45' },
 };
-const VET = /\bvet\b|vet\.|veterin|renal|urinar|hepat|gastro|cardiac|pancrea|dietetic|\bdiet canine|allergenic|anallergenic|struvit|kidney|obesity|dermacomfort|sensitivity control|hypoallergenic|\bhpm\b/i;
+export const VET = /\bvet\b|vet\.|veterin|renal|urinar|hepat|gastro|cardiac|pancrea|dietetic|\bdiet canine|allergenic|anallergenic|struvit|kidney|obesity|dermacomfort|sensitivity control|hypoallergenic|\bhpm\b/i;
 export function categoriaSaco(p) {
   const n = `${p.nombre || ''} ${p.producto || ''}`;
   if (VET.test(n)) return 'veterinario';

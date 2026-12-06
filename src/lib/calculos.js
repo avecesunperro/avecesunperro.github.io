@@ -1,3 +1,4 @@
+import { VET } from './saco.js';
 // Cálculos de la web "A veces un perro piensa en su pienso".
 // Módulo puro: sin acceso a disco ni al navegador, para usarlo en la
 // construcción del sitio, en el comparador del navegador y en las pruebas.
@@ -295,11 +296,27 @@ export function calidadMinima(p, criterios) {
   return { pasa: motivos.length === 0, incompleto: incompleto && otros.length === 0, motivos, protMS, grasaMS };
 }
 
-export const MODOS = {
-  economico: { nombre: 'Lo más económico', para: 'Gastar lo mínimo sin bajar de lo razonable', ordena: 'Ordena por € por 1000 kcal, de menor a mayor, solo entre los piensos que pasan la calidad mínima.' },
-  energia: { nombre: 'Máxima energía', para: 'Perros de trabajo y deporte, o que comen poco volumen', ordena: 'Solo piensos con 400 kcal o más por 100 g (calculadas) que pasan la calidad mínima, ordenados por € por 1000 kcal.', minKcal: 400 },
-  esfuerzo: { nombre: 'Por tipo de esfuerzo', para: 'Perros de deporte y trabajo', ordena: 'Solo piensos deportivos del perfil elegido (explosivo, mixto o resistencia) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'deportivo' },
-  mantenimiento: { nombre: 'Mantenimiento', para: 'Perro de casa adulto', ordena: 'Solo piensos de mantenimiento con energía moderada (menos de 400 kcal por 100 g) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'mantenimiento', maxKcal: 400 },
+// ---------- Búsqueda: qué hace tu perro y qué buscas ----------
+// Las actividades de deporte se eligen por el reparto de energía del pienso (no por lo que pone el saco).
+// Para deporte: adulto y sin dietas veterinarias (se dan por prescripción, no por actividad).
+const adulto = p => p.tipo !== 'cachorro' && !VET.test(`${p.marca || ''} ${p.producto || ''} ${p.nombre || ''}`);
+export const ACTIVIDADES = {
+  casa: { nombre: 'Casa', ejemplos: 'adulto con paseos normales', regla: 'piensos de mantenimiento con menos de 400 kcal por 100 g',
+    cumple: p => p.tipo === 'mantenimiento' && p.kcal100 < 400 },
+  cachorro: { nombre: 'Cachorro', ejemplos: 'en crecimiento', regla: 'piensos para cachorro',
+    cumple: p => p.tipo === 'cachorro' },
+  resistencia: { nombre: 'Resistencia', ejemplos: 'caza, mushing, rastreo largo, trekking', regla: 'la grasa da el 42 % o más de la energía, 26 % de proteína o más y 380 kcal o más por 100 g',
+    cumple: p => adulto(p) && p.pct.grasa >= 42 && p.proteina >= 26 && p.kcal100 >= 380 },
+  explosivo: { nombre: 'Explosivo', ejemplos: 'agility, canicross, sprint', regla: 'los hidratos dan el 30 % o más de la energía, 26 % de proteína, 15 % de grasa y 370 kcal o más por 100 g',
+    cumple: p => adulto(p) && p.pct.cho >= 30 && p.proteina >= 26 && p.grasa >= 15 && p.kcal100 >= 370 },
+  mordida: { nombre: 'Mordida y mixto', ejemplos: 'IGP, ring, mondioring, detección: arranques explosivos con aguante', regla: 'la grasa da entre el 35 % y el 45 % de la energía, 28 % de proteína o más y 375 kcal o más por 100 g',
+    cumple: p => adulto(p) && p.pct.grasa >= 35 && p.pct.grasa < 45 && p.proteina >= 28 && p.kcal100 >= 375 },
+};
+export const NOTA_CALIDAD_PRECIO = 65;
+export const INTENCIONES = {
+  calidad: { nombre: 'Mejor calidad', texto: 'Primero la nota de calidad más alta, cueste lo que cueste. A igual nota, el que menos cuesta su energía.', orden: 'calidad.nota' },
+  'calidad-precio': { nombre: 'Mejor calidad-precio', texto: `Solo piensos con nota de calidad de ${NOTA_CALIDAD_PRECIO} o más, ordenados por lo que cuesta su energía (€ por 1000 kcal), del más barato al más caro.`, orden: 'eur1000', minNota: NOTA_CALIDAD_PRECIO },
+  economico: { nombre: 'Lo más económico', texto: 'Lo más barato por energía entre los que pasan la calidad mínima. Aquí se renuncia a calidad: mira la nota de cada uno antes de decidir.', orden: 'eur1000', calidadMinima: true },
 };
 
 // ---------- Nota de calidad (0-100) ----------

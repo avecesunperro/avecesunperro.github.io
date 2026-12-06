@@ -446,6 +446,9 @@ a.semaforo:hover { text-decoration: underline; }
 .modos button { font: inherit; font-size: .9rem; font-weight: 600; color: var(--tinta); padding: .4rem .85rem; border: var(--borde); background: var(--tarjeta); cursor: pointer; transition: background .12s; }
 .modos button:hover { background: var(--crema); }
 .modos button[aria-pressed="true"] { background: var(--bosque); color: var(--crema); box-shadow: 3px 3px 0 var(--naranja); }
+.modos button .modo-ej { display: block; font-size: .72rem; font-weight: 400; opacity: .8; }
+.modos { margin: .5rem 0; }
+.como-ordena { font-size: .95rem; margin: .6rem 0 1rem; padding: .6rem .8rem; border-left: 4px solid var(--naranja); background: var(--tarjeta); }
 #como-ordena { background: var(--crema); border: var(--borde); border-left-width: 8px; padding: .6rem .9rem; color: var(--tinta); }
 .casilla { flex-direction: row !important; align-items: center; gap: .45rem; }
 

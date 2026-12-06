@@ -46,7 +46,7 @@ export const CREDITO_CURSO = ''; // crédito del curso de la sección «Aprende�
 export const DEPORTES = {
   agility: { nombre: 'agility', perfiles: ['explosivo', 'mixto'], esfuerzo: 'recorridos cortos y muy intensos, de menos de un minuto, repetidos varias veces en una jornada' },
   caza: { nombre: 'caza', perfiles: ['resistencia', 'mixto'], esfuerzo: 'jornadas largas de rastreo y carrera a ritmo variable, a menudo de varias horas' },
-  canicross: { nombre: 'canicross', perfiles: ['mixto', 'resistencia'], esfuerzo: 'carreras de varios kilómetros a ritmo alto, con entrenos de fondo entre semana' },
+  canicross: { nombre: 'canicross', perfiles: ['explosivo', 'mixto'], esfuerzo: 'carreras cortas, de 3 a 6 km, a ritmo muy alto' },
 };
 
 // Páginas "alternativas a" las grandes marcas: id del pienso de referencia en data/piensos.csv.
@@ -58,8 +58,8 @@ export const ALTERNATIVAS = {
 
 export const PERFILES = {
   resistencia: { nombre: 'Resistencia', regla: 'grasa ≥ 42 % de la energía', texto: 'Esfuerzos largos (caza de jornada completa, rastreo largo, mushing). El combustible principal es la grasa.' },
-  explosivo: { nombre: 'Explosivo', regla: 'hidratos ≥ 30 % de la energía', texto: 'Esfuerzos cortos e intensos (agility, mordida, sprint). Los hidratos ayudan a reponer el glucógeno.' },
-  mixto: { nombre: 'Mixto', regla: 'el resto', texto: 'Trabajo intermitente o variado (detección, IGP, canicross).' },
+  explosivo: { nombre: 'Explosivo', regla: 'hidratos ≥ 30 % de la energía', texto: 'Esfuerzos cortos e intensos (agility, canicross, sprint). Los hidratos ayudan a reponer el glucógeno.' },
+  mixto: { nombre: 'Mixto', regla: 'el resto', texto: 'Trabajo con arranques explosivos y aguante (mordida: IGP, ring, mondioring; detección).' },
 };
 
 /** Enlace de compra con el identificador de afiliado si es de Amazon. */

@@ -8,7 +8,7 @@ import cambios from '../../data/cambios.json';
 import metodo from '../../data/metodo.json';
 import { evidencia } from '../lib/evidencia.js';
 import calidadMin from '../../data/calidad-minima.json';
-import { MODOS } from '../lib/calculos.js';
+import { ACTIVIDADES, INTENCIONES } from '../lib/calculos.js';
 
 const todos = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
@@ -93,8 +93,11 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
   </ul>
   <div class="pasos">{`Materia seca = 100 − humedad
 Proteína en materia seca = proteína ÷ materia seca × 100`}</div>
-  <p>Cada modo dice en una línea cómo ordena:</p>
-  <ul>{Object.values(MODOS).map(m => <li><strong>{m.nombre}</strong> ({m.para.toLowerCase()}): {m.ordena}</li>)}</ul>
+  <p>El buscador pregunta dos cosas y dice siempre qué está buscando.</p>
+  <p>Qué buscas:</p>
+  <ul>{Object.values(INTENCIONES).map(m => <li><strong>{m.nombre}</strong>: {m.texto}</li>)}</ul>
+  <p>Qué hace tu perro (se mira el reparto de energía del pienso, no lo que pone el saco):</p>
+  <ul>{Object.values(ACTIVIDADES).map(m => <li><strong>{m.nombre}</strong> ({m.ejemplos}): {m.regla}.</li>)}</ul>
   <p>Ninguna posición se puede pagar. Aún no publicamos una nota de calidad sobre 100, así que no hay modo «máxima calidad» ni «calidad-precio»: llegarán cuando el criterio esté publicado.</p>
 
   <h2 id="evidencia">Semáforo de la evidencia y «¿Llega a la dosis?»</h2>

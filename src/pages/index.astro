@@ -7,7 +7,7 @@
 import Base from '../layouts/Base.astro';
 import Ilustracion from '../components/Ilustracion.astro';
 import { piensos, criteriosCalidad } from '../lib/datos.js';
-import { calidadMinima } from '../lib/calculos.js';
+import { calidadMinima, ACTIVIDADES as ACT, INTENCIONES } from '../lib/calculos.js';
 import { ordenar } from '../lib/html.js';
 import { RECLAMOS } from '../lib/evidencia.js';
 import { PERFILES } from '../config.js';
@@ -17,14 +17,21 @@ const todos = piensos();
 const conPrecio = ordenar(todos.filter(p => p.eur1000 != null && p.calidad), 'calidad.nota', false)
   .filter((p, i, l) => l.findIndex(o => o.nombre === p.nombre) === i);
 const pasa = (p: any) => calidadMinima(p, criteriosCalidad).pasa;
+const deporte = (p: any) => ACT.resistencia.cumple(p) || ACT.explosivo.cumple(p) || ACT.mordida.cumple(p);
+// Tres listas por actividad: mejor calidad, mejor calidad-precio y lo más económico (renunciando a calidad).
+const tres = (cumple: (p: any) => boolean) => {
+  const l = conPrecio.filter(cumple);
+  return {
+    calidad: l.filter(pasa).slice(0, 3),
+    'calidad-precio': ordenar(l.filter(p => p.calidad.nota >= INTENCIONES['calidad-precio'].minNota), 'eur1000', true).slice(0, 3),
+    economico: ordenar(l.filter(pasa), 'eur1000', true).slice(0, 3),
+  };
+};
 const ACTIVIDADES = [
-  { id: 'casa', nombre: 'Vida de casa', sub: 'Adulto con paseos normales', il: 'perro-casa', tipo: 'mantenimiento',
-    mejores: conPrecio.filter(p => p.tipo === 'mantenimiento').filter(pasa).slice(0, 5) },
-  { id: 'deporte', nombre: 'Deporte o trabajo', sub: 'Caza, IGP, agility, canicross…', il: 'perro-trabajo', tipo: 'deportivo',
-    mejores: conPrecio.filter(p => p.tipo === 'deportivo').filter(pasa).slice(0, 5) },
-  { id: 'cachorro', nombre: 'Cachorro', sub: 'En crecimiento', il: 'cachorro', tipo: 'cachorro',
-    mejores: conPrecio.filter(p => p.tipo === 'cachorro').filter(pasa).slice(0, 5) },
-];
+  { id: 'casa', nombre: 'Vida de casa', sub: 'Adulto con paseos normales', il: 'perro-casa', tipo: 'mantenimiento', act: 'casa', listas: tres(ACT.casa.cumple) },
+  { id: 'deporte', nombre: 'Deporte o trabajo', sub: 'Caza, mordida, agility, canicross…', il: 'perro-trabajo', tipo: 'deportivo', act: '', listas: tres(deporte) },
+  { id: 'cachorro', nombre: 'Cachorro', sub: 'En crecimiento', il: 'cachorro', tipo: 'cachorro', act: 'cachorro', listas: tres(ACT.cachorro.cumple) },
+].map(a => ({ ...a, mejores: a.listas.calidad }));
 const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 const reclamos = Object.fromEntries(Object.values(RECLAMOS).map((r: any) => [r.slug, { c: r.corto, col: r.color, s: r.semaforo }]));
 const mejoresJS = Object.fromEntries(ACTIVIDADES.map(a => [a.id, a.mejores.slice(0, 3).map(p => ({ n: p.nombre, s: p.slug, e: p.eur1000, i: p.id }))]));
@@ -71,20 +78,29 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   <section class="qc-mejores" aria-labelledby="mejores-titulo">
     <h2 id="mejores-titulo">Lo que mejor sale para <span id="mejores-para">un perro de casa</span></h2>
-    <p class="pequeno">Primero la <strong>calidad</strong> (nota de 0 a 100 por sus ingredientes y su etiqueta) y, a igual nota, el que menos cuesta su energía. Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que lo que llevan dentro es de lo mejor que hemos podido comprobar.</p>
+    <p class="pequeno">Tres búsquedas distintas, cada una dice lo que busca: la <strong>mejor calidad</strong> (nota de 0 a 100 por sus ingredientes y su etiqueta), la <strong>mejor calidad-precio</strong> y <strong>lo más económico</strong>. Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que lo que llevan dentro es de lo mejor que hemos podido comprobar.</p>
     {ACTIVIDADES.map(a => (
       <div class="qc-lista-mejores" data-act={a.id}>
         <h3 class="qc-lista-titulo">{a.nombre}</h3>
-        <ol>
-          {a.mejores.map(p => (
-            <li>
-              <a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a>
-              <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong> / 100 · <strong>{fmt(p.eur1000)} €</strong> por 1000 kcal</span>
-              <span class="qc-m-d">{fmt(p.eurKg)} €/kg · {fmt(p.kcal100, 0)} kcal/100 g · saco de {fmt(p.formato_kg, 0)} kg</span>
-            </li>
+        <div class="qc-tres">
+          {Object.entries(a.listas).map(([k, lista]) => (
+            <div class="qc-intencion">
+              <h4>{INTENCIONES[k].nombre}</h4>
+              <p class="pequeno">{k === 'calidad' ? 'La nota más alta, cueste lo que cueste.' : k === 'calidad-precio' ? `Nota ${INTENCIONES['calidad-precio'].minNota} o más, la energía más barata.` : 'Lo más barato que pasa la calidad mínima. Renuncias a calidad.'}</p>
+              <ol>
+                {lista.map(p => (
+                  <li>
+                    <a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a>
+                    <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong> · <strong>{fmt(p.eur1000)} €</strong> / 1000 kcal</span>
+                    <span class="qc-m-d">{fmt(p.eurKg)} €/kg · saco de {fmt(p.formato_kg, 0)} kg</span>
+                  </li>
+                ))}
+              </ol>
+              <p class="pequeno"><a href={`/comparador-piensos?${a.act ? `act=${a.act}&` : 'tipo=deportivo&'}busco=${k}`}>Ver todos →</a></p>
+            </div>
           ))}
-        </ol>
-        <p class="pequeno"><a href={`/comparador-piensos?tipo=${a.tipo}&modo=economico`}>Ver todos →</a></p>
+        </div>
+        {a.id === 'deporte' && <p class="pequeno qc-subact">Por tipo de esfuerzo: {['resistencia', 'explosivo', 'mordida'].map((k, i) => <>{i ? ' · ' : ''}<a href={`/comparador-piensos?act=${k}`}>{ACT[k].nombre}</a> <span>({ACT[k].ejemplos.split(':')[0]})</span></>)}</p>}
       </div>
     ))}
   </section>
@@ -92,7 +108,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   <section class="qc-como" aria-labelledby="como-titulo">
     <h2 id="como-titulo">Para qué te sirve</h2>
     <div class="qc-cuatro">
-      <a href="/comparador-piensos?modo=economico"><strong>Ahorrar</strong><span>Los piensos con la energía más barata que pasan la calidad mínima. Se revisan los precios cada semana.</span></a>
+      <a href="/comparador-piensos?busco=calidad-precio"><strong>Ahorrar</strong><span>Los de buena nota con la energía más barata, o lo más económico si el bolsillo manda. Se revisan los precios cada semana.</span></a>
       <a href="/evidencia"><strong>Mejorar</strong><span>Qué hay de cierto en lo que promete el saco: condroprotectores, omega-3, sin cereales…</span></a>
       <a href="/comparar"><strong>Cambiar</strong><span>Pon dos o más piensos lado a lado antes de decidir. Y cambia poco a poco, en unos 7 días.</span></a>
       <a href="/precio-real-del-pienso"><strong>Aprender</strong><span>Por qué el precio por kilo engaña y cómo leer la etiqueta de un pienso.</span></a>
@@ -329,6 +345,14 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   /* Lo que mejor sale */
   .qc-mejores { margin-top: 3rem; }
   .qc-js .qc-lista-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qc-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .qc-intencion h4 { margin: .4rem 0 .2rem; font-size: 1.05rem; }
+  .qc-intencion > p.pequeno:first-of-type { margin: 0; min-height: 2.6em; }
+  .qc-subact span { color: var(--suave); }
+  .qc-tres > * { min-width: 0; }
+  .qc-lista-mejores .qc-tres li { grid-template-columns: 2rem 1fr; grid-template-rows: auto auto auto; padding-right: .6rem; }
+  .qc-lista-mejores .qc-tres li::before { grid-row: span 3; }
+  @media (max-width: 900px) { .qc-tres { grid-template-columns: 1fr; } }
   .qc-lista-mejores ol { list-style: none; counter-reset: n; padding: 0; margin: 1rem 0 .6rem; border: var(--borde); background: var(--tarjeta); }
   .qc-lista-mejores li { counter-increment: n; display: grid; grid-template-columns: 2.4rem 1fr auto; grid-template-rows: auto auto; column-gap: .8rem; padding: .7rem 1rem .7rem 0; border-bottom: 1px dashed var(--linea); align-items: baseline; }
   .qc-lista-mejores li:last-child { border-bottom: 0; }
