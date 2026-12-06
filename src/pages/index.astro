@@ -6,6 +6,7 @@
 // Los datos de cada pienso vienen de /portada.json (se descarga al empezar a usar la herramienta).
 import Base from '../layouts/Base.astro';
 import Ilustracion from '../components/Ilustracion.astro';
+import HeroeVideo from '../components/HeroeVideo.astro';
 import { piensos, criteriosCalidad } from '../lib/datos.js';
 import { calidadMinima, ACTIVIDADES as ACT, INTENCIONES } from '../lib/calculos.js';
 import { ordenar } from '../lib/html.js';
@@ -42,15 +43,17 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
       titulo="¿Qué come tu perro? Su pienso explicado: lo que necesita, lo que cuesta y su calidad"
       descripcion="Dinos qué hace tu perro y qué pienso come. Te decimos si le cubre, cuánto te cuesta de verdad (€ por cada 1000 kcal) y qué calidad se puede comprobar en la etiqueta. Sin publicidad.">
 
-  <section class="qc-intro">
+  <HeroeVideo video="pienso" altura={260} textos={[
+    { rotulo: 'Lo que cae en el plato', texto: 'El saco se vende con fotos. Tu perro come lo que va dentro: aquí se mira su etiqueta, no su dibujo.' },
+    { rotulo: 'Lo que comparamos', texto: 'La calidad de lo que lleva y lo que cuesta de verdad su energía: € por cada 1000 kcal.', enlace: { href: '#qc', texto: 'Empieza: dos preguntas ↓' } },
+  ]}>
     <div class="qc-intro-texto">
-    <p class="qc-sello"><span>{todos.length} piensos</span> analizados con su etiqueta y su precio</p>
-    <h1>¿Qué come tu perro?</h1>
-    <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong>. Y qué puedes hacer: <strong>ahorrar, mejorar o cambiar</strong> lo que come, sabiendo por qué. Sin publicidad y sin vender nada.</p>
-    <p class="qc-cta"><a class="boton" href="#qc">Empieza: dos preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el comparador</a></p>
+      <p class="qc-sello"><span>{todos.length} piensos</span> analizados con su etiqueta y su precio</p>
+      <h1>¿Qué come tu perro?</h1>
+      <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong>. Y qué puedes hacer: <strong>ahorrar, mejorar o cambiar</strong> lo que come, sabiendo por qué. Sin publicidad y sin vender nada.</p>
+      <p class="qc-cta"><a class="boton" href="#qc">Empieza: dos preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el comparador</a></p>
     </div>
-    <Ilustracion nombre="portada" alt="Un pastor belga sentado junto a un saco de pienso y un cuenco, pensando en una balanza con croquetas y monedas" clase="qc-intro-foto" />
-  </section>
+  </HeroeVideo>
 
   <form class="qc" id="qc" onsubmit="return false" data-reclamos={JSON.stringify(reclamos)} data-perfiles={JSON.stringify(perfiles)} data-mejores={JSON.stringify(mejoresJS)}>
     <fieldset class="qc-paso">
@@ -313,7 +316,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   .qc-act:has(input:checked) { background: var(--bosque); outline-color: var(--bosque); }
   .qc-act:has(input:checked) strong { color: #fff; }
   .qc-act:has(input:checked) span { color: #CFE0D8; }
-  .qc-act:has(input:checked)::after { content: '✓'; position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 2.2rem; height: 1.95rem; background: var(--naranja); color: var(--fuerte); font-weight: 900; clip-path: var(--hexa); }
+  .qc-act:has(input:checked)::after { content: '✓'; position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 2.2rem; height: 1.95rem; background: var(--seccion); color: var(--bosque); font-weight: 900; clip-path: var(--hexa); }
   .qc-act:has(input:focus-visible) { outline: 3px solid #B8860B; outline-offset: 3px; }
   .qc-peso { display: flex; align-items: center; gap: .7rem; margin: 1.2rem 0 0; font-weight: 700; font-size: 1.1rem; }
   .qc-peso[hidden] { display: none; }
@@ -352,33 +355,25 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   .qc-res .qc-hacer p { margin-top: .3rem; }
 
   /* Lo que mejor sale: banda oscura a todo el ancho, hexágono como firma */
-  .qc-mejores { margin-top: 4.5rem; padding: 3.4rem 0 3rem; background: var(--bosque); box-shadow: 0 0 0 100vmax var(--bosque); clip-path: inset(0 -100vmax); color: #CFE0D8; }
-  .qc-mejores h2 { color: #fff; margin-top: 0; max-width: 40rem; }
-  .qc-mejores .pequeno { color: #B9CEC5; max-width: 52rem; }
-  .qc-mejores strong { color: #fff; }
-  .qc-mejores a { color: #fff; }
-  .qc-mejores a:hover { color: var(--naranja-claro); }
+  .qc-mejores { margin-top: 4.5rem; padding: 3rem 0 2.6rem; border-top: 1px solid var(--linea); }
+  .qc-mejores h2 { margin-top: 0; max-width: 40rem; }
+  .qc-mejores .pequeno { max-width: 52rem; }
   .qc-js .qc-lista-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .qc-mejores-cuerpo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem 3rem; align-items: center; margin-top: 1.6rem; }
-  .qc-hex-titulo { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--naranja-claro); }
-  .qc-mejores .hex-anillo { stroke: rgba(255, 255, 255, .14); }
-  .qc-mejores .hex-anillo.hex-borde { stroke: rgba(255, 255, 255, .5); }
-  .qc-mejores .hex-radio { stroke: rgba(255, 255, 255, .14); }
-  .qc-mejores .hex-media { stroke: #9FB8AE; }
-  .qc-mejores .hex-forma { fill: rgba(217, 165, 32, .3); stroke: var(--naranja); }
-  .qc-mejores .hex-punto { fill: var(--naranja); stroke: var(--bosque); }
-  .qc-mejores .hex-etq { fill: #B9CEC5; }
-  .qc-mejores .hex-valor { fill: #fff; }
-  .qc-mejores .hex-leyenda { color: #B9CEC5; }
-  .qc-mejores .hex-l-forma { border-top-color: var(--naranja); }
-  .qc-mejores .hex-l-media { border-top-color: #9FB8AE; }
+  .qc-hex { padding: 1.2rem; background: var(--seccion); border-radius: var(--radio); }
+  .qc-hex-titulo { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .qc-mejores .hex-anillo, .qc-mejores .hex-radio { stroke: var(--linea); }
+  .qc-mejores .hex-anillo.hex-borde { stroke: var(--linea-fuerte); }
+  .qc-mejores .hex-forma { fill: rgba(217, 165, 32, .18); stroke: #B8860B; stroke-width: 2; }
+  .qc-mejores .hex-punto { fill: #B8860B; stroke: #fff; }
+  .qc-mejores .hex-media { stroke: var(--suave); }
   .qc-lista-mejores ol { list-style: none; counter-reset: n; padding: 0; margin: 0 0 .6rem; display: grid; gap: .6rem; }
-  .qc-lista-mejores li { counter-increment: n; display: grid; grid-template-columns: 2.8rem 1fr auto; grid-template-rows: auto auto; column-gap: 1rem; padding: .9rem 1.1rem; background: rgba(255, 255, 255, .06); border-radius: var(--radio-peq); align-items: center; }
-  .qc-lista-mejores li::before { content: counter(n); grid-row: span 2; display: grid; place-items: center; width: 2.6rem; height: 2.3rem; background: var(--naranja); color: var(--fuerte); font-weight: 900; clip-path: var(--hexa); }
+  .qc-lista-mejores li { counter-increment: n; display: grid; grid-template-columns: 2.8rem 1fr auto; grid-template-rows: auto auto; column-gap: 1rem; padding: .9rem 1.1rem; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio-peq); align-items: center; }
+  .qc-lista-mejores li::before { content: counter(n); grid-row: span 2; display: grid; place-items: center; width: 2.6rem; height: 2.3rem; background: var(--seccion); color: var(--bosque); font-weight: 900; clip-path: var(--hexa); }
   .qc-lista-mejores li a { font-weight: 600; }
-  .qc-m-e { text-align: right; white-space: nowrap; font-size: .85rem; color: #B9CEC5; }
-  .qc-m-e strong { font-size: 1.15rem; font-weight: 800; color: #fff; }
-  .qc-m-d { grid-column: 2 / -1; font-size: .83rem; color: #B9CEC5; }
+  .qc-m-e { text-align: right; white-space: nowrap; font-size: .85rem; color: var(--suave); }
+  .qc-m-e strong { font-size: 1rem; font-weight: 700; color: var(--fuerte); }
+  .qc-m-d { grid-column: 2 / -1; font-size: .83rem; color: var(--suave); }
 
   /* Para qué te sirve */
   .qc-como { margin-top: 4rem; }
@@ -419,13 +414,13 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
   /* Tres búsquedas por actividad (calidad, calidad-precio, económico) */
   .qc-mejores-cuerpo { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   .qc-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.2rem; }
-  .qc-intencion h4 { margin: 0 0 .2rem; color: var(--naranja-claro); font-size: 1.1rem; font-weight: 800; }
+  .qc-intencion h4 { margin: 0 0 .2rem; color: var(--bosque); font-size: 1.1rem; font-weight: 800; }
   .qc-intencion > p.pequeno:first-of-type { margin: 0 0 .7rem; min-height: 2.8em; }
   .qc-lista-mejores .qc-tres li { grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: .7rem; padding: .75rem .8rem; }
   .qc-lista-mejores .qc-tres li::before { grid-row: span 3; align-self: start; width: 2.3rem; height: 2rem; }
   .qc-tres .qc-m-e { grid-column: 2; text-align: left; white-space: normal; }
   .qc-subact { margin-top: 1.2rem; }
-  .qc-mejores .qc-subact span { color: #B9CEC5; }
+  .qc-mejores .qc-subact span { color: var(--suave); }
   @media (max-width: 1100px) and (min-width: 961px) { .qc-tres { grid-template-columns: 1fr; } .qc-intencion > p.pequeno:first-of-type { min-height: 0; } }
   @media (max-width: 960px) { .qc-mejores-cuerpo { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .qc-tres { grid-template-columns: 1fr; } .qc-intencion > p.pequeno:first-of-type { min-height: 0; } }
