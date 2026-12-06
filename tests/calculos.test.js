@@ -25,10 +25,10 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 846 piensos con su id único y no publica los retirados', () => {
-    expect(todasLasFilas).toHaveLength(846);
-    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(846);
-    expect(filas).toHaveLength(846 - Object.keys(retirados).length);
+  it('lee los 1190 piensos con su id único y no publica los retirados', () => {
+    expect(todasLasFilas).toHaveLength(1190);
+    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(1190);
+    expect(filas).toHaveLength(1190 - Object.keys(retirados).length);
     expect(filas.some(f => retirados[f.id])).toBe(false);
   });
   it('cada pienso tiene una URL legible y única', () => {
@@ -58,7 +58,7 @@ describe('datos', () => {
   });
   it('precio vacío = no encontrado, y va al final del orden', () => {
     const lista = piensos();
-    expect(piensos().filter(p => p.eur1000 == null).length).toBe(40 + 2); // 40 sin precio (46 menos 6 retirados) + 2 en revisión (data/precios-en-revision.json)
+    expect(piensos().filter(p => p.eur1000 == null).length).toBe(50 + 2); // 50 sin precio (56 menos 6 retirados; 10 fichas de fabricante sin precio) + 2 en revisión (data/precios-en-revision.json)
     expect(lista.at(-1).eur1000).toBeNull();
     expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
   });
