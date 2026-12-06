@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { piensos, medias, criteriosCalidad } from '../../lib/datos.js';
 import { similares, num, eur, HUMEDAD_ASUMIDA, REFERENCIA_KCAL } from '../../lib/calculos.js';
 import { pares } from '../../lib/pares.js';
-import { barra, barrasReparto, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, foto } from '../../lib/html.js';
+import { barra, barrasReparto, LEYENDA, etiquetaPerfil, fecha, tablaComparador, notaCirculo, notaCalidadCirculo, desgloseCalidad, llevaAlergenos, foto } from '../../lib/html.js';
 import { enlaceAfiliado, PERFILES, CON_INGRESOS } from '../../config.js';
 import { reclamosDe, avisosEtiqueta, RECLAMOS, dosis, htmlDosis } from '../../lib/evidencia.js';
 import { racion, gramosDia, calidadMinima } from '../../lib/calculos.js';
@@ -75,12 +75,18 @@ const jsonld = {
   <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
   <div class="ficha-cab">
     <Fragment set:html={foto(p, true)} />
-    <Fragment set:html={notaCirculo(p.indice, true)} />
+    <Fragment set:html={notaCalidadCirculo(p, true)} />
     <div>
       <h1 style="margin:0">{p.nombre}</h1>
       <p style="margin:.3rem 0 0"><Fragment set:html={etiquetaPerfil(p.perfil)} /> <span class="etiqueta">{p.tipo}</span> · {formato} · <span class="pequeno">índice precio-energía {p.indice == null ? 'sin precio' : `${num(p.indice)} / 10`}</span></p>
     </div>
   </div>
+
+  <section class="tarjeta ficha-calidad" aria-labelledby="calidad-t">
+    <h2 id="calidad-t">Calidad: {p.calidad ? `${p.calidad.nota} de 100` : 'sin puntuar'}</h2>
+    <Fragment set:html={desgloseCalidad(p)} />
+    <p><strong>Lleva:</strong> <Fragment set:html={llevaAlergenos(p)} /></p>
+  </section>
 
   <div class="rejilla">
     <div class="tarjeta">

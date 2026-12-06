@@ -1,5 +1,5 @@
 // Trozos de HTML que se usan igual al construir la web y en el navegador.
-import { REFERENCIA_KCAL, num, eur, kgParaIgualar } from './calculos.js';
+import { REFERENCIA_KCAL, num, eur, kgParaIgualar, ALERGENOS, sinAlergeno } from './calculos.js';
 import { sacoSVG, categoriaSaco, CATEGORIAS_SACO } from './saco.js';
 
 // En el navegador, prefijo de la subcarpeta (GitHub Pages); al construir la web va vacío y lo pone scripts/aplicar-base.mjs.
@@ -119,6 +119,8 @@ export function ordenar(lista, clave, asc = true) {
     if (x == null) return y == null ? 0 : 1;
     if (y == null) return -1;
     const r = typeof x === 'string' ? x.localeCompare(y, 'es') : x - y;
+    // A igual calidad, primero el que menos cuesta su energía.
+    if (r === 0 && clave === 'calidad.nota') return (a.eur1000 ?? Infinity) - (b.eur1000 ?? Infinity);
     return asc ? r : -r;
   });
 }
@@ -127,6 +129,14 @@ export function ordenar(lista, clave, asc = true) {
 
 export const PERRO_TIPO = { peso: 25, factor: 2, texto: 'perro de 25 kg con actividad moderada' };
 export const kcalPerroTipo = () => 70 * Math.pow(PERRO_TIPO.peso, 0.75) * PERRO_TIPO.factor;
+
+/** Nota de calidad en círculo (0-100), sacada de los ingredientes y los analíticos. Sin ingredientes: «?». */
+export function notaCalidadCirculo(p, grande = false) {
+  const n = p.calidad?.nota;
+  if (n == null) return `<div class="nota-circulo sin${grande ? ' grande' : ''}" title="Sin nota de calidad: no tenemos su lista de ingredientes" aria-label="Sin nota de calidad: no tenemos su lista de ingredientes"><span>?</span></div>`;
+  const clase = n >= 75 ? 'alta' : n >= 50 ? 'media' : 'baja';
+  return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${n}" title="Calidad ${n} sobre 100" aria-label="Calidad ${n} sobre 100"><span>${n}</span></div>`;
+}
 
 /** Nota en círculo: índice precio-energía de 0 a 10. */
 export function notaCirculo(indice, grande = false) {
@@ -148,7 +158,7 @@ export function tarjeta(p) {
     : `desde <strong>${eur(p.precio.total)}</strong> en ${esc(p.precio.tienda)}${masTiendas}`;
   return `<article class="tp" data-id="${esc(p.id)}">
   <a class="tp-foto" href="${B}/pienso/${esc(p.slug)}" tabindex="-1" aria-hidden="true">${foto(p)}</a>
-  <div class="tp-cab">${notaCirculo(p.indice)}
+  <div class="tp-cab">${notaCalidadCirculo(p)}
     <div><a class="tp-nombre" href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong> ${esc(p.productoCorto)}</a>
     <div class="tp-etq">${etiquetaPerfil(p.perfil)} <span class="etiqueta">${esc(p.tipo)}</span> <span class="pequeno">${kg(p.formato_kg)}</span></div></div>
   </div>
@@ -160,23 +170,53 @@ export function tarjeta(p) {
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
   <div class="tp-acciones"><a class="boton" href="${B}/pienso/${esc(p.slug)}#precios">Ver precios</a>
-    <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> Comparar</label></div>
+    <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> A la batalla</label></div>
 </article>`;
 }
 
 /** Tabla de comparación lado a lado (2-3 piensos). Resalta solo lo objetivo: el menor coste y el mayor índice. */
+/** Desglose de la nota de calidad, punto por punto. */
+export function desgloseCalidad(p) {
+  const c = p.calidad;
+  if (!c) return '<p>No tenemos su lista de ingredientes, así que no se puede puntuar su calidad. Mira la etiqueta del saco o pídesela a la marca.</p>';
+  const d = c.detalle;
+  const L = [
+    ['Lo primero de la lista es carne o pescado con nombre', d.primero, 25],
+    [`Cuánto ingrediente animal declara (${num(c.pctAnimal, 0)} %; 60 % o más, todo)`, d.carne, 25],
+    ['Lleva carne o pescado fresco', d.fresco, 5],
+    ['Grasa con nombre o aceite de pescado', d.grasa, 10],
+    ['Proteína sin contar el agua (de 18 % a 36 %)', d.proteina, 15],
+    ['Poca parte mineral (cenizas)', d.cenizas, 10],
+  ];
+  const restas = [['«Subproductos» o «carnes y derivados» sin especie', d.subproductos], ['Maíz, trigo o «cereales» entre los dos primeros', d.cereal]].filter(([, v]) => v);
+  return `<ul class="desglose">${L.map(([t, v, m]) => `<li><span>${esc(t)}</span><strong>${v} / ${m}</strong></li>`).join('')}${restas.map(([t, v]) => `<li class="resta"><span>${esc(t)}</span><strong>${v}</strong></li>`).join('')}</ul>
+  <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de 90 posibles → <strong>${c.nota} / 100</strong>. Solo con lo que publica la etiqueta.</p>`;
+}
+
+/** Qué alérgenos frecuentes lleva (según su lista de ingredientes). */
+export function llevaAlergenos(p) {
+  const si = [], dudas = [];
+  for (const [k, a] of Object.entries(ALERGENOS)) {
+    const r = sinAlergeno(p, k);
+    if (r === false) si.push(a.nombre); else if (r === null) dudas.push(a.nombre);
+  }
+  if (dudas.length === Object.keys(ALERGENOS).length) return '<span class="pequeno">No se puede saber: no publica ingredientes</span>';
+  return `${si.length ? esc(si.join(', ')) : 'Ninguno de los frecuentes'}${dudas.length ? `<br><span class="pequeno">Sin poder descartar: ${esc(dudas.join(', '))} (ingrediente sin especie)</span>` : ''}`;
+}
+
 export function comparacion(lista) {
   const mismaFinalidad = new Set(lista.map(p => p.tipo)).size === 1;
   const kcal = kcalPerroTipo();
   const mes = p => (p.eur1000 == null ? null : kcal / 1000 * p.eur1000 * 30.4);
-  const mejor = (fn, menor = true) => {
-    if (!mismaFinalidad) return null;
+  const mejor = (fn, menor = true, siempre = false) => {
+    if (!mismaFinalidad && !siempre) return null;
     const vals = lista.map(fn).filter(v => v != null);
     if (vals.length < 2) return null;
     return menor ? Math.min(...vals) : Math.max(...vals);
   };
   const fila = (titulo, fn, fmt, objetivo = null) => {
-    const m = objetivo ? mejor(fn, objetivo === 'menor') : null;
+    // La calidad se puede comparar aunque sean de distinta finalidad; el precio y la energía, no.
+    const m = objetivo ? mejor(fn, objetivo === 'menor', titulo === 'Nota de calidad') : null;
     return `<tr><th scope="row">${titulo}</th>${lista.map(p => {
       const v = fn(p);
       const gana = m != null && v != null && Math.abs(v - m) < 1e-9;
@@ -185,7 +225,7 @@ export function comparacion(lista) {
   };
   const sep = t => `<tr class="sep"><th colspan="${lista.length + 1}">${t}</th></tr>`;
   const nd = (v, suf = ' %') => (v == null ? 'No declarado' : `${num(v, Number.isInteger(v) ? 0 : 1)}${suf}`);
-  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCirculo(p.indice)}<a href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong><br>${esc(p.productoCorto)}</a></th>`).join('')}</tr>`;
+  const cab = `<tr><th></th>${lista.map(p => `<th scope="col">${notaCalidadCirculo(p)}<a href="${B}/pienso/${esc(p.slug)}"><strong>${esc(p.marca)}</strong><br>${esc(p.productoCorto)}</a></th>`).join('')}</tr>`;
   let resumen = '';
   if (mismaFinalidad && lista.every(p => p.eur1000 != null)) {
     const orden = [...lista].sort((a, b) => a.eur1000 - b.eur1000);
@@ -193,8 +233,12 @@ export function comparacion(lista) {
     const ahorro = (mes(b) - mes(a)) * 12;
     if (ahorro > 1) resumen = `<p class="veredicto">Para un ${PERRO_TIPO.texto}, alimentarlo con <strong>${esc(a.nombre)}</strong> cuesta <strong>${eur(ahorro, 0)} menos al año</strong> que con ${esc(b.nombre)}.</p>`;
   }
-  const aviso = mismaFinalidad ? '' : '<p class="nota">Estos piensos tienen distinta finalidad (deportivo y mantenimiento): se muestran los datos, pero no se marca cuál sale mejor.</p>';
+  const aviso = mismaFinalidad ? '' : '<p class="nota">Estos piensos tienen distinta finalidad (deportivo y mantenimiento): se marca la mejor nota de calidad, pero no cuál sale mejor en precio o energía.</p>';
   return `${aviso}${resumen}<div class="tabla-envoltura"><table class="comparacion"><thead>${cab}</thead><tbody>
+    ${sep('Calidad')}
+    ${fila('Nota de calidad', p => p.calidad?.nota, v => (v == null ? 'Sin ingredientes: no se puede puntuar' : `<strong>${v}</strong> / 100`), 'mayor')}
+    ${fila('Primeros ingredientes', p => p.primeros_ingredientes, v => (v ? `<span class="pequeno">${esc(String(v).slice(0, 220))}${String(v).length > 220 ? '…' : ''}</span>` : 'No publicados'))}
+    ${fila('Lleva…', p => p, (v, p) => llevaAlergenos(p))}
     ${sep('Precio')}
     ${fila('Índice precio-energía', p => p.indice, v => (v == null ? '—' : `${num(v)} / 10`), 'mayor')}
     ${fila('€ por 1000 kcal', p => p.eur1000, v => (v == null ? 'Precio no encontrado' : `<strong>${eur(v)}</strong>`), 'menor')}

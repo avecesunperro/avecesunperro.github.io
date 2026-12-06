@@ -70,6 +70,21 @@ Ración: peso metabólico = peso^0,75 · RER = 70 × peso metabólico
     : <p>Los enlaces de compra llevan a la ficha de cada tienda y no son de afiliado: esta web no cobra comisión ni publicidad. El orden lo decide el cálculo.</p>}
   <p>Relación comercial del autor con las marcas comparadas: {RELACIONES_COMERCIALES.length ? RELACIONES_COMERCIALES.join(', ') : 'ninguna declarada'}.</p>
 
+  <h2 id="nota-calidad">Nota de calidad (0 a 100)</h2>
+  <p>El buscador ordena primero por calidad y, a igual nota, por lo que cuesta la energía. La nota sale solo de lo que publica la etiqueta (ingredientes y analíticos), no de la marca ni del saco:</p>
+  <ul>
+    <li><strong>Primer ingrediente</strong>: carne o pescado con nombre (pollo, cordero, salmón…), 25 puntos; «carne», «aves» o «proteínas animales» sin especie, 12; «carnes y derivados» o «subproductos», 3; un cereal o un vegetal, 0.</li>
+    <li><strong>Cuánto ingrediente animal declara</strong>: hasta 25 puntos (con un 60 % o más, todos).</li>
+    <li><strong>Carne o pescado fresco</strong> en la lista: 5.</li>
+    <li><strong>Grasa</strong>: aceite de pescado y grasa con nombre, 10; solo aceite de pescado, 8; solo grasa con nombre, 6; «grasa animal» sin especie, 2.</li>
+    <li><strong>Proteína sin contar el agua</strong>: de 18 % (0 puntos) a 36 % o más (15).</li>
+    <li><strong>Parte mineral (cenizas) sin contar el agua</strong>: 7,5 % o menos, 10; hasta 9 %, 6; hasta 10,5 %, 3. Si no la declara, 0.</li>
+    <li><strong>Restan</strong>: «subproductos» o «carnes y derivados» sin especie (−10) y maíz, trigo o «cereales» entre los dos primeros ingredientes (−5). El arroz y la avena no restan.</li>
+  </ul>
+  <p>La suma (como mucho 90) se pasa a 0-100. Sin lista de ingredientes no hay nota: sale «?» y va al final. La nota no dice cuánto digiere tu perro ni cómo le sienta; dice qué lleva dentro según su etiqueta.</p>
+  <h3>Filtro «Sin…» (alergias)</h3>
+  <p>Busca en la lista de ingredientes pollo (y «aves»), ternera, cerdo, cordero, pescado, huevo, lácteos, trigo o gluten, maíz y soja. Si la lista lleva un ingrediente sin especie («carnes», «grasa animal»), no podemos asegurar que no lleve pollo, ternera, cerdo o cordero, y ese pienso no sale. Confirma siempre la etiqueta completa del saco.</p>
+
   <h2 id="calidad-minima">Calidad mínima y modos de búsqueda</h2>
   <p>En los modos de búsqueda del comparador solo salen los piensos que pasan una calidad mínima:</p>
   <ul>

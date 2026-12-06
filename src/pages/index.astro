@@ -8,15 +8,18 @@ import Base from '../layouts/Base.astro';
 import Ilustracion from '../components/Ilustracion.astro';
 import { piensos, criteriosCalidad } from '../lib/datos.js';
 import { calidadMinima } from '../lib/calculos.js';
+import { ordenar } from '../lib/html.js';
 import { RECLAMOS } from '../lib/evidencia.js';
 import { PERFILES } from '../config.js';
 
 const todos = piensos();
-const conPrecio = todos.filter(p => p.eur1000 != null);
+// Calidad primero; a igual nota, el más barato por energía. Un solo formato por pienso (el más barato).
+const conPrecio = ordenar(todos.filter(p => p.eur1000 != null && p.calidad), 'calidad.nota', false)
+  .filter((p, i, l) => l.findIndex(o => o.nombre === p.nombre) === i);
 const pasa = (p: any) => calidadMinima(p, criteriosCalidad).pasa;
 const ACTIVIDADES = [
   { id: 'casa', nombre: 'Vida de casa', sub: 'Adulto con paseos normales', il: 'perro-casa', tipo: 'mantenimiento',
-    mejores: conPrecio.filter(p => p.tipo === 'mantenimiento' && p.formato_kg >= 10).filter(pasa).slice(0, 5) },
+    mejores: conPrecio.filter(p => p.tipo === 'mantenimiento').filter(pasa).slice(0, 5) },
   { id: 'deporte', nombre: 'Deporte o trabajo', sub: 'Caza, IGP, agility, canicross…', il: 'perro-trabajo', tipo: 'deportivo',
     mejores: conPrecio.filter(p => p.tipo === 'deportivo').filter(pasa).slice(0, 5) },
   { id: 'cachorro', nombre: 'Cachorro', sub: 'En crecimiento', il: 'cachorro', tipo: 'cachorro',
@@ -24,7 +27,7 @@ const ACTIVIDADES = [
 ];
 const fmt = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 const reclamos = Object.fromEntries(Object.values(RECLAMOS).map((r: any) => [r.slug, { c: r.corto, col: r.color, s: r.semaforo }]));
-const mejoresJS = Object.fromEntries(ACTIVIDADES.map(a => [a.id, a.mejores.slice(0, 3).map(p => ({ n: p.nombre, s: p.slug, e: p.eur1000 }))]));
+const mejoresJS = Object.fromEntries(ACTIVIDADES.map(a => [a.id, a.mejores.slice(0, 3).map(p => ({ n: p.nombre, s: p.slug, e: p.eur1000, i: p.id }))]));
 const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k, { n: v.nombre, r: v.regla, t: v.texto }]));
 ---
 <Base jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'A veces un perro piensa en su pienso', alternateName: ['Piensa en su pienso', 'A veces un perro'], publisher: { '@type': 'Organization', name: 'A veces un perro' } }}
@@ -68,7 +71,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 
   <section class="qc-mejores" aria-labelledby="mejores-titulo">
     <h2 id="mejores-titulo">Lo que mejor sale para <span id="mejores-para">un perro de casa</span></h2>
-    <p class="pequeno">Los más baratos por energía <strong>entre los que pasan la calidad mínima</strong>. Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que cumplen lo mínimo y su energía cuesta poco.</p>
+    <p class="pequeno">Primero la <strong>calidad</strong> (nota de 0 a 100 por sus ingredientes y su etiqueta) y, a igual nota, el que menos cuesta su energía. Que salgan aquí no quiere decir que le sienten bien a tu perro: quiere decir que lo que llevan dentro es de lo mejor que hemos podido comprobar.</p>
     {ACTIVIDADES.map(a => (
       <div class="qc-lista-mejores" data-act={a.id}>
         <h3 class="qc-lista-titulo">{a.nombre}</h3>
@@ -76,7 +79,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
           {a.mejores.map(p => (
             <li>
               <a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a>
-              <span class="qc-m-e"><strong>{fmt(p.eur1000)} €</strong> por 1000 kcal</span>
+              <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong> / 100 · <strong>{fmt(p.eur1000)} €</strong> por 1000 kcal</span>
               <span class="qc-m-d">{fmt(p.eurKg)} €/kg · {fmt(p.kcal100, 0)} kcal/100 g · saco de {fmt(p.formato_kg, 0)} kg</span>
             </li>
           ))}
@@ -99,7 +102,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
 </Base>
 
 <script>
-  type P = { n: string; s: string; t: string; kg: number | null; pt: number | null; ti: string | null; ekg: number | null; e: number | null; k: number;
+  type P = { i: string; q: number | null; n: string; s: string; t: string; kg: number | null; pt: number | null; ti: string | null; ekg: number | null; e: number | null; k: number;
     pr: number; gr: number; ch: number; pf: string; pms: number; gms: number; cal: { pasa: boolean; inc: boolean; m: string[] };
     ing: string; rec: string[]; pos: number; de: number; alt: { n: string; s: string; e: number }[] };
   const B = document.documentElement.dataset.base || '';
@@ -182,6 +185,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     const estado = p.cal.pasa ? { c: 'si', t: 'Pasa la calidad mínima.' } : p.cal.inc ? { c: 'ojo', t: 'Sin comprobar: nos faltan datos de su etiqueta.' } : { c: 'no', t: 'No llega a la calidad mínima.' };
     const b3 = h('div', { class: 'qc-bloque' },
       h('h3', {}, '¿Qué calidad tiene?'),
+      h('p', { class: 'qc-nota' }, p.q == null ? 'Sin nota de calidad: no tenemos su lista de ingredientes.' : h('span', {}, 'Nota de calidad: ', h('strong', {}, `${p.q} / 100`), ' ', h('a', { href: `${B}/pienso/${p.s}#calidad-t` }, 'ver el desglose'))),
       h('p', { class: `qc-veredicto qc-${estado.c}` }, h('span', { 'aria-hidden': 'true' }, ICON[estado.c as 'si']), estado.t),
       p.cal.m.length ? h('ul', {}, ...p.cal.m.map(m => h('li', {}, (m.startsWith('no declara') ? m.replace('no declara la', 'Nos falta la').replace('no declara las', 'Nos faltan las') + ' de su etiqueta: no viene en la ficha de la tienda' : m.charAt(0).toUpperCase() + m.slice(1)) + '.'))) : null,
       h('p', {}, `Proteína ${f(p.pms, 1)} % y grasa ${f(p.gms, 1)} % en materia seca (mínimos de FEDIAF para ${p.t === 'cachorro' ? 'cachorro: 25 % y 8,5 %' : 'adulto activo: 18 % y 5,5 %'}).`),
@@ -208,8 +212,10 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
     const mejorar = h('div', {}, h('h4', {}, 'Mejorar'),
       bien ? h('p', {}, 'Le cubre y pasa la calidad mínima. Lo que queda es ver cómo le sienta: heces, peso, pelo y energía. Si todo va bien, no hay por qué cambiar.')
         : h('p', {}, c.ok !== 'si' ? `No es el tipo de pienso que pide ${PARA[act]}. ` : 'No podemos confirmar que pase la calidad mínima. ', 'Estos sí le cubren y pasan la calidad mínima: ', ...enlaces(otros), '.'));
+    const rivales = [p.i, ...otros.map((x: any) => x.i)].filter(Boolean).slice(0, 3);
     const cambiar = h('div', {}, h('h4', {}, 'Cambiar'),
-      h('p', {}, 'Si cambias de pienso, hazlo poco a poco, en unos 7 días: mezcla cada día un poco más del nuevo y un poco menos del viejo. Así su tripa se acostumbra.'));
+      h('p', {}, h('a', { class: 'boton', href: `${B}/comparar?ids=${rivales.join(',')}` }, 'Ponlo en la batalla')),
+      h('p', {}, 'Compáralo lado a lado con los mejores para tu perro. Si cambias, hazlo poco a poco, en unos 7 días: mezcla cada día un poco más del nuevo y un poco menos del viejo.'));
     const aprender = h('div', {}, h('h4', {}, 'Aprender'),
       h('p', {}, h('a', { href: `${B}/precio-real-del-pienso` }, 'Por qué el precio por kilo engaña'), ' · ',
         h('a', { href: `${B}/evidencia` }, 'Qué hay de cierto en lo que promete el saco'), ' · ',

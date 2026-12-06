@@ -15,7 +15,7 @@ export function GET() {
     const alt = p.eur1000 == null ? [] : similares(p, todos).filter(o => o.eur1000 != null && o.eur1000 < p.eur1000 * 0.95 && calidadMinima(o, criteriosCalidad).pasa).slice(0, 2)
       .map(o => ({ n: o.nombre, s: o.slug, e: r3(o.eur1000) }));
     return {
-      n: p.nombre, s: p.slug, t: p.tipo, kg: p.formato_kg, pt: p.precio?.total ?? null, ti: p.precio?.tienda ?? null,
+      i: p.id, n: p.nombre, s: p.slug, q: p.calidad?.nota ?? null, t: p.tipo, kg: p.formato_kg, pt: p.precio?.total ?? null, ti: p.precio?.tienda ?? null,
       ekg: r3(p.eurKg), e: r3(p.eur1000), k: r1(p.kcal100),
       pr: r1(p.pct.proteina), gr: r1(p.pct.grasa), ch: r1(p.pct.cho), pf: p.perfil,
       pms: r1(c.protMS), gms: r1(c.grasaMS),

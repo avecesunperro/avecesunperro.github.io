@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { piensos, pienso, filas, todasLasFilas, retirados, ofertas } from '../src/lib/datos.js';
-import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia } from '../src/lib/calculos.js';
+import { calcular, kgParaIgualar, similares, racion, mezcla, perfilTrabajo, gramosDia, notaCalidad, sinAlergeno, ingredientes } from '../src/lib/calculos.js';
 
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -226,5 +226,30 @@ describe('calidad mínima', () => {
     const c = calidadMinima({ tipo: 'mantenimiento', proteina: 16.2, grasa: 9, humedad: 10, humedadUsada: 10, cenizas: 7 }, criterios);
     expect(c.protMS).toBeCloseTo(18);
     expect(c.pasa).toBe(true);
+  });
+});
+
+describe('nota de calidad y alérgenos', () => {
+  const base = { proteina: 30, grasa: 18, humedad: 10, cenizas: 6.5, fibra: 2.5, tipo: 'mantenimiento', precio_eur: 50, formato_kg: 15 };
+  it('carne con nombre en cabeza puntúa alto; cereal y subproductos, bajo', () => {
+    const buena = calcular({ ...base, primeros_ingredientes: 'pollo deshidratado (40%), arroz, grasa de pollo, aceite de salmón, guisantes' });
+    const mala = calcular({ ...base, proteina: 21, primeros_ingredientes: 'maíz, carnes y derivados (4% pollo), trigo, aceites y grasas, azúcares' });
+    expect(buena.calidad.nota).toBeGreaterThan(75);
+    expect(mala.calidad.nota).toBeLessThan(30);
+  });
+  it('sin lista de ingredientes no hay nota', () => {
+    expect(calcular({ ...base, primeros_ingredientes: 'pienso para cachorros. Calidad precio' }).calidad).toBeNull();
+  });
+  it('respeta paréntesis al separar ingredientes', () => {
+    expect(ingredientes('carne (pollo, pavo), arroz, grasa')).toEqual(['carne (pollo, pavo)', 'arroz', 'grasa']);
+  });
+  it('«sin pollo»: sí, no o no se puede saber', () => {
+    expect(sinAlergeno(calcular({ ...base, primeros_ingredientes: 'cordero (30%), arroz, grasa de cordero, aceite de salmón' }), 'pollo')).toBe(true);
+    expect(sinAlergeno(calcular({ ...base, primeros_ingredientes: 'proteínas de ave deshidratadas, maíz, arroz, grasa' }), 'pollo')).toBe(false);
+    expect(sinAlergeno(calcular({ ...base, primeros_ingredientes: 'cordero, arroz, grasa animal, pulpa de remolacha' }), 'pollo')).toBeNull();
+  });
+  it('In Motion Power y Growth, arriba de su tipo', () => {
+    expect(pienso('inmotion-power').calidad.nota).toBeGreaterThanOrEqual(90);
+    expect(pienso('inmotion-growth').calidad.nota).toBeGreaterThanOrEqual(85);
   });
 });

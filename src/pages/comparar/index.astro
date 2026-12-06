@@ -6,24 +6,23 @@ import { PERRO_TIPO } from '../../lib/html.js';
 
 const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const populares = pares(piensos()).slice(0, 24);
-const grupos = [['deportivo', 'Deportivos'], ['mantenimiento', 'Mantenimiento'], ['cachorro', 'Cachorro']];
 ---
-<Base titulo="Comparar piensos lado a lado | Piensa en su pienso"
-      descripcion="Compara hasta 3 piensos para perros lado a lado: coste por energía, reparto de proteína, grasa e hidratos y datos de la etiqueta.">
-  <h1>Comparar piensos lado a lado</h1>
-  <p class="entradilla">Elige hasta 3 piensos. Marcamos con ✓ el menor coste; el resto de datos se muestran tal cual para que decidas tú.</p>
-  <form id="elegir" class="filtros" onsubmit="return false">
-    {[1, 2, 3].map(n => (
-      <label>Pienso {n}
-        <select name={`p${n}`}>
-          <option value="">— elige —</option>
-          {grupos.map(([t, et]) => <optgroup label={et}>{lista.filter(p => p.tipo === t).map(p => <option value={p.id}>{p.nombre}</option>)}</optgroup>)}
-        </select>
+<Base titulo="Batalla de piensos: compara el tuyo con otros | Piensa en su pienso"
+      descripcion="Pon el pienso que le das ahora contra los que te convencen: calidad, ingredientes, alérgenos, energía y precio, lado a lado.">
+  <h1>Batalla de piensos</h1>
+  <p class="entradilla">Pon el que le das ahora contra los que te convencen. Desde el buscador puedes ir mandando piensos aquí con «A la batalla».</p>
+  <form id="elegir" class="filtros batalla" onsubmit="return false">
+    {[['p1', 'El que le das ahora'], ['p2', 'Rival 1'], ['p3', 'Rival 2']].map(([n, et]) => (
+      <label>{et}
+        <input name={n} list="batalla-lista" type="search" autocomplete="off" placeholder="Escribe marca o nombre…" />
       </label>
     ))}
+    <datalist id="batalla-lista">
+      {lista.map(p => <option value={`${p.nombre} · ${String(p.formato_kg ?? '').replace('.', ',')} kg`} data-id={p.id} />)}
+    </datalist>
   </form>
   <div id="comparacion"><p>Elige al menos dos piensos.</p></div>
-  <p class="pequeno">Coste al mes calculado para un {PERRO_TIPO.texto}. Kcal calculadas con el <a href="/metodo">protocolo de la web</a>.</p>
+  <p class="pequeno">Coste al mes calculado para un {PERRO_TIPO.texto}. Kcal calculadas con el <a href="/metodo">protocolo de la web</a>. La nota de calidad y los alérgenos salen de la lista de ingredientes que publica la tienda o la marca: confirma siempre la etiqueta del saco.</p>
 
   <h2>Comparaciones con perfil parecido</h2>
   <ul class="rejilla" style="list-style:none;padding:0">
@@ -36,18 +35,22 @@ const grupos = [['deportivo', 'Deportivos'], ['mantenimiento', 'Mantenimiento'],
     const todos = preparar(filas);
     const form = document.getElementById('elegir') as HTMLFormElement;
     const salida = document.getElementById('comparacion')!;
-    const el = form.elements as any;
+    const campos = ['p1', 'p2', 'p3'].map(n => form.elements.namedItem(n) as HTMLInputElement);
+    const porTexto = new Map<string, string>(), porId = new Map<string, string>();
+    for (const o of document.querySelectorAll<HTMLOptionElement>('#batalla-lista option')) { porTexto.set(o.value, o.dataset.id!); porId.set(o.dataset.id!, o.value); }
     const inicial = (new URLSearchParams(location.search).get('ids') || JSON.parse(sessionStorage.getItem('comparar') || '[]').join(',')).split(',').filter(Boolean);
-    inicial.slice(0, 3).forEach((id: string, i: number) => { el[`p${i + 1}`].value = id; });
+    inicial.slice(0, 3).forEach((id: string, i: number) => { campos[i].value = porId.get(id) || ''; });
     function pintar() {
-      const ids = [el.p1.value, el.p2.value, el.p3.value].filter(Boolean);
-      const unicos = [...new Set(ids)];
+      const ids = campos.map(c => porTexto.get(c.value.trim()) || '');
+      campos.forEach((c, i) => c.setAttribute('aria-invalid', String(!!c.value.trim() && !ids[i])));
+      const unicos = [...new Set(ids.filter(Boolean))];
       const lista = unicos.map(id => todos.find((p: any) => p.id === id)).filter(Boolean);
       salida.innerHTML = lista.length < 2 ? '<p>Elige al menos dos piensos.</p>' : LEYENDA + comparacion(lista);
       history.replaceState(null, '', unicos.length ? `?ids=${unicos.join(',')}` : location.pathname);
       sessionStorage.setItem('comparar', JSON.stringify(unicos));
     }
     form.addEventListener('change', pintar);
+    form.addEventListener('input', e => { if (porTexto.has((e.target as HTMLInputElement).value.trim())) pintar(); });
     pintar();
   </script>
 </Base>

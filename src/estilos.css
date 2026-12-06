@@ -263,6 +263,7 @@ td.col-pienso { min-width: 230px; max-width: 300px; }
 /* ---------- Comparación lado a lado ---------- */
 table.comparacion th[scope="col"] { text-align: center; vertical-align: top; white-space: normal; min-width: 170px; background: var(--tarjeta); color: var(--tinta); text-transform: none; letter-spacing: 0; font-family: var(--texto); font-size: .9rem; border-bottom: var(--borde); }
 table.comparacion th[scope="col"] .nota-circulo { margin: 0 auto .4rem; }
+table.comparacion th[scope="col"] a { color: var(--tinta); }
 table.comparacion th[scope="row"] { background: var(--elevado); color: var(--tinta); font-weight: 600; white-space: normal; min-width: 150px; text-transform: none; letter-spacing: 0; font-family: var(--texto); font-size: .88rem; border-bottom: var(--puntos); }
 table.comparacion td { text-align: center; }
 table.comparacion td .barra { margin: 0 auto; }
@@ -518,3 +519,14 @@ body { overflow-x: clip; }
 .aviso-entrada-colores { list-style: none; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .9rem; font-weight: 600; }
 .aviso-entrada-colores li { display: flex; align-items: center; gap: .35rem; }
 .aviso-entrada-colores span { width: 1rem; height: 1rem; border: 1px solid rgba(0,0,0,.3); display: inline-block; }
+
+/* Nota de calidad */
+.ficha-calidad { margin: 1rem 0; }
+.ficha-calidad h2 { margin-top: 0; }
+.desglose { list-style: none; padding: 0; margin: 0 0 .5rem; }
+.desglose li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-bottom: 1px dashed var(--linea); }
+.desglose li.resta strong { color: var(--marron); }
+.sin-alergenos { border: 1px solid var(--linea); padding: .5rem .7rem .3rem; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+.sin-alergenos legend { font-weight: 700; padding: 0 .3rem; }
+.sin-alergenos .casilla { font-weight: 500; }
+.sin-alergenos p { flex-basis: 100%; margin: .3rem 0 0; }

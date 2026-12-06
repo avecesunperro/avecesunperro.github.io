@@ -138,7 +138,7 @@ export function calcular(fila, { sacos = 1, ofertas = {}, precios = [] } = {}) {
   const eur1000 = precio.eurKg == null ? null : precio.eurKg / (kcal100 * 10) * 1000;
   const emCalculada = kcal100 * 10; // kcal/kg
   const emDiferencia = p.em_declarada ? (p.em_declarada - emCalculada) / emCalculada * 100 : null;
-  return {
+  const r = {
     ...p,
     // Muchas tiendas repiten la marca al principio del producto: se quita para no mostrarla dos veces.
     productoCorto: quitarMarca(p.marca, p.producto),
@@ -159,6 +159,8 @@ export function calcular(fila, { sacos = 1, ofertas = {}, precios = [] } = {}) {
     emDiferencia,
     avisoEM: emDiferencia != null && Math.abs(emDiferencia) > 10,
   };
+  r.calidad = notaCalidad(r); // { nota 0-100, detalle } o null si no hay lista de ingredientes
+  return r;
 }
 
 /**
@@ -299,3 +301,98 @@ export const MODOS = {
   esfuerzo: { nombre: 'Por tipo de esfuerzo', para: 'Perros de deporte y trabajo', ordena: 'Solo piensos deportivos del perfil elegido (explosivo, mixto o resistencia) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'deportivo' },
   mantenimiento: { nombre: 'Mantenimiento', para: 'Perro de casa adulto', ordena: 'Solo piensos de mantenimiento con energía moderada (menos de 400 kcal por 100 g) que pasan la calidad mínima, ordenados por € por 1000 kcal.', tipo: 'mantenimiento', maxKcal: 400 },
 };
+
+// ---------- Nota de calidad (0-100) ----------
+// Se calcula solo con lo que publica la etiqueta: ingredientes y analíticos. Sin lista de ingredientes no hay nota.
+const sinAcentos = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ESPECIE = /\b(pollo|pavo|pato|oca|codorniz|cordero|oveja|cabra|ternera|vacuno|buey|vaca|res|bisonte|cerdo|jabali|conejo|ciervo|venado|reno|caballo|canguro|salmon|arenque|caballa|sardina|anchoa|atun|bacalao|merluza|trucha|abadejo|eglefino|lenguado|platija|bacaladilla|krill|calamar|mejillon)\b/;
+const ANIMAL_GENERICO = /\b(carnes?|aves?( de corral)?|pescados?|proteinas? (animal|de origen animal)|ingredientes animales|subproductos animales|productos de origen animal)\b/;
+const CEREAL = /\b(maiz|trigo|gluten|cereales?|harina de (maiz|trigo))\b/; // el arroz o la avena no restan
+
+/** Separa la lista de ingredientes por comas de primer nivel (respeta paréntesis). */
+export function ingredientes(texto) {
+  const out = []; let nivel = 0, actual = '';
+  for (const c of String(texto || '')) {
+    if (c === '(' || c === '[') nivel++;
+    if (c === ')' || c === ']') nivel = Math.max(0, nivel - 1);
+    if ((c === ',' || c === ';') && nivel === 0) { if (actual.trim()) out.push(actual.trim()); actual = ''; } else actual += c;
+  }
+  if (actual.trim()) out.push(actual.trim());
+  // Paréntesis mal cerrados en la etiqueta: se vuelve a cortar contando los paréntesis de verdad.
+  if (nivel > 0 && out.length < 3) {
+    const t = String(texto).replace(/\(\(/g, '(');
+    if (t !== String(texto)) return ingredientes(t);
+  }
+  return out;
+}
+
+/** ¿El texto parece de verdad una lista de ingredientes (y no una descripción comercial)? */
+export function tieneIngredientes(p) {
+  const items = ingredientes(sinAcentos(p.primeros_ingredientes));
+  return items.length >= 3 && items[0].length < 400 && !/^(de |para |el |la |este |esta |composicion para)/.test(items[0]);
+}
+
+export function notaCalidad(p) {
+  if (!tieneIngredientes(p)) return null;
+  const texto = sinAcentos(p.primeros_ingredientes);
+  const items = ingredientes(texto);
+  const primero = items[0] || '';
+  const detalle = {};
+  // 1. Primer ingrediente: carne o pescado con nombre (hasta 25)
+  detalle.primero = ESPECIE.test(primero) ? 25 : /carnes? y derivados|subproductos/.test(primero) ? 3 : ANIMAL_GENERICO.test(primero) ? 12 : 0;
+  // 2. Cuánto ingrediente animal declara (hasta 25: 60 % o más se lleva todo)
+  let pctAnimal = 0;
+  for (const it of items) {
+    if (!(ESPECIE.test(it) || ANIMAL_GENERICO.test(it)) || /^(grasa|aceite|higado|hidrolizado de higado|caldo)/.test(it)) continue;
+    const m = it.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    if (m) pctAnimal += parseFloat(m[1].replace(',', '.'));
+  }
+  const global = texto.match(/(\d{2})\s*%\s*(?:de\s+)?(?:carnes?|proteinas? animal|ingredientes animales)|(?:carnes?|ingredientes animales|proteinas? animal\w*)[^,%]{0,25}?\(?\s*(\d{2})\s*%/);
+  if (global) pctAnimal = Math.max(pctAnimal, parseFloat(global[1] || global[2]));
+  pctAnimal = Math.min(pctAnimal, 100);
+  detalle.carne = Math.round(Math.min(25, pctAnimal / 60 * 25));
+  // 3. Carne o pescado fresco (5)
+  detalle.fresco = /(fresc[oa]s?|deshuesad[oa]s?|crud[oa]s?)/.test(texto) && ESPECIE.test(texto) ? 5 : 0;
+  // 4. Grasa con nombre o aceite de pescado (hasta 10)
+  const pescado = /aceite de (pescado|salmon|arenque|sardina|anchoa|krill|bacalao|higado de bacalao)|krill/.test(texto);
+  const grasaNombre = /grasa de (pollo|pavo|pato|cerdo|cordero|vacuno|ternera|ave|ganso|oca)/.test(texto);
+  detalle.grasa = pescado && grasaNombre ? 10 : pescado ? 8 : grasaNombre ? 6 : /grasas? animal|aceites y grasas/.test(texto) ? 2 : 0;
+  // 5. Proteína en materia seca (hasta 15: de 18 % a 36 %)
+  const ms = 100 - (p.humedadUsada ?? p.humedad ?? HUMEDAD_ASUMIDA);
+  const protMS = p.proteina / ms * 100;
+  detalle.proteina = Math.round(Math.max(0, Math.min(15, (protMS - 18) / 18 * 15)));
+  // 6. Parte mineral (cenizas) en materia seca (hasta 10); sin dato, 0
+  const cenMS = p.cenizas == null ? null : p.cenizas / ms * 100;
+  detalle.cenizas = cenMS == null ? 0 : cenMS <= 7.5 ? 10 : cenMS <= 9 ? 6 : cenMS <= 10.5 ? 3 : 0;
+  // Restas: subproductos o «derivados» sin nombre, y cereal muy arriba en la lista
+  detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? -10 : 0;
+  detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? -5 : 0;
+  const suma = Object.values(detalle).reduce((a, b) => a + b, 0);
+  return { nota: Math.max(0, Math.min(100, Math.round(suma / 90 * 100))), detalle, pctAnimal };
+}
+
+// Alérgenos más frecuentes en perros. Se busca en la lista de ingredientes que publica la tienda o la marca.
+export const ALERGENOS = {
+  pollo: { nombre: 'pollo', re: /\b(pollo|gallina|aves?( de corral)?)\b/ },
+  ternera: { nombre: 'ternera o vacuno', re: /\b(ternera|vacuno|buey|vaca|res|bovin[oa])\b/ },
+  cerdo: { nombre: 'cerdo', re: /\b(cerdo|porcin[oa]|jamon|iberico)\b/ },
+  cordero: { nombre: 'cordero', re: /\b(cordero|oveja|ovin[oa])\b/ },
+  pescado: { nombre: 'pescado', re: /\b(pescados?|salmon|arenque|caballa|sardina|anchoa|atun|bacalao|merluza|trucha|abadejo|krill|marin[oa]s?)\b/ },
+  huevo: { nombre: 'huevo', re: /\bhuevos?\b/ },
+  lacteos: { nombre: 'lácteos', re: /\b(leche|lacte[oa]s?|suero|queso|yogur)\b/ },
+  trigo: { nombre: 'trigo o gluten', re: /\b(trigo|gluten)\b/ },
+  maiz: { nombre: 'maíz', re: /\bmaiz\b/ },
+  soja: { nombre: 'soja', re: /\bsoja\b/ },
+};
+// Ingredientes que pueden esconder cualquier especie: si aparecen, no podemos asegurar que «no lleva».
+const NO_CONCRETA = /\b(carnes?( y derivados)?|subproductos|proteinas? animal(es)?|grasas? animal(es)?|productos de origen animal|ingredientes animales)\b/;
+
+/** ¿Podemos asegurar que no lleva este alérgeno? true = no lo lleva; false = lo lleva; null = no se puede saber. */
+export function sinAlergeno(p, clave) {
+  if (!tieneIngredientes(p)) return null;
+  const texto = sinAcentos(p.primeros_ingredientes);
+  if (ALERGENOS[clave].re.test(texto)) return false;
+  // Un ingrediente genérico («carnes», «grasa animal») puede ser cualquier especie, salvo que detalle cuáles incluye.
+  if (['pollo', 'ternera', 'cerdo', 'cordero'].includes(clave) && ingredientes(texto).some(it => NO_CONCRETA.test(it) && !/incluye|\(\s*(de )?(pollo|pavo|pato|cordero|salmon|cerdo|ternera|vacuno)/.test(it))) return null;
+  return true;
+}

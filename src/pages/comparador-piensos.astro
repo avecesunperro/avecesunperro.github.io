@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
-import { tablaComparador, tarjeta, LEYENDA } from '../lib/html.js';
+import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
 import { PERFILES } from '../config.js';
-import { MODOS } from '../lib/calculos.js';
+import { MODOS, ALERGENOS } from '../lib/calculos.js';
 
-const lista = piensos();
+const lista = ordenar(piensos(), 'calidad.nota', false);
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 const POR_PAGINA = 48;
 ---
 <Base titulo="Comparador de piensos para perros: calidad-precio por energía | Piensa en su pienso"
       descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
   <h1>Comparador de piensos</h1>
-  <p class="entradilla">Ordenados por lo que cuesta de verdad su energía: <strong>€ por cada 1000 kcal</strong>. Marca hasta 3 piensos para compararlos lado a lado.</p>
+  <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Si buscas precio, pulsa «Lo más económico». Manda a la <strong>batalla</strong> el que le das ahora y los que te convenzan.</p>
 
   <div class="modos" role="group" aria-label="¿Qué buscas para tu perro?">
     <span class="modos-titulo">¿Qué buscas para tu perro?</span>
@@ -26,6 +26,11 @@ const POR_PAGINA = 48;
       <input type="hidden" name="modo" />
       <label class="casilla" id="campo-incompletos" hidden><input type="checkbox" name="incompletos" value="1" /> Incluir piensos con datos incompletos</label>
       <label>Buscar<input name="q" type="search" placeholder="marca o nombre" autocomplete="off" /></label>
+      <fieldset class="sin-alergenos">
+        <legend>Sin… <span class="pequeno">(alergias e intolerancias)</span></legend>
+        {Object.entries(ALERGENOS).map(([k, a]) => <label class="casilla"><input type="checkbox" name="sin" value={k} /> {a.nombre}</label>)}
+        <p class="pequeno" id="sin-aviso">Solo salen los piensos cuya lista de ingredientes nos deja asegurarlo. Confirma siempre la etiqueta completa del saco.</p>
+      </fieldset>
       <details class="mas-filtros" id="mas-filtros" open>
       <summary>Filtros y orden</summary>
       <label>Tipo
@@ -63,6 +68,7 @@ const POR_PAGINA = 48;
       </label>
       <label>Orden
         <select name="orden">
+          <option value="calidad.nota">Calidad (nota de 0 a 100)</option>
           <option value="eur1000">€ / 1000 kcal</option>
           <option value="indice">Índice precio-energía</option>
           <option value="eurKg">€ / kg</option>
@@ -97,21 +103,21 @@ const POR_PAGINA = 48;
       <p id="aviso-ref" class="nota" hidden></p>
       <div id="resultados" class="tarjetas"><Fragment set:html={lista.slice(0, POR_PAGINA).map(tarjeta).join('')} /></div>
       <p style="text-align:center"><button type="button" class="boton secundario" id="mas" hidden={lista.length <= POR_PAGINA}>Mostrar más</button></p>
-      <p class="pequeno" style="margin-top:1rem"><strong>Índice precio-energía</strong> (el número del círculo): 10 × el € / 1000 kcal más bajo de su tipo ÷ el de este pienso. El más barato de su tipo saca 10; uno que cuesta el doble, 5. Mide solo el coste de la energía, no la calidad. El precio incluye ofertas por número de sacos y envío cuando los conocemos. Los sacos pequeños salen más caros por kilo: para comparar justo, filtra por tamaño de saco. <a href="/metodo">Método</a>.</p>
+      <p class="pequeno" style="margin-top:1rem"><strong>Nota de calidad</strong> (el número del círculo, de 0 a 100): carne o pescado con nombre como primer ingrediente, cuánto ingrediente animal declara, grasa con nombre o aceite de pescado, proteína sin contar el agua y poca parte mineral; restan los «subproductos» sin especie y el maíz o el trigo en cabeza. «?» = no tenemos su lista de ingredientes. <a href="/metodo#nota-calidad">Cómo se calcula</a>. El precio incluye ofertas por número de sacos y envío cuando los conocemos. Los sacos pequeños salen más caros por kilo: para comparar justo, filtra por tamaño de saco. <a href="/metodo">Método</a>.</p>
     </section>
   </div>
 
   <div class="bandeja" id="bandeja" hidden>
     <div class="envoltura">
       <span id="bandeja-texto"></span>
-      <span><button type="button" class="limpiar" id="bandeja-limpiar">Quitar</button> <a class="boton" id="bandeja-ir" href="/comparar">Comparar</a></span>
+      <span><button type="button" class="limpiar" id="bandeja-limpiar">Quitar</button> <a class="boton" id="bandeja-ir" href="/comparar">Ir a la batalla</a></span>
     </div>
   </div>
 
   <script>
     import { filas, preparar } from '../lib/datos.js';
     import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
-    import { calidadMinima, MODOS } from '../lib/calculos.js';
+    import { calidadMinima, MODOS, sinAlergeno } from '../lib/calculos.js';
     import { criteriosCalidad } from '../lib/datos.js';
     const calidad = new Map<string, any>();
     const cal = (p: any) => { if (!calidad.has(p.id)) calidad.set(p.id, calidadMinima(p, criteriosCalidad)); return calidad.get(p.id); };
@@ -129,18 +135,23 @@ const POR_PAGINA = 48;
     const bandeja = document.getElementById('bandeja')!;
     let vista = 'tarjetas', ordenTabla: string | null = null, ascTabla = true;
     const seleccion: string[] = JSON.parse(sessionStorage.getItem('comparar') || '[]');
-    const DESC = ['indice', 'kcal100', 'pct.grasa', 'pct.proteina'];
+    const DESC = ['calidad.nota', 'indice', 'kcal100', 'pct.grasa', 'pct.proteina'];
     const el = form.elements as any;
 
     const params = new URLSearchParams(location.search);
     if (matchMedia('(max-width: 800px)').matches && ![...params.keys()].some(k => k !== 'q' && k !== 'modo')) (document.getElementById('mas-filtros') as HTMLDetailsElement).open = false;
-    for (const [k, v] of params) if (el[k]) el[k].value = v;
+    for (const [k, v] of params) if (k !== 'sin' && el[k]) el[k].value = v;
+    const sinIniciales = (params.get('sin') || '').split(',');
+    for (const c of form.querySelectorAll<HTMLInputElement>('input[name=sin]')) c.checked = sinIniciales.includes(c.value);
     if (params.get('vista') === 'tabla' || params.get('ref')) vista = 'tabla';
     const dirNatural = () => DESC.includes(el.orden.value) ? 'desc' : 'asc';
     if (!params.get('dir')) el.dir.value = dirNatural();
 
     function pintar() {
-      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const datos = new FormData(form);
+      const sin = datos.getAll('sin') as string[];
+      datos.delete('sin');
+      const f = Object.fromEntries(datos) as Record<string, string>;
       const sacos = Number(f.sacos) || 1;
       const todos = lista(sacos);
       const ref = todos.find((p: any) => p.id === f.ref) || null;
@@ -166,12 +177,14 @@ const POR_PAGINA = 48;
         (!q || p.nombre.toLowerCase().includes(q)) &&
         (!modo || ((cal(p).pasa || (f.incompletos && cal(p).incompleto)) &&
           (!modo.minKcal || p.kcal100 >= modo.minKcal) && (!modo.maxKcal || p.kcal100 < modo.maxKcal)))));
+      const dudosos = sin.length ? res2.filter((p: any) => sin.some(k => sinAlergeno(p, k) === null)).length : 0;
+      if (sin.length) res2 = res2.filter((p: any) => (ref && p.id === ref.id) || sin.every(k => sinAlergeno(p, k) === true));
       if (modo) {
         const fuera = todos.filter((p: any) => (!tipo || p.tipo === tipo) && cal(p).incompleto).length;
         comoOrdena.hidden = false;
         comoOrdena.innerHTML = `<strong>${modo.nombre}.</strong> ${modo.ordena}${f.modo === 'esfuerzo' && !f.perfil ? ' Elige el perfil de trabajo en los filtros.' : ''}${!f.incompletos && fuera ? ` Aparte quedan ${fuera} piensos con datos incompletos (marca la casilla para verlos).` : ''} <a href="${document.documentElement.dataset.base || ''}/metodo#calidad-minima">Qué es la calidad mínima</a>.`;
       } else comoOrdena.hidden = true;
-      const ordenBase = modo ? 'eur1000' : (f.orden || 'eur1000');
+      const ordenBase = modo ? 'eur1000' : (f.orden || 'calidad.nota');
       const clave = vista === 'tabla' && ordenTabla ? ordenTabla : ordenBase;
       const asc = vista === 'tabla' && ordenTabla ? ascTabla : f.dir ? f.dir === 'asc' : !DESC.includes(ordenBase);
       if (vista === 'tabla' && ordenTabla) el.dir.value = ascTabla ? 'asc' : 'desc';
@@ -188,10 +201,11 @@ const POR_PAGINA = 48;
         res.className = 'tarjetas';
         res.innerHTML = visibles.length ? visibles.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros.</p>';
       }
-      contador.textContent = `${res2.length} piensos`;
+      contador.textContent = `${res2.length} piensos${dudosos ? ` · ${dudosos} más que no salen porque su lista de ingredientes no deja asegurarlo` : ''}`;
       avisoRef.hidden = !ref;
       if (ref) avisoRef.textContent = `Un saco de ${ref.nombre} (${ref.formato_kg} kg) da ${Math.round(ref.kcalSaco).toLocaleString('es-ES')} kcal. La tabla muestra cuántos kilos de cada pienso ${ref.tipo} dan esa misma energía y cuánto cuestan.`;
-      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'eur1000') && !(k === 'dir' && v === (DESC.includes(f.orden || 'eur1000') ? 'desc' : 'asc'))));
+      const qs = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && !(k === 'sacos' && v === '1') && !(k === 'orden' && v === 'calidad.nota') && !(k === 'dir' && v === (DESC.includes(f.orden || 'calidad.nota') ? 'desc' : 'asc'))));
+      if (sin.length) qs.set('sin', sin.join(','));
       if (vista === 'tabla' && !ref) qs.set('vista', 'tabla');
       history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname);
       marcarSeleccion();
@@ -203,7 +217,7 @@ const POR_PAGINA = 48;
         c.disabled = !c.checked && seleccion.length >= 3;
       }
       bandeja.hidden = seleccion.length === 0;
-      document.getElementById('bandeja-texto')!.textContent = `${seleccion.length} de 3 seleccionados${seleccion.length < 2 ? ' · elige al menos 2' : ''}`;
+      document.getElementById('bandeja-texto')!.textContent = `Batalla: ${seleccion.length} de 3 piensos${seleccion.length < 2 ? ' · manda al menos 2' : ''}`;
       const ir = document.getElementById('bandeja-ir') as HTMLAnchorElement;
       ir.href = `${document.documentElement.dataset.base || ''}/comparar?ids=${seleccion.join(',')}`;
       ir.style.opacity = seleccion.length < 2 ? '.5' : '1';
