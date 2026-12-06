@@ -4,7 +4,7 @@ import { piensos } from '../lib/datos.js';
 import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
 import { ACTIVIDADES, INTENCIONES, ALERGENOS } from '../lib/calculos.js';
 
-const lista = ordenar(piensos(), 'calidad.nota', false);
+const lista = ordenar(piensos(), 'calidad.tramo', false);
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 const POR_PAGINA = 48;
 ---
@@ -66,6 +66,7 @@ const POR_PAGINA = 48;
       </label>
       <label>Orden
         <select name="orden">
+          <option value="calidad.tramo">Calidad por tramos (a igual tramo, el más barato)</option>
           <option value="calidad.nota">Calidad (nota de 0 a 100)</option>
           <option value="valor">Calidad por euro</option>
           <option value="eur1000">€ / 1000 kcal</option>
@@ -134,7 +135,7 @@ const POR_PAGINA = 48;
     const bandeja = document.getElementById('bandeja')!;
     let vista = 'tarjetas', ordenTabla: string | null = null, ascTabla = true;
     const seleccion: string[] = JSON.parse(sessionStorage.getItem('comparar') || '[]');
-    const DESC = ['calidad.nota', 'valor', 'indice', 'kcal100', 'pct.grasa', 'pct.proteina'];
+    const DESC = ['calidad.tramo', 'calidad.nota', 'valor', 'indice', 'kcal100', 'pct.grasa', 'pct.proteina'];
     const el = form.elements as any;
 
     const params = new URLSearchParams(location.search);

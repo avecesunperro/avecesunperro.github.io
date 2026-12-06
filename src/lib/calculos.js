@@ -317,7 +317,7 @@ export const ACTIVIDADES = {
 export const NOTA_CALIDAD_PRECIO = 75;
 export const NOTA_ECONOMICO = 45;
 export const INTENCIONES = {
-  calidad: { nombre: 'Mejor calidad', texto: 'Primero la nota de calidad más alta, cueste lo que cueste. A igual nota, el que menos cuesta su energía.', orden: 'calidad.nota' },
+  calidad: { nombre: 'Mejor calidad', texto: 'Primero el tramo de calidad más alto (excelente, muy buena, buena…) y, dentro del mismo tramo, el más barato arriba: a igual calidad, pagar más es pagar la marca.', orden: 'calidad.tramo' },
   'calidad-precio': { nombre: 'Calidad-precio', texto: `Más calidad por cada euro: puntos de calidad por euro que cuestan 1000 kcal, solo entre piensos con nota de ${NOTA_CALIDAD_PRECIO} o más.`, orden: 'valor', minNota: NOTA_CALIDAD_PRECIO },
   economico: { nombre: 'Lo más económico', texto: `Lo más barato por energía de lo que buscas, sin bajar de una calidad razonable (nota de ${NOTA_ECONOMICO} o más y los mínimos de FEDIAF). Mira la nota de cada uno antes de decidir.`, orden: 'eur1000', calidadMinima: true, minNota: NOTA_ECONOMICO },
 };
@@ -334,6 +334,15 @@ const ANIMAL_GENERICO = /\b(carnes?|aves?( de corral)?|pescados?|proteinas? (ani
 const FRESCO = /\b(fresc[oa]s?|crud[oa]s?|deshuesad[oa]s?|preparad[oa] en fresco)\b/;
 const LEGUMBRE = /\b(guisantes?|lentejas?|garbanzos?|judias?|alubias?|habas?|altramuz|legumbres|leguminosas)\b/;
 const NOTA_MAX = 100; // suma máxima posible: 25 + 25 + 10 + 15 + 10 + 10 + 5
+// Tramos de calidad: dentro del mismo tramo la diferencia de nota no justifica pagar más, así que manda el precio.
+export const TRAMOS = [
+  { n: 5, min: 85, nombre: 'Excelente' },
+  { n: 4, min: 75, nombre: 'Muy buena' },
+  { n: 3, min: 65, nombre: 'Buena' },
+  { n: 2, min: 50, nombre: 'Justa' },
+  { n: 1, min: 0, nombre: 'Baja' },
+];
+export const tramoDe = nota => TRAMOS.find(t => nota >= t.min);
 export const NOTA_TECHO = 95; // ningún pienso llega a 100: la etiqueta no lo dice todo
 const CEREAL = /\b(maiz|trigo|gluten|cereales?|harina de (maiz|trigo))\b/; // el arroz o la avena no restan
 
@@ -425,7 +434,9 @@ export function notaCalidad(p) {
   // Dos partes: claridad e ingredientes (qué lleva y si lo dice) y equilibrio de nutrientes (cómo están compensados).
   const claridad = detalle.primero + detalle.carne + detalle.grasa + detalle.subproductos + detalle.cereal + detalle.legumbres + detalle.especies + detalle.sinDatos;
   const nutrientes = detalle.proteina + detalle.cenizas + detalle.equilibrio + detalle.omega3;
-  return { nota: Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO))), detalle, pctAnimal, especies: especies.size, sinPct,
+  const nota = Math.max(0, Math.min(NOTA_TECHO, Math.round(suma / NOTA_MAX * NOTA_TECHO)));
+  const t = tramoDe(nota);
+  return { nota, tramo: t.n, tramoNombre: t.nombre, detalle, pctAnimal, especies: especies.size, sinPct,
     partes: { claridad: Math.max(0, claridad), claridadMax: 60, nutrientes, nutrientesMax: 40 } };
 }
 

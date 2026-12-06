@@ -120,7 +120,7 @@ export function ordenar(lista, clave, asc = true) {
     if (y == null) return -1;
     const r = typeof x === 'string' ? x.localeCompare(y, 'es') : x - y;
     // A igual calidad, primero el que menos cuesta su energía.
-    if (r === 0 && clave === 'calidad.nota') return (a.eur1000 ?? Infinity) - (b.eur1000 ?? Infinity);
+    if (r === 0 && (clave === 'calidad.nota' || clave === 'calidad.tramo')) return (a.eur1000 ?? Infinity) - (b.eur1000 ?? Infinity);
     return asc ? r : -r;
   });
 }
@@ -135,7 +135,7 @@ export function notaCalidadCirculo(p, grande = false) {
   const n = p.calidad?.nota;
   if (n == null) return `<div class="nota-circulo sin${grande ? ' grande' : ''}" title="Sin nota de calidad: no tenemos su lista de ingredientes" aria-label="Sin nota de calidad: no tenemos su lista de ingredientes"><span>?</span></div>`;
   const clase = n >= 75 ? 'alta' : n >= 50 ? 'media' : 'baja';
-  return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${n}" title="Calidad ${n} sobre 100" aria-label="Calidad ${n} sobre 100"><span>${n}</span></div>`;
+  return `<div class="nota-circulo ${clase}${grande ? ' grande' : ''}" style="--v:${n}" title="Calidad ${n} sobre 100 · ${p.calidad.tramoNombre}" aria-label="Calidad ${n} sobre 100, tramo ${p.calidad.tramoNombre}"><span>${n}</span></div>`;
 }
 
 /** Nota en círculo: índice precio-energía de 0 a 10. */
@@ -167,7 +167,7 @@ export function tarjeta(p) {
     <div><dt>€ / 1000 kcal</dt><dd><strong>${p.eur1000 == null ? '—' : eur(p.eur1000)}</strong></dd></div>
     <div><dt>€ / kg</dt><dd>${p.eurKg == null ? '—' : eur(p.eurKg)}</dd></div>
     <div><dt>kcal / 100 g</dt><dd>${num(p.kcal100, 0)}</dd></div>
-    <div><dt>Calidad por euro</dt><dd>${p.valor == null ? '—' : `${p.valor} pts/€`}</dd></div>
+    <div><dt>Tramo de calidad</dt><dd>${p.calidad ? esc(p.calidad.tramoNombre) : '—'}</dd></div><div><dt>Calidad por euro</dt><dd>${p.valor == null ? '—' : `${p.valor} pts/€`}</dd></div>
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
   <div class="tp-acciones"><a class="boton" href="${B}/pienso/${esc(p.slug)}#precios">Ver precios</a>

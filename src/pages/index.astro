@@ -28,7 +28,7 @@ const conPrecioTodos = todos.filter(p => p.eur1000 != null && p.calidad);
 const tres = (cumple: (p: any) => boolean, cumpleCalidad: (p: any) => boolean) => {
   const l = conPrecioTodos.filter(cumple);
   return {
-    calidad: unico(ordenar(ordenar(conPrecioTodos.filter(cumpleCalidad).filter(pasa), 'eur1000', true), 'calidad.nota', false)),
+    calidad: unico(ordenar(conPrecioTodos.filter(cumpleCalidad).filter(pasa), 'calidad.tramo', false)),
     'calidad-precio': unico(ordenar(l.filter(p => p.valor != null && p.calidad.nota >= INTENCIONES['calidad-precio'].minNota), 'valor', false)),
     economico: unico(ordenar(l.filter(p => pasa(p) && p.calidad.nota >= INTENCIONES.economico.minNota), 'eur1000', true)),
   };
@@ -116,7 +116,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
                 {lista.map(p => (
                   <li>
                     <a href={`/pienso/${p.slug}`}><strong>{p.marca}</strong> {p.productoCorto}</a>
-                    <span class="qc-m-e"><strong>Calidad {p.calidad.nota}</strong>{k === 'calidad-precio' && <> · <strong>{p.valor} pts/€</strong></>} · <strong>{fmt(p.eur1000)} €</strong> / 1000 kcal</span>
+                    <span class="qc-m-e"><strong>Calidad {p.calidad.nota} · {p.calidad.tramoNombre.toLowerCase()}</strong>{k === 'calidad-precio' && <> · <strong>{p.valor} pts/€</strong></>} · <strong>{fmt(p.eur1000)} €</strong> / 1000 kcal</span>
                     <span class="qc-m-d">{fmt(p.eurKg)} €/kg · saco de {fmt(p.formato_kg, 0)} kg</span>
                   </li>
                 ))}
