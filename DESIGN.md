@@ -1,67 +1,42 @@
 # DESIGN.md · Piensa en su pienso
 
-Dirección: **etiqueta de saco**. La web se lee como la etiqueta de un saco de pienso honesta: recuadros rectos con borde grueso, cifras en celdas como una tabla nutricional, rótulos en mayúsculas y separadores de puntos. Nada de tarjetas blandas genéricas. Colores del kit de marca: crema, verdes oliva y mostaza.
+Dirección (propuesta A): **informe editorial**. La web se lee como un informe de consultoría: papel claro, tinta casi negra y un único acento óxido. Titulares y cifras en serif; texto, rótulos y tablas en grotesca. Filetes finos en lugar de cajas, sin sombras, rejilla asimétrica (titular ancho a la izquierda, entradilla estrecha a la derecha).
 
-Los valores viven en `src/estilos.css` como variables CSS; las páginas usan los nombres, nunca valores sueltos.
+Los valores viven en `src/estilos.css` como variables CSS (se mantienen los nombres antiguos para no tocar las páginas).
 
 ## Color
 
 | Variable | Valor | Papel |
 |---|---|---|
-| `--bosque` | #2B3424 | Tinta fuerte: titulares, bordes de recuadro, cabecera de tablas, pie |
-| `--naranja` | #C9A227 | Acción (mostaza): botón principal, marca de página actual, foco |
-| `--crema` | #EFE6C8 | Destacados: rótulos sobre verde, fondo de avisos de marca |
-| `--marron` | #703A0C | Acento puntual: «En preparación», libros |
-| `--fondo` | #F3EFE2 | Papel: fondo de toda la web |
-| `--tarjeta` | #FDFCF8 | Interior de recuadros y tablas |
-| `--seccion` | #E9E3D0 | Bandas y celdas secundarias |
-| `--tinta` | #2B3424 | Texto normal |
-| `--suave` | #5C6352 | Texto secundario (4,9:1 sobre `--seccion`) |
-| `--acento` | #4A5A2A | Enlaces (6,5:1 sobre el fondo) |
-| `--bien` / `--regular` / `--mal` | #17663A / #8A5A00 / #B3261E | Semáforo: verde, ámbar, rojo. Solo para juicios de datos |
-
-Contraste: todo el texto ≥ 4,5:1 (comprobado con axe). La única excepción es el logotipo («piens**a** en su piens**o.**» con letras mostaza), que las normas de accesibilidad eximen. Sin modo oscuro.
-
-Logo: símbolo de orejas con comas sobre el cuenco (`public/marca/simbolo.svg`, redibujado en vectorial del kit). Oreja izquierda #3E4A2E, derecha #6E7A4A, croquetas mostaza #C9A227.
+| `--bosque` | #1A1A1A | Tinta fuerte: filetes gruesos, botón principal |
+| `--naranja` | #A8401B | Acento óxido: número de paso, página actual, foco, hexágono (5,6:1 sobre el papel) |
+| `--fondo` | #F7F5F0 | Papel |
+| `--seccion` | #EEEBE3 | Pie y pistas de las barras |
+| `--tinta` / `--fuerte` | #1F1F1F / #111111 | Texto |
+| `--suave` | #5A5852 | Texto secundario (6,4:1) |
+| `--linea` | #D8D4CA | Filetes finos |
+| `--acento` | #8F3416 | Enlaces (7:1) |
+| `--bien` / `--regular` / `--mal` | #1E6B45 / #8A5A00 / #B3261E | Semáforo, solo para juicios de datos |
 
 ## Tipografía
 
-- **Outfit** (titulares, cifras grandes, rótulos). **Inter** (texto y tablas). Alojadas en la web, sin Google Fonts.
-- Escala: 12 (rótulos, mayúsculas +0,08em) · 14 (pequeño) · 16 (texto) · 18 (entradilla) · 22–26 (h2) · 32–44 (h1) · 44–64 (portada).
-- Cifras siempre con `tabular-nums`.
-- Pesos: 400, 600, 700.
+- **Source Serif 4** (titulares, cifras grandes, nombres de pienso) con tamaño óptico. **IBM Plex Sans** (texto, rótulos, tablas). Alojadas en la web con Fontsource.
+- Rótulos: 11–12 px, mayúsculas, +0,09em. Cifras siempre con `tabular-nums lining-nums`.
+- Portada: titular de hasta 96 px, peso 400.
 
-## Espaciado
+## Forma
 
-Base 4 px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Ancho de contenido 1160 px. Separación entre secciones 48 px (32 en móvil).
+- Radio 0. Sin sombras. Bordes de 1 px: tinta para abrir una sección, `--linea` para separar filas.
+- Tablas: filete grueso arriba, cabecera sin relleno, filas con filete fino.
+- Botón principal: tinta sólida, pasa a óxido al pasar el ratón. Secundario: contorno.
 
-## Forma y profundidad
+## Hexágono
 
-- Radio: **0** en recuadros, tablas, botones y campos. Solo es redondo lo que es un indicador: el círculo del índice y los puntos del semáforo.
-- Borde: `--borde: 2px solid var(--bosque)` en recuadros; separadores internos `1px dashed`.
-- Sombra: una sola, dura y desplazada: `4px 4px 0 var(--bosque)` en elementos que se pueden pulsar. Al pasar el ratón el recuadro sube 2 px y la sombra crece a 6 px.
-
-## Componentes
-
-- **Botón principal**: fondo naranja, texto verde bosque, borde 2 px bosque, sombra dura. **Secundario**: fondo blanco, mismo borde. **Discreto**: enlace subrayado.
-- **Recuadro** (`.tarjeta`, `.tp`, `.acceso`): borde 2 px, sin radio. Las fichas de pienso dividen foto, nombre, cifras y acciones con líneas, como una etiqueta.
-- **Cifras** (`.tp-datos`, `.cifras`): celdas con divisores verticales, rótulo pequeño en mayúsculas arriba y número grande abajo.
-- **Tablas**: cabecera verde bosque con rótulos crema en mayúsculas, filas alternas, borde exterior 2 px.
-- **Rótulos de sección (h2)**: línea gruesa encima a todo el ancho y texto debajo.
-- **Etiquetas**: rectangulares, borde 1 px, mayúsculas pequeñas.
-- **Campos**: rectos, borde 2 px; foco con marco naranja.
-- **Navegación**: la página actual lleva un bloque naranja debajo.
-- **Pie**: banda verde bosque.
-
-## Imágenes e iconos
-
-- Ilustraciones de perros en marcos rectos con borde 2 px.
-- Sin emojis como iconos: los modos de la portada se numeran (01, 02, 03).
-- Sacos dibujados cuando no hay foto con permiso.
+`src/lib/hexagono.js`: seis ejes por pienso (calidad, carne declarada, proteína y grasa en materia seca, energía, precio-energía) y la mediana de su tipo en línea discontinua. Sale en cada ficha y, en la portada, para el n.º 1 de cada actividad.
 
 ## Lo que no se hace
 
-Degradados por costumbre, texto con degradado, todo centrado, tres tarjetas iguales en fila, sombras difusas, esquinas redondeadas grandes.
+Degradados, sombras difusas, tarjetas con esquinas redondeadas, tres tarjetas iguales con icono, todo centrado, emojis como iconos.
 
 ## Portada: herramienta «¿Qué come tu perro?» (diciembre de 2026)
 - Propósito de la web: que la gente entienda lo que come su perro según su actividad, el precio y la calidad.
