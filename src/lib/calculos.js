@@ -410,7 +410,11 @@ export function notaCalidad(entrada, m = METODO) {
   const ms = 100 - (p.humedadUsada ?? p.humedad ?? HUMEDAD_ASUMIDA);
   const P = C.proteina;
   const protMS = p.proteina / ms * 100;
-  detalle.proteina = Math.round(Math.max(0, Math.min(P.max, protMS < P.plenaDesde ? (protMS - P.desde) / (P.plenaDesde - P.desde) * P.max : protMS <= P.plenaHasta ? P.max : P.max - (protMS - P.plenaHasta) * P.restaPorPuntoEncima)));
+  // Proteína en % de la energía (método 2.1): mismos factores que el resto de la web, hidratos por diferencia.
+  const choE = Math.max(0, 100 - p.proteina - p.grasa - (100 - ms) - (p.cenizas ?? 0) - (p.fibra ?? 0));
+  const protE = p.proteina * FACTOR.proteina / (p.proteina * FACTOR.proteina + p.grasa * FACTOR.grasa + choE * FACTOR.cho) * 100;
+  const protX = P.base === 'energia' ? protE : protMS;
+  detalle.proteina = Math.round(Math.max(0, Math.min(P.max, protX < P.plenaDesde ? (protX - P.desde) / (P.plenaDesde - P.desde) * P.max : protX <= P.plenaHasta ? P.max : P.max - (protX - P.plenaHasta) * P.restaPorPuntoEncima)));
   // 6. Parte mineral (cenizas) en materia seca (hasta 10); sin dato, 0
   const cenMS = p.cenizas == null ? null : p.cenizas / ms * 100;
   detalle.cenizas = cenMS == null ? 0 : (C.cenizas.tramos.find(([hasta]) => cenMS <= hasta) || [0, 0])[1];
@@ -424,6 +428,9 @@ export function notaCalidad(entrada, m = METODO) {
   // 8. Omega-3 declarado (hasta 5): EPA y DHA con cifra, 5; solo «omega-3 X %», 3; sin cifra, 0.
   const epaDha = Number(p.epa_pct) > 0 || Number(p.dha_pct) > 0 || /\b(epa|dha)\b[^,]{0,12}\d/i.test(String(p.omega3 || ''));
   detalle.omega3 = epaDha ? C.omega3.valores.epaDha : /\d/.test(String(p.omega3 || '')) ? C.omega3.valores.soloOmega3 : 0;
+  // Fibra fermentable con nombre (alimenta la microbiota) y celulosa arriba (solo volumen): solo si el método las usa.
+  if (C.fibraFermentable) detalle.fibraFermentable = /pulpa de remolacha|psyllium|psilio|inulina|fructo-?oligosacaridos|\bfos\b|pectina|achicoria|manano-?oligosacaridos|\bmos\b|goma guar|almidon resistente|pulpa de manzana|galacto-?oligosacaridos/.test(texto) ? C.fibraFermentable.max : 0;
+  if (C.celulosa) detalle.celulosa = items.slice(0, 8).some(it => /celulosa/.test(it)) ? C.celulosa.resta : 0;
   // Restas: subproductos o «derivados» sin nombre, y cereal muy arriba en la lista
   detalle.subproductos = /subproductos|carnes? y derivados|derivados de origen/.test(texto) ? C.subproductos.resta : 0;
   detalle.cereal = items.slice(0, 2).some(it => CEREAL.test(it) && !ESPECIE.test(it)) ? C.cereal.resta : 0;

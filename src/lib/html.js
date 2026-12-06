@@ -1,5 +1,5 @@
 // Trozos de HTML que se usan igual al construir la web y en el navegador.
-import { REFERENCIA_KCAL, num, eur, kgParaIgualar, ALERGENOS, sinAlergeno } from './calculos.js';
+import { REFERENCIA_KCAL, num, eur, kgParaIgualar, ALERGENOS, sinAlergeno, METODO, metodoVersion } from './calculos.js';
 import { sacoSVG, categoriaSaco, CATEGORIAS_SACO } from './saco.js';
 
 // En el navegador, prefijo de la subcarpeta (GitHub Pages); al construir la web va vacío y lo pone scripts/aplicar-base.mjs.
@@ -183,25 +183,18 @@ export function desgloseCalidad(p) {
   const d = c.detalle;
   const grupo = (titulo, filas, sub, max) => `<li class="desglose-grupo"><span>${esc(titulo)}</span><strong>${sub} / ${max}</strong></li>`
     + filas.map(([t, v, m]) => m == null ? (v ? `<li class="resta"><span>${esc(t)}</span><strong>${v}</strong></li>` : '') : `<li><span>${esc(t)}</span><strong>${v} / ${m}</strong></li>`).join('');
-  const claridad = [
-    ['Lo primero de la lista es carne o pescado con nombre', d.primero, 25],
-    [c.sinPct ? 'Ingrediente animal: no dice cuánto lleva (puntos por su sitio en la lista)' : `Cuánto ingrediente animal declara, en seco (${num(c.pctAnimal, 0)} %; 45 % o más, todo)`, d.carne, 25],
-    ['Grasa con nombre o aceite de pescado', d.grasa, 10],
-    ['«Subproductos» o «carnes y derivados» sin especie', d.subproductos],
-    ['Maíz, trigo o «cereales» entre los dos primeros', d.cereal],
-    ['Legumbres (guisantes, lentejas…) o proteína vegetal arriba en la lista', d.legumbres],
-    ['Cuatro o más especies animales distintas', d.especies],
-    ['La etiqueta no declara humedad, calcio o fósforo', d.sinDatos],
-  ];
-  const nutrientes = [
-    ['Proteína sin contar el agua (máximo entre 28 % y 38 %)', d.proteina, 15],
-    ['Grasa acorde con la proteína, calcio:fósforo y fibra', d.equilibrio ?? 0, 10],
-    ['Poca parte mineral (cenizas)', d.cenizas, 10],
-    ['Omega-3 declarado con cifra (EPA y DHA)', d.omega3 ?? 0, 5],
-  ];
+  // Las filas salen del método con el que se puntuó (data/metodo.json): nombre y máximo de cada criterio.
+  const m = metodoVersion(c.metodo) || METODO;
+  const etiqueta = (k, cr) => k === 'carne'
+    ? (c.sinPct ? 'Ingrediente animal: no dice cuánto lleva (puntos por su sitio en la lista)' : `${cr.nombre}, en seco (${num(c.pctAnimal, 0)} %; ${cr.pctParaMaximo} % o más, todo)`)
+    : k === 'proteina' ? (cr.base === 'energia' ? `${cr.nombre} (todo entre ${cr.plenaDesde} % y ${cr.plenaHasta} %)` : `Proteína sin contar el agua (máximo entre ${cr.plenaDesde} % y ${cr.plenaHasta} %)`)
+    : cr.nombre;
+  const filas = parte => Object.entries(m.criterios).filter(([k, cr]) => cr.parte === parte && k in d).map(([k, cr]) => [etiqueta(k, cr), d[k] ?? 0, cr.max ?? null]);
+  const claridad = filas('claridad');
+  const nutrientes = filas('nutrientes');
   const pt = c.partes || { claridad: 0, claridadMax: 60, nutrientes: 0, nutrientesMax: 40 };
   return `<ul class="desglose">${grupo('Claridad e ingredientes: qué lleva y si lo dice', claridad, pt.claridad, pt.claridadMax)}${grupo('Equilibrio de nutrientes: cómo está compensado', nutrientes, pt.nutrientes, pt.nutrientesMax)}</ul>
-  <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de 100 posibles → <strong>${c.nota} / 100</strong>. Como mucho 95: ningún pienso es perfecto y la etiqueta no dice cuánto se digiere.</p>`;
+  <p class="pequeno">Suma ${Object.values(d).reduce((a, b) => a + b, 0)} de ${m.sumaMaxima} posibles (método ${esc(m.version)}) → <strong>${c.nota} / 100</strong>. Como mucho 95: ningún pienso es perfecto y la etiqueta no dice cuánto se digiere.</p>`;
 }
 
 /** Qué alérgenos frecuentes lleva (según su lista de ingredientes). */
