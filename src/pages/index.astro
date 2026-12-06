@@ -51,7 +51,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
       <p class="qc-sello"><span>{todos.length} piensos</span> analizados con su etiqueta y su precio</p>
       <h1>¿Qué come tu perro?</h1>
       <p>Dinos qué hace y qué pienso come. Te decimos <strong>si le cubre</strong>, <strong>cuánto te cuesta de verdad</strong> y <strong>qué calidad se puede comprobar</strong>. Y qué puedes hacer: <strong>ahorrar, mejorar o cambiar</strong> lo que come, sabiendo por qué. Sin publicidad y sin vender nada.</p>
-      <p class="qc-cta"><a class="boton" href="#qc">Empieza: dos preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el comparador</a></p>
+      <p class="qc-cta"><a class="boton" href="#qc">Empieza: dos preguntas</a> <a class="boton secundario" href="/comparador-piensos">Ver el buscador</a></p>
     </div>
   </HeroeVideo>
 
@@ -242,7 +242,7 @@ const perfiles = Object.fromEntries(Object.entries(PERFILES).map(([k, v]) => [k,
         : h('p', {}, c.ok !== 'si' ? `No es el tipo de pienso que pide ${PARA[act]}. ` : 'No podemos confirmar que pase la calidad mínima. ', 'Estos sí le cubren y pasan la calidad mínima: ', ...enlaces(otros), '.'));
     const rivales = [p.i, ...otros.map((x: any) => x.i)].filter(Boolean).slice(0, 3);
     const cambiar = h('div', {}, h('h4', {}, 'Cambiar'),
-      h('p', {}, h('a', { class: 'boton', href: `${B}/comparar?ids=${rivales.join(',')}` }, 'Ponlo en la batalla')),
+      h('p', {}, h('a', { class: 'boton', href: `${B}/comparar?ids=${rivales.join(',')}` }, 'Ponlo en el comparador')),
       h('p', {}, 'Compáralo lado a lado con los mejores para tu perro. Si cambias, hazlo poco a poco, en unos 7 días: mezcla cada día un poco más del nuevo y un poco menos del viejo.'));
     const aprender = h('div', {}, h('h4', {}, 'Aprender'),
       h('p', {}, h('a', { href: `${B}/precio-real-del-pienso` }, 'Por qué el precio por kilo engaña'), ' · ',

@@ -170,7 +170,7 @@ export function tarjeta(p) {
   </dl>
   <div class="tp-precio">${precio}${notaPrecio(p)}</div>
   <div class="tp-acciones"><a class="boton" href="${B}/pienso/${esc(p.slug)}#precios">Ver precios</a>
-    <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> A la batalla</label></div>
+    <label class="comparar-check"><input type="checkbox" data-comparar="${esc(p.id)}"> Al comparador</label></div>
 </article>`;
 }
 

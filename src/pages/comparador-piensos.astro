@@ -8,10 +8,10 @@ const lista = ordenar(piensos(), 'calidad.nota', false);
 const tiendas = [...new Set(lista.flatMap(p => p.tiendas.map(t => t.tienda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 const POR_PAGINA = 48;
 ---
-<Base titulo="Comparador de piensos para perros: calidad-precio por energía | Piensa en su pienso"
-      descripcion="Comparador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
-  <h1>Comparador de piensos</h1>
-  <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Elige qué hace tu perro y qué buscas: la mejor calidad, la mejor calidad-precio o lo más económico. Manda a la <strong>batalla</strong> el que le das ahora y los que te convenzan.</p>
+<Base titulo="Buscador de piensos para perros: por actividad, calidad y precio | Piensa en su pienso"
+      descripcion="Buscador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
+  <h1>Buscador de piensos</h1>
+  <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Elige qué hace tu perro y qué buscas: la mejor calidad, la mejor calidad-precio o lo más económico. Manda al <strong>comparador</strong> el que le das ahora y los que te convenzan.</p>
 
   <div class="modos" role="group" aria-label="¿Qué hace tu perro?">
     <span class="modos-titulo">¿Qué hace tu perro?</span>
@@ -108,7 +108,7 @@ const POR_PAGINA = 48;
   <div class="bandeja" id="bandeja" hidden>
     <div class="envoltura">
       <span id="bandeja-texto"></span>
-      <span><button type="button" class="limpiar" id="bandeja-limpiar">Quitar</button> <a class="boton" id="bandeja-ir" href="/comparar">Ir a la batalla</a></span>
+      <span><button type="button" class="limpiar" id="bandeja-limpiar">Quitar</button> <a class="boton" id="bandeja-ir" href="/comparar">Ir al comparador</a></span>
     </div>
   </div>
 
@@ -218,7 +218,7 @@ const POR_PAGINA = 48;
         c.disabled = !c.checked && seleccion.length >= 3;
       }
       bandeja.hidden = seleccion.length === 0;
-      document.getElementById('bandeja-texto')!.textContent = `Batalla: ${seleccion.length} de 3 piensos${seleccion.length < 2 ? ' · manda al menos 2' : ''}`;
+      document.getElementById('bandeja-texto')!.textContent = `Comparador: ${seleccion.length} de 3 piensos${seleccion.length < 2 ? ' · manda al menos 2' : ''}`;
       const ir = document.getElementById('bandeja-ir') as HTMLAnchorElement;
       ir.href = `${document.documentElement.dataset.base || ''}/comparar?ids=${seleccion.join(',')}`;
       ir.style.opacity = seleccion.length < 2 ? '.5' : '1';

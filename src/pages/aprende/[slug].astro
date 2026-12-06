@@ -16,7 +16,7 @@ const { p, anterior, siguiente } = Astro.props;
   <article style="max-width:46rem" set:html={p.cuerpo} />
   <p>
     {p.enlaces.map(([href, texto]) => <><a class="boton" href={href}>{texto}</a>{' '}</>)}
-    <a class="boton secundario" href="/comparador-piensos">Comparador</a>{' '}
+    <a class="boton secundario" href="/comparador-piensos">Buscador</a>{' '}
     <a class="boton secundario" href="/calculadora-racion-perro">Calculadora</a>
   </p>
   <Anuncio ubicacion="aprende" />

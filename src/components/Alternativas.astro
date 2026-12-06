@@ -52,5 +52,5 @@ const nombre = ref.nombre;
   <div class="tabla-envoltura"><Fragment set:html={tablaComparador(mismaFinalidad, { ref })} /></div>
 
   <p class="pequeno">«Kilos para la misma energía» = kcal del saco de {nombre} ÷ (kcal por 100 g del otro pienso × 10). Coste con el precio de un saco; envío incluido solo cuando lo conocemos. Las kcal son calculadas con el protocolo de la web, no las que declara cada marca. Comparamos datos de etiqueta y precio; no valoramos la calidad de fabricación ni cómo le sienta cada pienso a cada perro.</p>
-  <p><a class="boton" href={`/comparador-piensos?ref=${ref.id}`}>Abrir en el comparador</a> <a class="boton secundario" href={`/pienso/${ref.slug}`}>Ficha de {nombre}</a></p>
+  <p><a class="boton" href={`/comparador-piensos?ref=${ref.id}`}>Abrir en el buscador</a> <a class="boton secundario" href={`/pienso/${ref.slug}`}>Ficha de {nombre}</a></p>
 </Base>

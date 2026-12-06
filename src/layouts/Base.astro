@@ -12,8 +12,8 @@ const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const canonica = `${String(Astro.site).replace(/\/$/, '')}${BASE}${Astro.url.pathname}`;
 const ruta = Astro.url.pathname;
 const menu = [
-  ['/comparador-piensos', 'Comparador'],
-  ['/comparar', 'Batalla'],
+  ['/comparador-piensos', 'Buscador'],
+  ['/comparar', 'Comparador'],
   ['/precio-real-del-pienso', 'Precio real'],
   ['/comparador-barf', 'BARF'],
   ['/calculadora-racion-perro', 'Calculadora'],

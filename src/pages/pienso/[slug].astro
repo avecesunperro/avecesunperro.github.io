@@ -73,7 +73,7 @@ const jsonld = {
 <Base titulo={`${p.nombre}: composición, kcal y precio real | Piensa en su pienso`}
       descripcion={`${p.nombre}: ${num(p.kcal100, 0)} kcal por 100 g, ${p.eur1000 == null ? 'precio no encontrado' : eur(p.eur1000) + ' por cada 1000 kcal'}. Composición de la etiqueta, cálculos paso a paso y piensos con perfil parecido.`}
       jsonld={jsonld}>
-  <p class="pequeno"><a href="/comparador-piensos">← Comparador</a></p>
+  <p class="pequeno"><a href="/comparador-piensos">← Buscador</a></p>
   <div class="ficha-cab">
     <Fragment set:html={foto(p, true)} />
     <Fragment set:html={notaCalidadCirculo(p, true)} />

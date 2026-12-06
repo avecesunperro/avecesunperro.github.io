@@ -83,7 +83,7 @@ export const PAGINAS = [
     sesiones: '6',
     cuerpo: `
 <p>No todos los omega-3 son iguales. Los que interesan en el perro son el <strong>EPA</strong> y el <strong>DHA</strong>, que vienen sobre todo del pescado y del aceite de pescado.</p>
-<p>Al leer una ficha, fíjate en si declara <strong>cuánto</strong> EPA y DHA lleva. «Con aceite de pescado» o «fuente de omega-3» sin cifra no permite comparar. En el comparador mostramos el dato tal como lo declara cada ficha.</p>
+<p>Al leer una ficha, fíjate en si declara <strong>cuánto</strong> EPA y DHA lleva. «Con aceite de pescado» o «fuente de omega-3» sin cifra no permite comparar. En el buscador mostramos el dato tal como lo declara cada ficha.</p>
 <p>Si usas un suplemento de omega-3, dos cosas ayudan a elegir: la <strong>forma triglicérido</strong> (frente a la forma éster etílico) y un certificado independiente de pureza y frescura como el <strong>sello IFOS</strong>. Consulta la dosis con tu veterinario.</p>`,
     enlaces: [['/comparador-piensos', 'Omega-3 declarado de cada pienso']],
   },
@@ -95,7 +95,7 @@ export const PAGINAS = [
     cuerpo: `
 <p>Los suplementos son la última pieza, no la primera. En la preparación de un perro de trabajo pesan, como mucho, alrededor de un <strong>5 %</strong>: el resto es entrenamiento, descanso, una ración bien calculada y agua.</p>
 <p>Antes de comprar un suplemento, pregúntate qué necesidad concreta cubre y cómo vas a saber si funciona. Si no tienes respuesta, probablemente no lo necesitas.</p>
-<p>Muchos piensos deportivos ya incluyen condroprotectores u omega-3; en el comparador puedes ver lo que declara cada uno. Para cualquier suplemento con fin de salud, consulta a tu veterinario.</p>`,
+<p>Muchos piensos deportivos ya incluyen condroprotectores u omega-3; en el buscador puedes ver lo que declara cada uno. Para cualquier suplemento con fin de salud, consulta a tu veterinario.</p>`,
     enlaces: [],
   },
   {

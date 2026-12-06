@@ -31,7 +31,7 @@ export const PAGINAS = [
 <p>No hace falta que toda la ración vaya al comedero. Una parte puede ir a pequeños ejercicios (su nombre, venir, sentarse), a juguetes rellenables o a buscarla por el suelo. Así gasta energía con la cabeza y aprende que hacer cosas contigo vale la pena.</p>
 <h2>Cuando lo muerde todo</h2>
 <p>Morder es normal: está cambiando los dientes y explorando. Ofrécele cosas que sí puede morder y cámbialas cuando coge algo que no. Si el mordisqueo va a más o te preocupa, consulta a un profesional del comportamiento.</p>
-<p>Y ojo: el pienso de cachorro se elige por etapa de vida. Mira cuánto cuesta de verdad su energía en el <a href="/comparador-piensos?tipo=cachorro">comparador de piensos de cachorro</a>.</p>`,
+<p>Y ojo: el pienso de cachorro se elige por etapa de vida. Mira cuánto cuesta de verdad su energía en el <a href="/comparador-piensos?tipo=cachorro">buscador de piensos de cachorro</a>.</p>`,
     enlaces: [['/comparador-piensos?tipo=cachorro', 'Piensos de cachorro']],
   },
   {

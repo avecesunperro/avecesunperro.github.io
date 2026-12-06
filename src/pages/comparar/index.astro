@@ -7,10 +7,10 @@ import { PERRO_TIPO } from '../../lib/html.js';
 const lista = [...piensos()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 const populares = pares(piensos()).slice(0, 24);
 ---
-<Base titulo="Batalla de piensos: compara el tuyo con otros | Piensa en su pienso"
+<Base titulo="Comparador de piensos: el tuyo contra otros, lado a lado | Piensa en su pienso"
       descripcion="Pon el pienso que le das ahora contra los que te convencen: calidad, ingredientes, alérgenos, energía y precio, lado a lado.">
-  <h1>Batalla de piensos</h1>
-  <p class="entradilla">Pon el que le das ahora contra los que te convencen. Desde el buscador puedes ir mandando piensos aquí con «A la batalla».</p>
+  <h1>Comparador de piensos</h1>
+  <p class="entradilla">Pon el que le das ahora contra los que te convencen. Desde el buscador puedes ir mandando piensos aquí con «Al comparador».</p>
   <form id="elegir" class="filtros batalla" onsubmit="return false">
     {[['p1', 'El que le das ahora'], ['p2', 'Rival 1'], ['p3', 'Rival 2']].map(([n, et]) => (
       <label>{et}
