@@ -287,6 +287,15 @@
    "pais": "ES",
    "multimarca": false,
    "afiliado": null
+  },
+  {
+   "nombre": "indartxu.com",
+   "dominios": [
+    "indartxu.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
   }
  ]
 }
