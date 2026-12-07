@@ -278,6 +278,15 @@
    "pais": "ES",
    "multimarca": false,
    "afiliado": null
+  },
+  {
+   "nombre": "vetoventienda.com",
+   "dominios": [
+    "vetoventienda.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
   }
  ]
 }

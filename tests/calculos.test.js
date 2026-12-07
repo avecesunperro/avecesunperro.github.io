@@ -25,10 +25,10 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 1275 piensos con su id único y no publica los retirados', () => {
-    expect(todasLasFilas).toHaveLength(1275);
-    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(1275);
-    expect(filas).toHaveLength(1275 - Object.keys(retirados).length);
+  it('lee los 1291 piensos con su id único y no publica los retirados', () => {
+    expect(todasLasFilas).toHaveLength(1291);
+    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(1291);
+    expect(filas).toHaveLength(1291 - Object.keys(retirados).length);
     expect(filas.some(f => retirados[f.id])).toBe(false);
   });
   it('cada pienso tiene una URL legible y única', () => {
