@@ -1,0 +1,16 @@
+---
+// Postura de la web: el pienso es una opción práctica para las personas, no lo mejor para el perro.
+interface Props { corto?: boolean }
+const { corto = false } = Astro.props;
+---
+{corto ? (
+  <p class="pienso-opcion corto"><strong>El pienso es una opción, no la mejor.</strong> Existe porque nos resulta práctico a nosotros. Si se lo das, que sea el mejor que puedas pagar. <a href="/aprende/pienso-dieta-natural-o-mixta">Pienso, natural o mixta</a> · <a href="/comparador-barf">Comparador de BARF</a></p>
+) : (
+  <aside class="pienso-opcion" aria-labelledby="pienso-opcion-t">
+    <h2 id="pienso-opcion-t">Antes de nada: el pienso es una opción más</h2>
+    <p>No es la única ni la mejor para tu perro. Para él, lo mejor es comida fresca bien hecha: BARF o cocinada, y bien formulada.</p>
+    <p>El pienso existe por nosotros: se guarda sin nevera, se lleva a cualquier sitio, se raciona en un momento y suele salir más barato. Eso tiene su valor, y por eso lo usa casi todo el mundo.</p>
+    <p>Si se lo das, que sea el mejor que puedas pagar y sabiendo lo que pagas. Para eso está esta web.</p>
+    <p class="pequeno"><a href="/aprende/pienso-dieta-natural-o-mixta">Pienso, dieta natural o mixta</a> · <a href="/comparador-barf">Comparador de BARF</a></p>
+  </aside>
+)}

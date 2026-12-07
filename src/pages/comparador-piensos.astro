@@ -1,4 +1,5 @@
 ---
+import PiensoUnaOpcion from '../components/PiensoUnaOpcion.astro';
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 import { tablaComparador, tarjeta, ordenar, LEYENDA } from '../lib/html.js';
@@ -12,6 +13,7 @@ const POR_PAGINA = 48;
       descripcion="Buscador de piensos para perros activos y de trabajo ordenado por € por cada 1000 kcal, con el reparto de proteína, grasa e hidratos y el mejor precio de cada uno.">
   <h1>Buscador de piensos</h1>
   <p class="entradilla">Primero la <strong>calidad</strong> (nota de 0 a 100 sacada de sus ingredientes y su etiqueta) y, a igual calidad, el que menos cuesta su energía. Elige qué hace tu perro y qué buscas: la mejor calidad, la mejor calidad-precio o lo más económico. Manda al <strong>comparador</strong> el que le das ahora y los que te convenzan.</p>
+  <PiensoUnaOpcion corto />
 
   <div class="modos" role="group" aria-label="¿Qué hace tu perro?">
     <span class="modos-titulo">¿Qué hace tu perro?</span>

@@ -1,4 +1,5 @@
 ---
+import PiensoUnaOpcion from '../components/PiensoUnaOpcion.astro';
 import Base from '../layouts/Base.astro';
 import { piensos, ofertas } from '../lib/datos.js';
 import { fecha } from '../lib/html.js';
@@ -19,6 +20,7 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
   <h1>Método y fuentes</h1>
   <p class="pequeno"><strong>Versión {metodo.version}</strong> del método, del {fecha(metodo.fecha)}. <a href="#versiones">Ver versiones anteriores</a>.</p>
   <p class="entradilla">Todo lo que ves en la web se calcula con estas fórmulas a partir de un único archivo de datos. Nada se escribe a mano. Si algo no cuadra, <a href="/correcciones">pide una corrección</a>.</p>
+  <PiensoUnaOpcion corto />
 
   <h2>De dónde salen los datos</h2>
   <p>De la ficha de cada fabricante o de la tienda donde se vende, copiados tal cual, con el enlace y la fecha en que se comprobaron (tabla al final). Guardamos una captura fechada de cada ficha y precio. Si un dato no aparece, se indica «No declarado».</p>
