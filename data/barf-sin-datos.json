@@ -1,10 +1,5 @@
 [
   {
-    "marca": "Nutricione (menú de cerdo)",
-    "url": "https://www.tiendanimal.es/nutricione-barf-menu-cerdo-para-perros/MRK000004522_M.html",
-    "motivo": "La analítica publicada (proteína 32,09 %, grasa 17,31 %, humedad 68 %) suma más de 100 %: es un error de la ficha. No la usamos hasta ver la etiqueta."
-  },
-  {
     "marca": "Naturcanin (menú de cordero)",
     "url": "https://trestrufas.com/products/naturcanin-menu-barf-de-cordero",
     "motivo": "La analítica publicada (proteína 15,8 %, grasa 17,2 %, humedad 69,1 %) suma más de 100 %, y tampoco encontramos su precio por formato. No la usamos hasta ver la etiqueta."
