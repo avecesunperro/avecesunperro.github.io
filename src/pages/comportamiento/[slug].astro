@@ -1,4 +1,5 @@
 ---
+import Anuncio from '../../components/Anuncio.astro';
 import Base from '../../layouts/Base.astro';
 import Libro from '../../components/Libro.astro';
 import { PAGINAS } from '../../lib/comportamiento.js';
@@ -18,4 +19,5 @@ const { p, anterior, siguiente } = Astro.props;
     <span>{anterior && <a href={`/comportamiento/${anterior.slug}`}>← {anterior.titulo}</a>}</span>
     <span>{siguiente && <a href={`/comportamiento/${siguiente.slug}`}>{siguiente.titulo} →</a>}</span>
   </nav>
+  <Anuncio ubicacion="comportamiento" />
 </Base>

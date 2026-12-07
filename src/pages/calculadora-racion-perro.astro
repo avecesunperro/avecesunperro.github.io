@@ -1,4 +1,5 @@
 ---
+import Anuncio from '../components/Anuncio.astro';
 import Base from '../layouts/Base.astro';
 import { piensos } from '../lib/datos.js';
 
@@ -163,4 +164,5 @@ const lista = piensos().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     form.addEventListener('change', pintar);
     pintar();
   </script>
+  <Anuncio ubicacion="calculadora" />
 </Base>

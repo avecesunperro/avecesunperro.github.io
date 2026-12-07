@@ -4,7 +4,7 @@ Este archivo explica a Claude Code qué es esta web, a dónde queremos llegar y 
 
 ## 1. Qué es el proyecto
 
-Una web independiente que analiza y puntúa piensos, suplementos y material para perros, con foco en perros de trabajo y deporte (y, por extensión, cualquier perro activo).
+Una web independiente que analiza y puntúa **alimentación para perros** (pienso y, si acaso, otras dietas), con foco en perros de trabajo y deporte (y, por extensión, cualquier perro activo). **No se analiza material** (collares, arneses, mordedores, juguetes, material de adiestramiento): queda fuera del proyecto.
 
 - Autor: figurante y educador canino en España. La web se firma con el seudónimo «A veces un perro»: **nunca** se publica su nombre, su imagen ni sus empresas.
 - Idioma principal: español de España.
@@ -28,7 +28,8 @@ A medio plazo: España → resto de países hispanohablantes (Latinoamérica) �
 
 Cualquier funcionalidad, texto o cambio de código que rompa una de estas reglas se descarta. Si una petición choca con ellas, avisa antes de hacerla.
 
-- **Ninguna marca paga**: ni por posición, ni por menciones, ni por sellos, ni por contenido patrocinado. No existen campos, flags ni lógica de "destacado", "patrocinado" o "partner" para marcas.
+- **Ninguna marca de alimentación ni de suplementos paga**: ni por posición, ni por menciones, ni por sellos, ni por contenido patrocinado, ni por anuncios. No existen campos, flags ni lógica de "destacado", "patrocinado" o "partner" para esas marcas.
+- **Publicidad, solo de lo que no analizamos**: material, juguetes y adiestramiento. Siempre rotulada «Publicidad», nunca en el buscador, el comparador, las fichas ni las listas de piensos. El código bloquea cualquier anuncio de alimentación o suplementos y de cualquier marca que tengamos analizada (`src/lib/anuncios.js`, con su test).
 - **El orden del ranking lo decide solo el algoritmo de puntuación.** La comisión de afiliado nunca entra en el cálculo ni en el orden. El código debe hacer esto imposible, no solo improbable: la puntuación no tiene acceso a datos de comisión.
 - **Afiliación solo con tiendas** que venden varias marcas (Zooplus, Amazon, Tiendanimal…), nunca con marcas directamente.
 - **Aviso visible** en toda página con enlaces de afiliado.
@@ -43,9 +44,9 @@ Cualquier funcionalidad, texto o cambio de código que rompa una de estas reglas
 | 1. Tráfico | Meses 1–3 | 20–30 fichas de producto, 8–10 guías SEO, enlaces de afiliado | 1.000 visitas/mes |
 | 2. Primer producto de pago | Meses 3–6 | Recomendación personalizada (formulario → 3 productos y el porqué), captación de emails, boletín | 20 ventas y 300 suscriptores |
 | 3. Automatizar | Meses 6–9 | La recomendación se genera sola desde la base de productos; membresía; guías o minicursos de pago | Ingresos de usuarios > afiliación |
-| 4. Escalar | Meses 9–12 | Más categorías, colaboradores (veterinario, nutricionista), licencias para clubes y escuelas, internacionalización | — |
+| 4. Escalar | Meses 9–12 | Más profundidad en alimentación (BARF, cocinado, húmedo), colaboradores (veterinario, nutricionista), licencias para clubes y escuelas, internacionalización | — |
 
-Fuentes de ingreso permitidas: afiliación a tiendas, recomendación personalizada (freemium), servicios propios de el autor (asesoramiento, planes de trabajo, seminarios), productos digitales, membresía o donaciones.
+Fuentes de ingreso permitidas: afiliación a tiendas, publicidad de material, juguetes o adiestramiento (nunca de alimentación ni suplementos), recomendación personalizada (freemium), servicios propios de el autor (asesoramiento, planes de trabajo, seminarios), productos digitales, membresía o donaciones.
 
 ## 5. Implicaciones técnicas para escalar
 
@@ -53,7 +54,7 @@ Fuentes de ingreso permitidas: afiliación a tiendas, recomendación personaliza
 - **Base de productos estructurada**, no texto suelto en páginas. Cada producto: marca, categoría, composición, análisis garantizado, precio por kg/unidad, tiendas donde comprarlo, fecha de revisión, versión del método, si fue regalado.
 - **Marcas y tiendas son entidades separadas.** Las tiendas tienen enlaces de afiliado; las marcas no tienen ningún campo comercial.
 - **Método de puntuación como datos versionados** (criterios, pesos, fórmula), no como números escritos a mano. Recalcular todo al cambiar de versión debe ser un comando.
-- Pensar en categorías extensibles (pienso, suplementos, collares, arneses, mordedores…) sin rehacer el modelo.
+- El modelo es de alimentación: pienso seco y, si se amplía, BARF, cocinado o húmedo. No se añaden categorías de material.
 
 ### Puntuación
 - Función pura y testeada: entra la ficha del producto y la versión del método, sale la nota con su desglose por criterio.

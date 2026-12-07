@@ -1,0 +1,21 @@
+---
+// Hueco de publicidad: siempre rotulado «Publicidad» (art. 20 LSSI-CE) y separado del contenido.
+// Solo material, juguetes o adiestramiento; un anuncio de comida o suplementos rompe la compilación.
+import { ANUNCIOS, CON_INGRESOS } from '../config.js';
+import { anuncioPermitido } from '../lib/anuncios.js';
+interface Props { ubicacion: 'aprende' | 'calculadora' | 'comportamiento'; }
+for (const a of ANUNCIOS) {
+  const r = anuncioPermitido(a);
+  if (!r.ok) throw new Error(`Anuncio rechazado (${a.marca}): ${r.motivo}`);
+}
+const hoy = new Date().toISOString().slice(0, 10);
+const lista = !CON_INGRESOS ? [] : ANUNCIOS.filter(a => a.ubicacion === Astro.props.ubicacion && (!a.hasta || a.hasta >= hoy));
+---
+{lista.map(a => (
+  <aside class="anuncio" aria-label="Publicidad">
+    <span class="anuncio-etq">Publicidad</span>
+    <strong>{a.marca}</strong>
+    <p>{a.texto}</p>
+    <a class="boton secundario" href={a.url} rel="sponsored noopener" target="_blank">Ver en la web de {a.marca}</a>
+  </aside>
+))}

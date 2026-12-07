@@ -15,7 +15,11 @@ export const SITIO = {
 // Para monetizar: ponerlo en true, rellenar el aviso legal (titular, NIF, domicilio) y activar el afiliado de cada tienda en data/tiendas.json.
 export const CON_INGRESOS = false;
 
-// Ninguna marca paga: no hay campos de patrocinio, destacado ni publicidad de marcas. Ver /independencia.
+// Ninguna marca de comida ni de suplementos paga. Ver /independencia.
+// Anuncios contratados: SOLO material, juguetes o adiestramiento (src/lib/anuncios.js bloquea lo demás).
+// Vacío = no sale ningún hueco. Ejemplo:
+// { marca: 'Marca de mordedores', categoria: 'adiestramiento', texto: 'Mordedores de yute…', url: 'https://…', ubicacion: 'aprende', hasta: '2027-03-31' }
+export const ANUNCIOS = [];
 
 // Libros del autor (los enlaces los aporta el autor).
 export const LIBROS = [

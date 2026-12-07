@@ -49,3 +49,21 @@ describe('modelo de datos', () => {
     expect(notaCalidad(calcular(f), METODO).metodo).toBe(METODO.version);
   });
 });
+
+import { anuncioPermitido } from '../src/lib/anuncios.js';
+import { ANUNCIOS } from '../src/config.js';
+describe('publicidad: solo material, juguetes o adiestramiento', () => {
+  const ok = { marca: 'Mordedores Ejemplo', categoria: 'adiestramiento', texto: 'Mordedores de yute cosidos a mano.', url: 'https://ejemplo.es', ubicacion: 'aprende' };
+  test('un anuncio de material en «Aprende» se acepta', () => expect(anuncioPermitido(ok).ok).toBe(true));
+  test('nunca alimentación ni suplementos', () => {
+    expect(anuncioPermitido({ ...ok, categoria: 'alimentacion' }).ok).toBe(false);
+    expect(anuncioPermitido({ ...ok, categoria: 'suplementos' }).ok).toBe(false);
+    expect(anuncioPermitido({ ...ok, texto: 'El mejor pienso natural' }).ok).toBe(false);
+    expect(anuncioPermitido({ ...ok, texto: 'Condroprotector para articulaciones' }).ok).toBe(false);
+  });
+  test('nunca una marca que analizamos', () => expect(anuncioPermitido({ ...ok, marca: 'Acana' }).ok).toBe(false));
+  test('nunca en el buscador, el comparador ni las fichas', () => {
+    for (const u of ['buscador', 'comparador', 'pienso', 'portada']) expect(anuncioPermitido({ ...ok, ubicacion: u }).ok).toBe(false);
+  });
+  test('los anuncios configurados cumplen las reglas', () => { for (const a of ANUNCIOS) expect(anuncioPermitido(a)).toEqual({ ok: true, motivo: '' }); });
+});

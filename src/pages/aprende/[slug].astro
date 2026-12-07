@@ -1,4 +1,5 @@
 ---
+import Anuncio from '../../components/Anuncio.astro';
 import Base from '../../layouts/Base.astro';
 import { PAGINAS } from '../../lib/aprende.js';
 import { CREDITO_CURSO } from '../../config.js';
@@ -23,4 +24,5 @@ const { p, anterior, siguiente } = Astro.props;
     <span>{anterior && <a href={`/aprende/${anterior.slug}`}>← {anterior.titulo}</a>}</span>
     <span>{siguiente && <a href={`/aprende/${siguiente.slug}`}>{siguiente.titulo} →</a>}</span>
   </nav>
+  <Anuncio ubicacion="aprende" />
 </Base>
