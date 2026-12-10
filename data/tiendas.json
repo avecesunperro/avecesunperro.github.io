@@ -296,6 +296,15 @@
    "pais": "ES",
    "multimarca": false,
    "afiliado": null
+  },
+  {
+   "nombre": "tamcanpetfood.com",
+   "dominios": [
+    "tamcanpetfood.com"
+   ],
+   "pais": "ES",
+   "multimarca": false,
+   "afiliado": null
   }
  ]
 }

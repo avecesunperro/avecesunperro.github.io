@@ -94,5 +94,9 @@
   {
     "fecha": "2026-12-07",
     "cambio": "Se incorporan los 19 piensos secos Indar de Indartxu (indartxu.com), con el precio del saco de 14 kg. Kume Txiki está de oferta (39 € en vez de 50 €). Ninguna ficha declara energía metabolizable: se calcula."
+  },
+  {
+    "fecha": "2026-12-10",
+    "cambio": "Se incorporan 27 piensos secos de Tamcan (tamcanpetfood.com, fábrica en Toledo), con el precio del saco grande de su tienda. Las versiones Mini XS y Mini S llevan la misma fórmula y precio y van en una sola fila; Professional Breeders Razas Pequeñas tiene la misma fórmula que Puppy. La gama Professional Breeders no tiene precio publicado (se vende a criaderos por encargo). Varias fichas no declaran cenizas, fibra ni humedad: se asume lo habitual."
   }
 ]

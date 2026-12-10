@@ -25,10 +25,10 @@ describe('valores de control del brief', () => {
 });
 
 describe('datos', () => {
-  it('lee los 1310 piensos con su id único y no publica los retirados', () => {
-    expect(todasLasFilas).toHaveLength(1310);
-    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(1310);
-    expect(filas).toHaveLength(1310 - Object.keys(retirados).length);
+  it('lee los 1337 piensos con su id único y no publica los retirados', () => {
+    expect(todasLasFilas).toHaveLength(1337);
+    expect(new Set(todasLasFilas.map(f => f.id)).size).toBe(1337);
+    expect(filas).toHaveLength(1337 - Object.keys(retirados).length);
     expect(filas.some(f => retirados[f.id])).toBe(false);
   });
   it('cada pienso tiene una URL legible y única', () => {
@@ -58,7 +58,7 @@ describe('datos', () => {
   });
   it('precio vacío = no encontrado, y va al final del orden', () => {
     const lista = piensos();
-    expect(piensos().filter(p => p.eur1000 == null).length).toBe(57 + 2); // 57 sin precio (63 menos 6 retirados; 17 fichas de fabricante sin precio) + 2 en revisión (data/precios-en-revision.json)
+    expect(piensos().filter(p => p.eur1000 == null).length).toBe(61 + 2); // 61 sin precio (67 menos 6 retirados; 21 fichas de fabricante sin precio, 4 de ellas Tamcan Professional Breeders) + 2 en revisión (data/precios-en-revision.json)
     expect(lista.at(-1).eur1000).toBeNull();
     expect(lista[0].eur1000).toBeLessThanOrEqual(lista[1].eur1000);
   });
