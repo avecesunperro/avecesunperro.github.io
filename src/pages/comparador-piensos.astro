@@ -213,7 +213,7 @@ const POR_PAGINA = 48;
         res.innerHTML = LEYENDA + `<div class="tabla-envoltura">${tablaComparador(visibles, { ref, orden: clave, asc })}</div>`;
       } else {
         res.className = 'tarjetas';
-        res.innerHTML = visibles.length ? visibles.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros.</p>';
+        res.innerHTML = visibles.length ? visibles.map(tarjeta).join('') : '<p>Ningún pienso cumple estos filtros. ¿No sale el tuyo? <a href="/comparar/#tu-pienso">Mete los datos de su etiqueta y compáralo</a>.</p>';
       }
       contador.textContent = `${res2.length} piensos${dudosos ? ` · ${dudosos} más que no salen porque su lista de ingredientes no deja asegurarlo` : ''}`;
       avisoRef.hidden = !ref;

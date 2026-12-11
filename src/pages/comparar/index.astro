@@ -104,7 +104,8 @@ const populares = pares(piensos()).slice(0, 24);
     const opciones = [...porTexto.keys()].map(t => ({ texto: t }));
     for (const c of campos) autocompletar(c, () => opciones, () => pintar());
     cargarTuyo();
-    if (tuyo) (document.getElementById('tu-pienso') as HTMLDetailsElement).open = true;
+    if (tuyo || location.hash === '#tu-pienso') (document.getElementById('tu-pienso') as HTMLDetailsElement).open = true;
+    addEventListener('hashchange', () => { if (location.hash === '#tu-pienso') (document.getElementById('tu-pienso') as HTMLDetailsElement).open = true; });
     form.addEventListener('input', e => { if (porTexto.has((e.target as HTMLInputElement).value.trim())) pintar(); });
     pintar();
   </script>

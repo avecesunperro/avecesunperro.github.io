@@ -38,7 +38,14 @@ export function autocompletar(input, obtener, alElegir, max = 8) {
       li.textContent = it.texto;
       li.addEventListener('pointerdown', e => { e.preventDefault(); elegir(items[i]); });
       return li;
-    }) : [Object.assign(document.createElement('li'), { className: 'sin', textContent: 'No sale ninguno con ese nombre. Prueba solo con la marca.' })]));
+    }) : [(() => {
+      const li = document.createElement('li');
+      li.className = 'sin';
+      li.append('No sale ninguno con ese nombre. Prueba solo con la marca o ');
+      const a = Object.assign(document.createElement('a'), { href: '/comparar/#tu-pienso', textContent: 'mete los datos de su etiqueta' });
+      li.append(a, '.');
+      return li;
+    })()]));
     lista.hidden = false; activo = -1;
   }
   input.addEventListener('input', pintar);
