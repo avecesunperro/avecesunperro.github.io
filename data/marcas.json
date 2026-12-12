@@ -127,6 +127,11 @@
    "pais": null
   },
   {
+   "nombre": "Compy",
+   "slug": "compy",
+   "pais": null
+  },
+  {
    "nombre": "Concept for Life",
    "slug": "concept-for-life",
    "pais": null
@@ -242,6 +247,11 @@
    "pais": null
   },
   {
+   "nombre": "Green Petfood",
+   "slug": "green-petfood",
+   "pais": null
+  },
+  {
    "nombre": "Greenwoods",
    "slug": "greenwoods",
    "pais": null
@@ -329,6 +339,11 @@
   {
    "nombre": "MAC's",
    "slug": "mac-s",
+   "pais": null
+  },
+  {
+   "nombre": "Magnussons",
+   "slug": "magnussons",
    "pais": null
   },
   {
@@ -484,6 +499,11 @@
   {
    "nombre": "Schesir",
    "slug": "schesir",
+   "pais": null
+  },
+  {
+   "nombre": "Simpsons Premium",
+   "slug": "simpsons-premium",
    "pais": null
   },
   {
