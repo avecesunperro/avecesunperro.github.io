@@ -72,6 +72,11 @@
    "pais": null
   },
   {
+   "nombre": "Bozita",
+   "slug": "bozita",
+   "pais": null
+  },
+  {
    "nombre": "Breedna",
    "slug": "breedna",
    "pais": null
@@ -209,6 +214,11 @@
   {
    "nombre": "Fitmin",
    "slug": "fitmin",
+   "pais": null
+  },
+  {
+   "nombre": "Forza10",
+   "slug": "forza10",
    "pais": null
   },
   {
@@ -449,6 +459,11 @@
   {
    "nombre": "Realcan",
    "slug": "realcan",
+   "pais": null
+  },
+  {
+   "nombre": "Rosie's Farm",
+   "slug": "rosie-s-farm",
    "pais": null
   },
   {
