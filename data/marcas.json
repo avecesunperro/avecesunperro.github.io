@@ -72,6 +72,11 @@
    "pais": null
   },
   {
+   "nombre": "Bozita",
+   "slug": "bozita",
+   "pais": null
+  },
+  {
    "nombre": "Breedna",
    "slug": "breedna",
    "pais": null
@@ -119,6 +124,11 @@
   {
    "nombre": "Carnívoro",
    "slug": "carnivoro",
+   "pais": null
+  },
+  {
+   "nombre": "Compy",
+   "slug": "compy",
    "pais": null
   },
   {
@@ -212,6 +222,11 @@
    "pais": null
   },
   {
+   "nombre": "Forza10",
+   "slug": "forza10",
+   "pais": null
+  },
+  {
    "nombre": "Friskies",
    "slug": "friskies",
    "pais": null
@@ -229,6 +244,11 @@
   {
    "nombre": "Gosbi",
    "slug": "gosbi",
+   "pais": null
+  },
+  {
+   "nombre": "Green Petfood",
+   "slug": "green-petfood",
    "pais": null
   },
   {
@@ -319,6 +339,11 @@
   {
    "nombre": "MAC's",
    "slug": "mac-s",
+   "pais": null
+  },
+  {
+   "nombre": "Magnussons",
+   "slug": "magnussons",
    "pais": null
   },
   {
@@ -452,6 +477,11 @@
    "pais": null
   },
   {
+   "nombre": "Rosie's Farm",
+   "slug": "rosie-s-farm",
+   "pais": null
+  },
+  {
    "nombre": "Royal Canin",
    "slug": "royal-canin",
    "pais": null
@@ -469,6 +499,11 @@
   {
    "nombre": "Schesir",
    "slug": "schesir",
+   "pais": null
+  },
+  {
+   "nombre": "Simpsons Premium",
+   "slug": "simpsons-premium",
    "pais": null
   },
   {

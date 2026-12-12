@@ -305,6 +305,20 @@
    "pais": "ES",
    "multimarca": false,
    "afiliado": null
+  },
+  {
+   "nombre": "Mercadona",
+   "dominios": [
+    "tienda.mercadona.es",
+    "finditapp.es"
+   ],
+   "pais": "ES",
+   "multimarca": true,
+   "afiliado": {
+    "activo": false,
+    "parametro": null,
+    "valor": ""
+   }
   }
  ]
 }
